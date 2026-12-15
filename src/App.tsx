@@ -21,16 +21,16 @@ function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 px-3 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-1">
         <div className="mx-auto flex h-14 w-full max-w-page items-center gap-2.5 rounded-full border border-line bg-surface/95 px-2.5 shadow-sm backdrop-blur-md">
           <img
-            src="/brand/cbprat-crest.png"
-            alt="Escut del CB Prat"
-            className="h-8 w-8 shrink-0 rounded-full object-contain"
+            src="/brand/andromeda-mark.png"
+            alt="Andromeda LAB"
+            className="h-8 w-8 shrink-0 rounded-control object-contain"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm leading-tight font-bold text-ink">ShotCoach</p>
             <p className="truncate text-2xs leading-tight text-ink-muted">Sessió de tir</p>
           </div>
           <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
-            CB Prat Lab
+            Andromeda LAB
           </span>
         </div>
       </header>
