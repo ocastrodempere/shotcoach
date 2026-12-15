@@ -5,6 +5,9 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    allowedHosts: ['.ts.net'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
