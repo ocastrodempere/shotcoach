@@ -1,0 +1,240 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+@import './styles/tokens.css';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* CB Prat Lab brand ramp + neutral-remapped slate (from its globals.css @theme).
+   Semantic colors/radii/shadows come from ./styles/tokens.css (@theme inline). */
+@theme {
+  --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --default-font-family: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-950: #001a36;
+  --color-brand-900: #00264d;
+  --color-brand-800: #003263;
+  --color-brand-700: #003f7d;
+  --color-brand-600: #0054a6;
+  --color-brand-500: #0b63b6;
+  --color-brand-400: #4f93d1;
+  --color-brand-300: #99c3eb;
+  --color-brand-200: #cce1f5;
+  --color-brand-100: #e6f0fa;
+  --color-brand-50: #f3f8fd;
+
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f5f5f5;
+  --color-slate-200: #e5e5e5;
+  --color-slate-300: #d4d4d4;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #737373;
+  --color-slate-600: #525252;
+  --color-slate-700: #404040;
+  --color-slate-800: #262626;
+  --color-slate-900: #171717;
+  --color-slate-950: #0a0a0a;
+}
+
+body {
+  background-color: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family: var(--font-sans);
+}
+
+/* Video surfaces (no CB primitive covers live camera framing) */
+
+.video-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--ds-line);
+  background: #000;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 1px 2px 0 var(--ds-elevation-1);
+}
+
+.video-frame--recording {
+  max-height: 62vh;
+}
+
+.camera-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #b3b3b3;
+  background: #05080f;
+  text-align: center;
+  padding: 16px;
+}
+
+.frame-guide {
+  position: absolute;
+  inset: 5%;
+  pointer-events: none;
+}
+
+.frame-guide__line {
+  position: absolute;
+  background: rgb(153 195 235 / 0.75);
+}
+
+.frame-guide__line--v1,
+.frame-guide__line--v2 {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.frame-guide__line--v1 { left: 33.33%; }
+.frame-guide__line--v2 { left: 66.66%; }
+
+.frame-guide__line--h1,
+.frame-guide__line--h2 {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.frame-guide__line--h1 { top: 33.33%; }
+.frame-guide__line--h2 { top: 66.66%; }
+
+.frame-guide__box {
+  position: absolute;
+  border: 2px dashed var(--ds-brand-300, #99c3eb);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(0 26 54 / 0.35);
+}
+
+.frame-guide__box--arc {
+  top: 4%;
+  right: 5%;
+  width: 34%;
+  height: 30%;
+}
+
+.frame-guide__box--shooter {
+  top: 38%;
+  left: 31%;
+  width: 38%;
+  height: 58%;
+}
+
+.frame-guide__label {
+  position: absolute;
+  background: var(--ds-brand-deep);
+  color: var(--ds-brand-on-deep);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.frame-guide__label--arc {
+  top: calc(4% - 12px);
+  right: 5%;
+}
+
+.frame-guide__label--shooter {
+  top: calc(38% - 12px);
+  left: 31%;
+}
+
+.orientation-warning {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(180 83 9 / 0.35);
+  background: var(--ds-warning-surface);
+  color: var(--ds-warning-ink);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Recording HUD */
+
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgb(5 8 15 / 0.68);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+
+.hud__timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hud__rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ds-danger-fill);
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.hud__score {
+  margin-left: auto;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud__labels {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.82rem;
+}
+
+.hud__percentage {
+  font-weight: 800;
+  color: var(--ds-brand-300, #99c3eb);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .video-frame,
+  .video-frame--recording {
+    aspect-ratio: 4 / 3;
+  }
+
+  .hud {
+    flex-wrap: wrap;
+  }
+
+  .hud__score {
+    margin-left: 0;
+  }
+}

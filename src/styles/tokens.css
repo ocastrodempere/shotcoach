@@ -1,0 +1,372 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS · capa L2 (semántica)
+   ─────────────────────────────────────────────────────────────────────────────
+
+   El sistema de diseño tiene TRES capas, y esta hoja es la del medio:
+
+     L1  primitivas    `--color-slate-900`, `--color-brand-500`, …  → globals.css
+     L2  semánticas    `--color-surface`, `--color-ink`, …           → ESTE fichero
+     L3  variantes     `card--stat`, `table--compact`                → shared/ui
+
+   Las secciones (`src/sections/**`) no deben escribir NUNCA un color de la
+   paleta cruda. Escriben el papel, no el pigmento: `bg-surface`, `text-ink-soft`,
+   `border-line`. El motivo no es estético, es de mantenimiento: hoy cada
+   componente repite a mano `bg-white dark:bg-slate-800` y
+   `border-slate-200 dark:border-slate-700`, así que el modo oscuro vive
+   duplicado en ~1.200 ficheros y cualquier cambio de superficie es una
+   búsqueda-\>reemplazo masiva. Con L2, el tema se define UNA vez aquí.
+
+   Por qué hex y no `var(--color-slate-900)`: Tailwind v4 emite las variables
+   del tema bajo demanda, así que referenciar una primitiva que no se usa como
+   utilidad puede resolverse a vacío — y un color vacío no avisa, simplemente
+   pinta invisible. El hex con su nombre al lado es explícito, y
+   `src/styles/tokens.test.ts` comprueba que cada valor sigue siendo el de su
+   primitiva.
+
+   Los tokens son compartidos por Tailwind y por el código que NO puede leer
+   CSS (PDF, Konva, Recharts, canvas): su espejo en TypeScript es
+   `src/design/tokens.ts`, y un test verifica la paridad entre ambos.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Valores por tema ────────────────────────────────────────────────────
+   `:root` es el tema claro (el producto arranca en claro, ver ui-store);
+   `.dark` lo re-mapea. Añadir un tema nuevo = añadir un bloque, nunca tocar
+   los componentes. */
+:root {
+  /* Superficies */
+  --ds-canvas: #fafafa; /* neutral-50 — fondo de página (de-blued: neutral ramp) */
+  --ds-surface: #ffffff; /* white     — tarjetas y paneles */
+  --ds-surface-sunken: #f5f5f5; /* neutral-100 — zona hundida dentro de una tarjeta */
+  --ds-chrome: #0054a6; /* brand-600 — cabecera y chrome fijo */
+  --ds-chrome-ink: #ffffff; /* white     — texto sobre el chrome */
+
+  /* Texto */
+  --ds-ink: #171717; /* neutral-900 */
+  --ds-ink-soft: #525252; /* neutral-600 — cuerpo de texto */
+  --ds-ink-muted: #737373; /* neutral-500: >4.5:1 sobre bg-canvas (WCAG AA) */
+
+  /* Líneas */
+  --ds-line: #e5e5e5; /* neutral-200 — bordes decorativos */
+  --ds-line-strong: #d4d4d4; /* neutral-300 — bordes de controles y campos */
+
+  /* Interacción */
+  --ds-focus: #0b63b6; /* brand-500 */
+  --ds-selection: #e5e5e5; /* neutral-200 — selección neutra (sin tinte azul) */
+
+  /* Estado semántico: sin estos tokens, badges y semáforos no pueden
+     declararse `paletteSource: 'tokens'` sin mentir. Superficie + tinta
+     por tono, valores de la paleta L1 (emerald/amber/rose/sky). */
+  --ds-success-surface: #ecfdf5; /* emerald-50 */
+  --ds-success-ink: #047857; /* emerald-700 */
+  --ds-warning-surface: #fffbeb; /* amber-50 */
+  --ds-warning-ink: #b45309; /* amber-700 */
+  /* Gold — the Fantasy decorative accent recovered from the pre-03d81a75
+     amber ramp, with AA contrast on light surfaces (ink 4.85:1 on surface). */
+  --ds-gold-surface: #fffbeb; /* amber-50 — AA text surface */
+  --ds-gold-wash: #fef3c7; /* amber-100 — warm decorative wash */
+  --ds-gold-ink: #a16207; /* yellow-700 — golden, AA on gold-surface */
+  --ds-gold-fill: #f59e0b; /* amber-500 — vivid fill, dark text AA (7.9:1) */
+  --ds-gold-on-fill: #171717; /* neutral-900 — text on the vivid fill */
+  --ds-gold-bright: #eab308; /* yellow-500 — darker display gold, readable on light glass */
+  /* Quiniela — red ink on warm paper, the section's coupon identity. */
+  --ds-quiniela: #c8102e;
+  --ds-quiniela-bright: #ff6b83;
+  --ds-quiniela-paper: #fffdf8;
+  --ds-quiniela-paper-hover: #fff7f5;
+  --ds-quiniela-line: #e7d9cf;
+  --ds-quiniela-line-soft: #f3e4d9;
+  --ds-danger-surface: #fff1f2; /* rose-50 */
+  --ds-danger-ink: #be123c; /* rose-700 */
+  --ds-info-surface: #f0f9ff; /* sky-50 */
+  --ds-info-ink: #0369a1; /* sky-700 */
+
+  /* Marca (D1): el acento de enlaces y énfasis. Antes cada fichero elegía
+     brand-600/700/500 y 300/400 en oscuro a ojo. */
+  --ds-brand-text: #0054a6; /* brand-600 */
+  /* Stronger brand ink for small text on surface: same hue as brand-text in
+     light, but stays above AA on the dark surface (7.91:1). */
+  --ds-brand-text-strong: #0054a6; /* brand-600 */
+  --ds-brand-surface: #f4f4f5; /* zinc-100 — passive brand fill, neutralised */
+  /* Superficie elevada (D2): inset sobre superficie clara y pastilla sobre
+     superficie oscura (bg-slate-100 / dark:bg-slate-800). */
+  --ds-surface-raised: #f5f5f5; /* neutral-100 */
+  /* Esqueleto / pista (bg-slate-200 / dark:bg-slate-700). */
+  --ds-skeleton: #e5e5e5; /* neutral-200 */
+  /* Línea sutil (border-slate-100 / dark:border-slate-800). */
+  --ds-line-subtle: #f5f5f5; /* neutral-100 */
+
+  /* Superficie de hover y gris fuerte: completan la rampa neutra sin que las
+     secciones vuelvan a elegir slate-50 / slate-300 a mano. */
+  --ds-surface-hover: #fafafa; /* neutral-50 */
+  --ds-surface-strong: #d4d4d4; /* neutral-300 */
+
+  /* Relleno de marca: el fondo sólido de botones/chrome. El texto blanco
+     mantiene AA en ambos temas; `brand-text` queda para enlaces y énfasis. */
+  --ds-brand-fill: #0054a6; /* brand-600 */
+  --ds-brand-fill-hover: #003f7d; /* brand-700 */
+  /* Marca profunda: paneles y chrome oscuro que deben seguir siendo de marca
+     (brand-900/950), no gris inverso. `brand-on-deep` es la tinta clara que
+     funciona encima de esas superficies en ambos temas. */
+  --ds-brand-deep: #001a36; /* brand-950 */
+  --ds-brand-on-deep: #e6f0fa; /* brand-100 */
+
+  /* Acento decorativo (violeta) para chips, gráficos y categorías que no son
+     un estado semántico. Un solo acento evita una familia por pantalla. */
+  --ds-accent: #7c3aed; /* violet-600 */
+  --ds-accent-surface: #f5f3ff; /* violet-50 */
+  --ds-accent-ink: #6d28d9; /* violet-700 */
+  --ds-accent-fill: #7c3aed; /* violet-600 */
+
+  /* Superficie inversa para tooltips, chrome oscuro y canvas sobre página
+     clara. En oscuro se aclara un paso para seguir separada del fondo. */
+  --ds-inverse-surface: #27272a; /* zinc-800 */
+  --ds-inverse-ink: #ffffff; /* white */
+
+  /* Rellenos de estado sólidos (texto blanco encima). */
+  --ds-success-fill: #16a34a; /* green-600 */
+  --ds-warning-fill: #b45309; /* amber-700 */
+  --ds-danger-fill: #dc2626; /* red-600 */
+  --ds-info-fill: #2563eb; /* blue-600 */
+  /* Seguiment RAG "en procés": ambre de semàfor, no el ambre fosc d'avis.
+     Token propi perquè `warning-fill` el consumeixen altres seccions. */
+  --ds-rag-en-proces: #f59e0b; /* amber-500 */
+
+  --ds-elevation-1: rgb(23 23 23 / 0.06);
+  --ds-elevation-2: rgb(23 23 23 / 0.1);
+  --ds-elevation-3: rgb(23 23 23 / 0.18);
+}
+
+.dark {
+  --ds-canvas: #09090b; /* zinc-950 — de-blued neutral ramp */
+  --ds-surface: #18181b; /* zinc-900 */
+  --ds-surface-sunken: #09090b; /* zinc-950 */
+  /* El chrome conserva el azul de marca: no es una superficie temática. */
+  --ds-chrome: #003f7d; /* brand-700 — un paso más profundo en oscuro */
+  --ds-chrome-ink: #ffffff;
+
+  --ds-ink: #ffffff; /* white */
+  --ds-ink-soft: #a1a1aa; /* zinc-400 */
+  --ds-ink-muted: #a1a1aa; /* zinc-400 */
+
+  --ds-line: #3f3f46; /* zinc-700 */
+  --ds-line-strong: #52525b; /* zinc-600 */
+
+  --ds-focus: #4f93d1; /* brand-400 */
+  --ds-selection: #27272a; /* zinc-800 — selecció neutra sobre superfície fosca */
+
+  /* Superficies oscuras sólidas (*-950): el espejo TS exige hex de 6
+     dígitos, así que no se usa el translúcido /15 de los badges. */
+  --ds-success-surface: #022c22; /* emerald-950 */
+  --ds-success-ink: #6ee7b7; /* emerald-300 */
+  --ds-warning-surface: #451a03; /* amber-950 */
+  --ds-warning-ink: #fcd34d; /* amber-300 */
+  --ds-gold-surface: #451a03; /* amber-950 */
+  --ds-gold-wash: #451a03; /* amber-950 */
+  --ds-gold-ink: #fcd34d; /* amber-300 — the original wordmark gold */
+  --ds-gold-fill: #fbbf24; /* amber-400 — vivid fill, dark text AA (9.8:1) */
+  --ds-gold-on-fill: #451a03; /* amber-950 — text on the vivid fill */
+  --ds-gold-bright: #fcd34d; /* amber-300 */
+  --ds-quiniela: #c8102e;
+  --ds-quiniela-bright: #ff6b83;
+  --ds-quiniela-paper: #fffdf8;
+  --ds-quiniela-paper-hover: #fff7f5;
+  --ds-quiniela-line: #e7d9cf;
+  --ds-quiniela-line-soft: #f3e4d9;
+  --ds-danger-surface: #4c0519; /* rose-950 */
+  --ds-danger-ink: #fda4af; /* rose-300 */
+  --ds-info-surface: #082f49; /* sky-950 */
+  --ds-info-ink: #7dd3fc; /* sky-300 */
+  --ds-brand-text: #4f93d1; /* brand-400 */
+  --ds-brand-text-strong: #99c3eb; /* brand-300 — 7.91:1 on dark surface */
+  --ds-brand-surface: #27272a; /* zinc-800 — passive brand fill, neutralised */
+  --ds-surface-raised: #18181b; /* zinc-900 */
+  --ds-skeleton: #3f3f46; /* zinc-700 */
+  --ds-line-subtle: #18181b; /* zinc-900 */
+
+  --ds-surface-hover: #18181b; /* zinc-900 */
+  --ds-surface-strong: #52525b; /* zinc-600 */
+
+  --ds-brand-fill: #0054a6; /* brand-600 — blanco AA */
+  --ds-brand-fill-hover: #0b63b6; /* brand-500 */
+  --ds-brand-deep: #001a36; /* brand-950 */
+  --ds-brand-on-deep: #e6f0fa; /* brand-100 */
+
+  --ds-accent: #a78bfa; /* violet-400 */
+  --ds-accent-surface: #2e1065; /* violet-950 */
+  --ds-accent-ink: #c4b5fd; /* violet-300 */
+  --ds-accent-fill: #7c3aed; /* violet-600 */
+
+  --ds-inverse-surface: #3f3f46; /* zinc-700 */
+  --ds-inverse-ink: #ffffff; /* white */
+
+  --ds-success-fill: #16a34a; /* green-600 */
+  --ds-warning-fill: #b45309; /* amber-700 */
+  --ds-danger-fill: #dc2626; /* red-600 */
+  --ds-info-fill: #2563eb; /* blue-600 */
+  --ds-rag-en-proces: #fbbf24; /* amber-400 — més viu sobre el canvas fosc */
+  --ds-elevation-1: rgb(0 0 0 / 0.25);
+  --ds-elevation-2: rgb(0 0 0 / 0.4);
+  --ds-elevation-3: rgb(0 0 0 / 0.55);
+}
+
+/* ── 2. Utilidades semánticas ──────────────────────────────────────────────
+   `@theme inline` es obligatorio: sin `inline`, Tailwind copia el valor
+   resuelto en la utilidad y `.dark` deja de poder cambiarlo. */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-surface-sunken: var(--ds-surface-sunken);
+  --color-chrome: var(--ds-chrome);
+  --color-chrome-ink: var(--ds-chrome-ink);
+
+  --color-ink: var(--ds-ink);
+  --color-ink-soft: var(--ds-ink-soft);
+  --color-ink-muted: var(--ds-ink-muted);
+
+  --color-line: var(--ds-line);
+  --color-line-strong: var(--ds-line-strong);
+  --color-focus: var(--ds-focus);
+  --color-selection: var(--ds-selection);
+
+  --color-success-surface: var(--ds-success-surface);
+  --color-success-ink: var(--ds-success-ink);
+  --color-warning-surface: var(--ds-warning-surface);
+  --color-warning-ink: var(--ds-warning-ink);
+  --color-gold-surface: var(--ds-gold-surface);
+  --color-gold-wash: var(--ds-gold-wash);
+  --color-gold-ink: var(--ds-gold-ink);
+  --color-gold-fill: var(--ds-gold-fill);
+  --color-gold-on-fill: var(--ds-gold-on-fill);
+  --color-gold-bright: var(--ds-gold-bright);
+  --color-quiniela: var(--ds-quiniela);
+  --color-quiniela-bright: var(--ds-quiniela-bright);
+  --color-quiniela-paper: var(--ds-quiniela-paper);
+  --color-quiniela-paper-hover: var(--ds-quiniela-paper-hover);
+  --color-quiniela-line: var(--ds-quiniela-line);
+  --color-quiniela-line-soft: var(--ds-quiniela-line-soft);
+  --color-danger-surface: var(--ds-danger-surface);
+  --color-danger-ink: var(--ds-danger-ink);
+  --color-info-surface: var(--ds-info-surface);
+  --color-info-ink: var(--ds-info-ink);
+  /* Legacy alias emitted by the palette codemod (`text-brand`): it must paint
+     the semantic brand ink. New code uses `text-brand-text` explicitly. */
+  --color-brand: var(--ds-brand-text);
+  --color-brand-text: var(--ds-brand-text);
+  --color-brand-text-strong: var(--ds-brand-text-strong);
+  --color-brand-deep: var(--ds-brand-deep);
+  --color-brand-on-deep: var(--ds-brand-on-deep);
+  --color-brand-surface: var(--ds-brand-surface);
+  --color-surface-raised: var(--ds-surface-raised);
+  --color-surface-hover: var(--ds-surface-hover);
+  --color-surface-strong: var(--ds-surface-strong);
+  --color-skeleton: var(--ds-skeleton);
+  --color-line-subtle: var(--ds-line-subtle);
+  --color-brand-fill: var(--ds-brand-fill);
+  --color-brand-fill-hover: var(--ds-brand-fill-hover);
+  --color-accent: var(--ds-accent);
+  --color-accent-surface: var(--ds-accent-surface);
+  --color-accent-ink: var(--ds-accent-ink);
+  --color-accent-fill: var(--ds-accent-fill);
+  --color-inverse-surface: var(--ds-inverse-surface);
+  --color-inverse-ink: var(--ds-inverse-ink);
+  --color-success-fill: var(--ds-success-fill);
+  --color-warning-fill: var(--ds-warning-fill);
+  --color-danger-fill: var(--ds-danger-fill);
+  --color-info-fill: var(--ds-info-fill);
+  --color-rag-en-proces: var(--ds-rag-en-proces);
+
+  /* Escala tipográfica por debajo de `text-xs` (12px). Existía como valor
+     arbitrario en 1.600 sitios (`text-[10px]`, `text-[11px]`); estos dos pasos
+     son los que el producto usa de verdad. `text-3xs` absorbe también los 9px
+     sueltos, que eran una tercera talla sin criterio. */
+  --text-3xs: 10px;
+  --text-3xs--line-height: 1.4;
+  --text-2xs: 11px;
+  --text-2xs--line-height: 1.45;
+
+  /* Contenedores de página (`max-w-page`, …). Sustituyen a los `max-w-{n}xl`
+     elegidos a ojo sección a sección. */
+  --container-narrow: 48rem; /* formularios y detalle */
+  --container-page: 64rem; /* página estándar */
+  --container-wide: 80rem; /* tablas y paneles de datos */
+
+  /* Radios. `control` es el de botones e inputs; `card` el de superficies. */
+  --radius-control: 0.75rem; /* 12px — el `rounded-xl` del sistema */
+  --radius-card: 0.75rem;
+  --radius-card-lg: 1.5rem; /* modales y hojas */
+  --radius-dialog: 1.75rem; /* glass dialog variant */
+  --radius-pill: 9999px;
+
+  /* Elevación */
+  --shadow-elevation-1: 0 1px 2px 0 var(--ds-elevation-1);
+  --shadow-elevation-2: 0 4px 12px -2px var(--ds-elevation-2);
+  --shadow-elevation-3: 0 12px 32px -8px var(--ds-elevation-3);
+  --shadow-glass: 0 24px 64px -16px rgb(23 23 23 / 0.35);
+  --shadow-glass-up: 0 -16px 64px -16px rgb(23 23 23 / 0.35);
+  --shadow-focus-glow: 0 0 0 3px rgb(11 99 182 / 0.15);
+  --shadow-hover-ring: inset 0 0 0 2px rgb(59 130 246 / 0.4);
+  --shadow-hover-ring-dark: inset 0 0 0 2px rgb(96 165 250 / 0.5);
+  --shadow-menu: 0 8px 30px rgb(0 0 0 / 0.08);
+  --shadow-paper: 0 1px 2px rgb(23 23 23 / 0.05), 0 18px 40px -24px rgb(23 23 23 / 0.35);
+  --shadow-tour-glow: 0 0 14px rgb(37 99 235 / 0.4);
+  --shadow-tour-scrim: 0 0 0 9999px rgb(23 23 23 / 0.32);
+  --shadow-live-glow: 0 0 6px rgb(239 68 68 / 0.55);
+  --shadow-court: 0 8px 24px rgb(0 0 0 / 0.28);
+  --drop-shadow-brand-glow: 0 2px 10px rgb(43 89 255 / 0.35);
+  --color-court: #222222; /* static heatmap court surface, theme-invariant */
+}
+
+/* ── 2b. Fantasy gold scope ────────────────────────────────────────────────
+   Until 03d81a75 the Fantasy decorative accents painted raw amber; the token
+   migration folded them into the generic `warning-*` semantic tokens, which
+   turn burnt orange in light mode and lose contrast on dark fills. Re-point
+   those references inside the Fantasy roots only — the rest of the app keeps
+   its warning semantics. `@theme inline` emits `var(--ds-warning-*)` straight
+   into the utilities, so overriding the L2 variables here recolours every
+   `warning-*` class in the subtree without renaming a single one (existing
+   tests that assert those class names stay valid). Both variable layers are
+   written so the scope also works if a utility resolves through `--color-*`. */
+.fantasy-gold {
+  --ds-warning-surface: var(--ds-gold-surface);
+  --ds-warning-ink: var(--ds-gold-ink);
+  --ds-warning-fill: var(--ds-gold-fill);
+  --color-warning-surface: var(--ds-gold-surface);
+  --color-warning-ink: var(--ds-gold-ink);
+  --color-warning-fill: var(--ds-gold-fill);
+}
+
+/* Dark game surfaces (arcade, celebration) keep the bright amber-300 gold even
+   when the app theme is light — their canvas is near-black, so the light-mode
+   gold ink would fail contrast. Combined with `.fantasy-gold` on the same node. */
+.fantasy-gold-dark {
+  --ds-gold-surface: #451a03; /* amber-950 */
+  --ds-gold-wash: #451a03; /* amber-950 */
+  --ds-gold-ink: #fcd34d; /* amber-300 */
+  --ds-gold-fill: #fbbf24; /* amber-400 — vivid fill, dark text AA */
+  --ds-gold-on-fill: #451a03; /* amber-950 */
+  --ds-gold-bright: #fcd34d; /* amber-300 */
+}
+
+/* ── 3. Ritmo de página ────────────────────────────────────────────────────
+   Un único gutter lateral para todo el producto, resuelto por banda. Las
+   secciones no eligen `px-4` vs `px-6`: usan `px-page` (fase 2 lo encapsula
+   en `<Page>`). Tablet (≥768) y desktop (≥1024) son bandas de primera clase,
+   no un accidente del breakpoint `sm`. */
+:root {
+  --ds-gutter: 1rem; /* phone: 16px */
+  --ds-section-gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --ds-gutter: 1.5rem; /* tablet: 24px */
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --ds-gutter: 2rem; /* desktop: 32px */
+  }
+}
+
+@utility px-page {
+  padding-inline: var(--ds-gutter);
+}

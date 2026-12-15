@@ -1,0 +1,289 @@
+// Camera-placement guidance: stability + hoop detection over downscaled video frames.
+// Pure functions over RGBA pixels so they stay testable without a camera.
+// shortcut: the hoop detector is a colour/shape heuristic (orange rim ring + bright
+// backboard support), not a trained model. It can miss on harsh backlight or exotic
+// rim colours; the UI keeps a manual override for exactly that case. Upgrade path:
+// swap detectHoop for a trained detector and keep the trackers/gate unchanged.
+
+export interface RgbaFrame {
+  width: number;
+  height: number;
+  data: ArrayLike<number>;
+}
+
+export interface HoopBox {
+  /** Normalised top-left corner, 0..1. */
+  x: number;
+  y: number;
+  /** Normalised size, 0..1. */
+  width: number;
+  height: number;
+  score: number;
+}
+
+export function toGrayscale(frame: RgbaFrame): Float32Array {
+  const { width, height, data } = frame;
+  const out = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    const p = i * 4;
+    out[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+  }
+  return out;
+}
+
+/** Orange/red rim paint. The blue-channel cap rejects skin and wood floor. */
+export function isRimPixel(r: number, g: number, b: number): boolean {
+  return r >= 110 && r - b >= 60 && r - g >= 18 && g >= b && b < 0.42 * r && g < 0.75 * r;
+}
+
+function isBoardPixel(r: number, g: number, b: number): boolean {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  return min >= 140 && max - min <= 70;
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+const SCORE_THRESHOLD = 0.52;
+
+export function detectHoop(frame: RgbaFrame): HoopBox | null {
+  const { width: w, height: h, data } = frame;
+  const mask = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const p = i * 4;
+    if (isRimPixel(data[p], data[p + 1], data[p + 2])) mask[i] = 1;
+  }
+
+  const visited = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  let best: HoopBox | null = null;
+
+  for (let start = 0; start < w * h; start++) {
+    if (!mask[start] || visited[start]) continue;
+    let sp = 0;
+    stack[sp++] = start;
+    visited[start] = 1;
+    let count = 0;
+    let minX = w, maxX = -1, minY = h, maxY = -1;
+    while (sp > 0) {
+      const idx = stack[--sp];
+      const x = idx % w;
+      const y = (idx / w) | 0;
+      count++;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (x > 0 && mask[idx - 1] && !visited[idx - 1]) { visited[idx - 1] = 1; stack[sp++] = idx - 1; }
+      if (x < w - 1 && mask[idx + 1] && !visited[idx + 1]) { visited[idx + 1] = 1; stack[sp++] = idx + 1; }
+      if (y > 0 && mask[idx - w] && !visited[idx - w]) { visited[idx - w] = 1; stack[sp++] = idx - w; }
+      if (y < h - 1 && mask[idx + w] && !visited[idx + w]) { visited[idx + w] = 1; stack[sp++] = idx + w; }
+    }
+
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    const wn = bw / w;
+    const hn = bh / h;
+    const aspect = bw / bh;
+    const fill = count / (bw * bh);
+    const cyNorm = (minY + maxY) / 2 / h;
+
+    if (count < 10 || wn < 0.025 || wn > 0.4 || hn < 0.006 || hn > 0.18) continue;
+    if (aspect < 2 || aspect > 9 || fill < 0.08 || fill > 0.8) continue;
+    if (cyNorm < 0.03 || cyNorm > 0.8) continue;
+
+    const cx = (minX + maxX) / 2;
+    const boardSupport = brightFractionAbove(data, w, h, cx, minY, bw);
+
+    const aspectQ = clamp01(1 - Math.abs(Math.log2(aspect / 4)) / 1.5);
+    const fillQ = fill >= 0.12 && fill <= 0.65 ? 1 : clamp01(fill < 0.12 ? fill / 0.12 : 1 - (fill - 0.65) / 0.35);
+    const shapeQ = 0.65 * aspectQ + 0.35 * fillQ;
+    const sizeQ = wn >= 0.04 && wn <= 0.32 ? 1 : clamp01(wn < 0.04 ? wn / 0.04 : 1 - (wn - 0.32) / 0.1);
+    const score = 0.5 * shapeQ + 0.2 * sizeQ + 0.3 * clamp01(boardSupport / 0.25);
+    if (score < SCORE_THRESHOLD) continue;
+
+    const padX = bw * 0.08;
+    const padY = bh * 0.3;
+    const boxW = (bw + padX * 2) / w;
+    const boxH = (bh + padY * 2) / h;
+    const box: HoopBox = {
+      x: Math.min(Math.max((minX - padX) / w, 0), 1 - boxW),
+      y: Math.min(Math.max((minY - padY) / h, 0), 1 - boxH),
+      width: boxW,
+      height: boxH,
+      score,
+    };
+    if (!best || box.score > best.score) best = box;
+  }
+  return best;
+}
+
+function brightFractionAbove(data: ArrayLike<number>, w: number, h: number, cx: number, rimTop: number, rimWidthPx: number): number {
+  const x0 = Math.max(0, Math.floor(cx - rimWidthPx * 1.5));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rimWidthPx * 1.5));
+  const y0 = Math.max(0, Math.floor(rimTop - rimWidthPx * 0.9));
+  const y1 = rimTop - 1;
+  if (x1 <= x0 || y1 < y0) return 0;
+  let bright = 0;
+  let total = 0;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const p = (y * w + x) * 4;
+      total++;
+      if (isBoardPixel(data[p], data[p + 1], data[p + 2])) bright++;
+    }
+  }
+  return total === 0 ? 0 : bright / total;
+}
+
+const SEARCH_RADIUS = 3;
+const PATCH = 12;
+const PATCH_STEP = 24;
+const MIN_VALID_PATCHES = 6;
+const MIN_PATCH_VARIANCE = 25;
+const MAX_PATCH_SAD = 18;
+
+/**
+ * Median global displacement (px) between two grayscale frames, via block matching
+ * on a coarse grid. The median makes moving subjects (the shooter) outliers instead
+ * of signal. Returns Infinity when there is not enough trackable texture.
+ */
+export function estimateShift(prev: Float32Array, curr: Float32Array, width: number, height: number): number {
+  if (prev.length !== curr.length || prev.length !== width * height) return Infinity;
+  const dxs: number[] = [];
+  const dys: number[] = [];
+
+  for (let py = SEARCH_RADIUS; py + PATCH + SEARCH_RADIUS <= height; py += PATCH_STEP) {
+    for (let px = SEARCH_RADIUS; px + PATCH + SEARCH_RADIUS <= width; px += PATCH_STEP) {
+      let mean = 0;
+      for (let y = 0; y < PATCH; y++) {
+        for (let x = 0; x < PATCH; x++) mean += prev[(py + y) * width + px + x];
+      }
+      mean /= PATCH * PATCH;
+      let variance = 0;
+      for (let y = 0; y < PATCH; y++) {
+        for (let x = 0; x < PATCH; x++) {
+          const d = prev[(py + y) * width + px + x] - mean;
+          variance += d * d;
+        }
+      }
+      if (variance / (PATCH * PATCH) < MIN_PATCH_VARIANCE) continue;
+
+      let bestSad = Infinity;
+      let bestDx = 0;
+      let bestDy = 0;
+      for (let dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
+        for (let dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
+          let sad = 0;
+          for (let y = 0; y < PATCH; y++) {
+            const prevRow = (py + y) * width + px;
+            const currRow = (py + dy + y) * width + px + dx;
+            for (let x = 0; x < PATCH; x++) sad += Math.abs(prev[prevRow + x] - curr[currRow + x]);
+          }
+          sad /= PATCH * PATCH;
+          if (sad < bestSad) {
+            bestSad = sad;
+            bestDx = dx;
+            bestDy = dy;
+          }
+        }
+      }
+      if (bestSad <= MAX_PATCH_SAD) {
+        dxs.push(bestDx);
+        dys.push(bestDy);
+      }
+    }
+  }
+
+  if (dxs.length < MIN_VALID_PATCHES) return Infinity;
+  return Math.hypot(median(dxs), median(dys));
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/** Stable only while the shift stays under the threshold for the whole required window. */
+export class StabilityTracker {
+  private since: number | null = null;
+  private stable = false;
+
+  constructor(
+    private readonly requiredMs = 2000,
+    private readonly thresholdPx = 0.75,
+  ) {}
+
+  get isStable(): boolean {
+    return this.stable;
+  }
+
+  update(magnitudePx: number, nowMs: number): boolean {
+    if (!Number.isFinite(magnitudePx) || magnitudePx > this.thresholdPx) {
+      this.since = null;
+      this.stable = false;
+      return false;
+    }
+    if (this.since === null) this.since = nowMs;
+    this.stable = nowMs - this.since >= this.requiredMs;
+    return this.stable;
+  }
+
+  progressAt(nowMs: number): number {
+    if (this.stable) return 1;
+    if (this.since === null) return 0;
+    return clamp01((nowMs - this.since) / this.requiredMs);
+  }
+
+  reset(): void {
+    this.since = null;
+    this.stable = false;
+  }
+}
+
+/** Confirms a hoop only after it persists in (roughly) the same place for N samples. */
+export class HoopTracker {
+  private streak = 0;
+  private last: HoopBox | null = null;
+
+  constructor(
+    private readonly requiredSamples = 5,
+    private readonly tolerance = 0.06,
+  ) {}
+
+  update(candidate: HoopBox | null): HoopBox | null {
+    if (!candidate) {
+      this.streak = 0;
+      this.last = null;
+      return null;
+    }
+    if (this.last && centerDistance(this.last, candidate) <= this.tolerance) {
+      this.streak++;
+      this.last = {
+        x: ema(this.last.x, candidate.x),
+        y: ema(this.last.y, candidate.y),
+        width: ema(this.last.width, candidate.width),
+        height: ema(this.last.height, candidate.height),
+        score: candidate.score,
+      };
+    } else {
+      this.streak = 1;
+      this.last = { ...candidate };
+    }
+    return this.streak >= this.requiredSamples ? { ...this.last } : null;
+  }
+
+  reset(): void {
+    this.streak = 0;
+    this.last = null;
+  }
+}
+
+function centerDistance(a: HoopBox, b: HoopBox): number {
+  const dx = a.x + a.width / 2 - (b.x + b.width / 2);
+  const dy = a.y + a.height / 2 - (b.y + b.height / 2);
+  return Math.hypot(dx, dy);
+}
+
+const ema = (prev: number, next: number) => prev + (next - prev) * 0.5;

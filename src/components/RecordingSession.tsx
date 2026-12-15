@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Square, TriangleAlert, Undo2, X } from 'lucide-react';
+import {
+  formatDuration,
+  pickRecordingMimeType,
+  removeLastShot,
+  tallyShots,
+  type ShotEvent,
+  type ShotOutcome,
+} from '../lib/session';
+import { Button } from './ui/button';
+
+export interface FinishedRecording {
+  blob: Blob;
+  mimeType: string;
+  durationMs: number;
+  startedAt: string;
+  events: ShotEvent[];
+}
+
+interface RecordingSessionProps {
+  stream: MediaStream;
+  onFinish: (recording: FinishedRecording) => void;
+}
+
+export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const startedAtRef = useRef(performance.now());
+  const startedAtIsoRef = useRef(new Date().toISOString());
+  const eventsRef = useRef<ShotEvent[]>([]);
+  const onFinishRef = useRef(onFinish);
+
+  const [events, setEvents] = useState<ShotEvent[]>([]);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [confirmingStop, setConfirmingStop] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.srcObject = stream;
+    video.muted = true;
+    void video.play().catch(() => undefined);
+  }, [stream]);
+
+  useEffect(() => {
+    if (typeof MediaRecorder === 'undefined') {
+      setError('Aquest navegador no pot gravar vídeo. Prova amb Chrome, Edge o Safari actualitzats.');
+      return;
+    }
+
+    const mimeType = pickRecordingMimeType();
+    let recorder: MediaRecorder;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch {
+      setError("No s'ha pogut iniciar la gravació en aquest navegador.");
+      return;
+    }
+
+    chunksRef.current = [];
+    startedAtRef.current = performance.now();
+    startedAtIsoRef.current = new Date().toISOString();
+    recorderRef.current = recorder;
+
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunksRef.current.push(event.data);
+    };
+    recorder.onerror = () => {
+      setError("La gravació s'ha aturat per un problema del navegador.");
+    };
+    recorder.onstop = () => {
+      const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || 'video/webm' });
+      onFinishRef.current({
+        blob,
+        mimeType: blob.type,
+        durationMs: performance.now() - startedAtRef.current,
+        startedAt: startedAtIsoRef.current,
+        events: [...eventsRef.current],
+      });
+    };
+
+    const timer = window.setInterval(() => {
+      setElapsedMs(performance.now() - startedAtRef.current);
+    }, 250);
+
+    recorder.start(1000);
+
+    return () => {
+      window.clearInterval(timer);
+      if (recorder.state !== 'inactive') recorder.stop();
+    };
+  }, [stream]);
+
+  const markShot = useCallback((outcome: ShotOutcome) => {
+    const id =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${eventsRef.current.length}`;
+    const next = [
+      ...eventsRef.current,
+      { id, outcome, elapsedMs: performance.now() - startedAtRef.current },
+    ];
+    eventsRef.current = next;
+    setEvents(next);
+  }, []);
+
+  const undoLastShot = useCallback(() => {
+    const next = removeLastShot(eventsRef.current);
+    eventsRef.current = next;
+    setEvents(next);
+  }, []);
+
+  const finishRecording = useCallback(() => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state === 'recording') recorder.stop();
+  }, []);
+
+  const tally = tallyShots(events);
+
+  return (
+    <section aria-labelledby="recording-title">
+      <p className="text-xs font-bold tracking-[0.14em] text-brand-text uppercase">Pas 3 · Sessió de tir en curs</p>
+      <h2 id="recording-title" className="sr-only">
+        Gravant la sessió de tir
+      </h2>
+
+      <div className="video-frame video-frame--recording mt-3">
+        <video ref={videoRef} className="camera-preview" autoPlay playsInline muted aria-label="Gravació de la sessió" />
+        <div className="hud" aria-label={`Tirs ${tally.shots}, encistellats ${tally.makes}`}>
+          <span className="hud__timer">
+            <span className="hud__rec-dot" aria-hidden="true" /> REC {formatDuration(elapsedMs)}
+          </span>
+          <strong className="hud__score">
+            {tally.shots} / {tally.makes}
+          </strong>
+          <span className="hud__labels">Tirs · Encistellats</span>
+          <span className="hud__percentage">{tally.percentage}%</span>
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="mt-3 flex items-start gap-2 rounded-control border border-danger-ink/30 bg-danger-surface px-3.5 py-3 text-sm leading-relaxed text-danger-ink">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {confirmingStop ? (
+        <div className="mt-4 rounded-card border border-danger-ink/30 bg-danger-surface p-5 text-center" role="group" aria-label="Confirmar la fi de la sessió">
+          <p className="font-bold text-danger-ink">Vols acabar la sessió i veure el resum?</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
+            <Button variant="danger" onClick={finishRecording}>
+              Sí, acaba
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmingStop(false)}>
+              Continuar gravant
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShot('made')}>
+              <Check className="h-5 w-5" aria-hidden="true" />
+              Encistellat
+            </Button>
+            <Button variant="secondary" className="min-h-16 text-base" onClick={() => markShot('miss')}>
+              <X className="h-5 w-5" aria-hidden="true" />
+              Fallat
+            </Button>
+            <Button variant="ghost" className="min-h-16 text-base" onClick={undoLastShot} disabled={events.length === 0}>
+              <Undo2 className="h-5 w-5" aria-hidden="true" />
+              Desfer l'últim
+            </Button>
+            <Button variant="danger" className="min-h-16 text-base" onClick={() => setConfirmingStop(true)}>
+              <Square className="h-4 w-4" fill="currentColor" aria-hidden="true" />
+              Acabar
+            </Button>
+          </div>
+          <p className="mt-3 text-center text-sm text-ink-muted">
+            Marca cada tir tot just després de llançar-lo; el total queda sobreimpressionat a la pantalla.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
