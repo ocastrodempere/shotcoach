@@ -1,2 +1,0 @@
-[console_scripts]
-shotcoach = shotcoach.server:main

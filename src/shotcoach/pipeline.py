@@ -66,7 +66,7 @@ class YoloBallDetector:
         blob = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         blob = np.transpose(blob, (2, 0, 1))[None, :, :, :]
         pred = self.session.run(None, {self.input_name: blob})[0][0].T  # (8400, 84)
-        scores = pred[:, 32]  # COCO class 32 = sports ball
+        scores = pred[:, 36]  # 4 box coords + COCO class 32 (sports ball)
         boxes = []
         for (cx, cy, bw, bh), s in zip(pred[:, :4], scores):
             if s >= self.conf:
