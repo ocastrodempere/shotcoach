@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Square, TriangleAlert, Undo2, X } from 'lucide-react';
 import type { RimEllipse } from '../lib/cameraGuidance';
+import type { DetectedShot } from '../lib/shotDetection';
 import {
   formatDuration,
   pickRecordingMimeType,
@@ -9,6 +10,7 @@ import {
   type ShotEvent,
   type ShotOutcome,
 } from '../lib/session';
+import { useLiveShotDetection } from '../hooks/useLiveShotDetection';
 import { Button } from './ui/button';
 
 export interface FinishedRecording {
@@ -25,7 +27,7 @@ interface RecordingSessionProps {
   onFinish: (recording: FinishedRecording) => void;
 }
 
-export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
+export function RecordingSession({ stream, calibration, onFinish }: RecordingSessionProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -33,11 +35,14 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
   const startedAtIsoRef = useRef(new Date().toISOString());
   const eventsRef = useRef<ShotEvent[]>([]);
   const onFinishRef = useRef(onFinish);
+  const noticeTimerRef = useRef<number | null>(null);
+  const noticeSeqRef = useRef(0);
 
   const [events, setEvents] = useState<ShotEvent[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [confirmingStop, setConfirmingStop] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ id: number; outcome: ShotOutcome } | null>(null);
 
   useEffect(() => {
     onFinishRef.current = onFinish;
@@ -119,6 +124,29 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
     setEvents(next);
   }, []);
 
+  const handleDetectedShot = useCallback(
+    (shot: DetectedShot) => {
+      markShot(shot.outcome);
+      noticeSeqRef.current += 1;
+      setNotice({ id: noticeSeqRef.current, outcome: shot.outcome });
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = window.setTimeout(() => {
+        noticeTimerRef.current = null;
+        setNotice(null);
+      }, 2600);
+    },
+    [markShot],
+  );
+
+  useEffect(
+    () => () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    },
+    [],
+  );
+
+  useLiveShotDetection(videoRef, calibration, true, handleDetectedShot);
+
   const finishRecording = useCallback(() => {
     const recorder = recorderRef.current;
     if (recorder && recorder.state === 'recording') recorder.stop();
@@ -133,7 +161,11 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
           <h2 id="recording-title" className="truncate text-xl font-bold text-ink">
             Gravant la sessió de tir
           </h2>
-          <p className="text-sm text-ink-muted">Pas 3 · Marca cada tir tot just després de llançar-lo.</p>
+          <p className="text-sm text-ink-muted">
+            {calibration
+              ? 'Pas 3 · Detecció automàtica activa: els tirs es compten sols i pots corregir-los manualment.'
+              : 'Pas 3 · Marca cada tir tot just després de llançar-lo.'}
+          </p>
         </div>
       </header>
 
@@ -149,6 +181,16 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
           <span className="hud__labels">Tirs · Encistellats</span>
           <span className="hud__percentage">{tally.percentage}%</span>
         </div>
+        {notice && (
+          <div
+            key={notice.id}
+            role="status"
+            aria-live="polite"
+            className={`shot-notice shot-notice--${notice.outcome}`}
+          >
+            {notice.outcome === 'made' ? 'Tir detectat: encistellat!' : 'Tir detectat: fallat!'}
+          </div>
+        )}
       </div>
 
       {error && (

@@ -1,0 +1,64 @@
+import { useEffect, useRef, type RefObject } from 'react';
+import type { RimEllipse } from '../lib/cameraGuidance';
+import { LiveShotAnalysis } from '../lib/liveShotAnalysis';
+import type { DetectedShot } from '../lib/shotDetection';
+
+/** Analysis frame width in pixels: large enough for the ball, cheap on mobile. */
+const SAMPLE_WIDTH = 256;
+/** Minimum gap between analysed frames (about 25 Hz). */
+const MIN_SAMPLE_INTERVAL_MS = 40;
+
+/**
+ * Samples the live preview video into a small canvas and feeds the on-device
+ * shot pipeline. Does not touch the MediaStream, so recording is unaffected.
+ */
+export function useLiveShotDetection(
+  videoRef: RefObject<HTMLVideoElement | null>,
+  calibration: RimEllipse | null,
+  enabled: boolean,
+  onDetected: (shot: DetectedShot) => void,
+): void {
+  const onDetectedRef = useRef(onDetected);
+
+  useEffect(() => {
+    onDetectedRef.current = onDetected;
+  }, [onDetected]);
+
+  useEffect(() => {
+    if (!enabled || !calibration) return;
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return;
+
+    const analysis = new LiveShotAnalysis(calibration);
+    let frameHandle = 0;
+    let lastSampleMs = -Infinity;
+
+    const sample = (now: number) => {
+      frameHandle = requestAnimationFrame(sample);
+      if (now - lastSampleMs < MIN_SAMPLE_INTERVAL_MS) return;
+      if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return;
+      lastSampleMs = now;
+
+      const width = SAMPLE_WIDTH;
+      const height = Math.max(1, Math.round((width * video.videoHeight) / video.videoWidth));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      try {
+        context.drawImage(video, 0, 0, width, height);
+        const image = context.getImageData(0, 0, width, height);
+        const shot = analysis.pushFrame({ width, height, data: image.data }, now);
+        if (shot) onDetectedRef.current(shot);
+      } catch {
+        // A frame can be unavailable while the stream resizes; try the next one.
+      }
+    };
+
+    frameHandle = requestAnimationFrame(sample);
+    return () => cancelAnimationFrame(frameHandle);
+  }, [enabled, calibration, videoRef]);
+}
