@@ -69,9 +69,14 @@ export function toGrayscale(frame: RgbaFrame): Float32Array {
   return out;
 }
 
+/** Warm orange/red paint or ball leather. The blue-channel cap rejects skin and wood floor. */
+export function isWarmOrangePixel(r: number, g: number, b: number): boolean {
+  return r >= 110 && r - b >= 60 && r - g >= 18 && g >= b && b < 0.42 * r && g < 0.75 * r;
+}
+
 /** Orange/red rim paint. The blue-channel cap rejects skin and wood floor. */
 export function isRimPixel(r: number, g: number, b: number): boolean {
-  return r >= 110 && r - b >= 60 && r - g >= 18 && g >= b && b < 0.42 * r && g < 0.75 * r;
+  return isWarmOrangePixel(r, g, b);
 }
 
 function isBoardPixel(r: number, g: number, b: number): boolean {
