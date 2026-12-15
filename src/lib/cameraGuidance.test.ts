@@ -5,6 +5,7 @@ import {
   detectHoop,
   estimateShift,
   isRimPixel,
+  toCoverRect,
   toGrayscale,
   type HoopBox,
   type RgbaFrame,
@@ -184,5 +185,31 @@ describe('HoopTracker', () => {
     expect(tracker.update(elsewhere)).toBeNull();
     expect(tracker.update(elsewhere)).toBeNull();
     expect(tracker.update(elsewhere)).not.toBeNull();
+  });
+
+  it('holds a confirmed box through a short miss budget, then releases it', () => {
+    const tracker = new HoopTracker(2, 0.06, 1);
+    tracker.update(box);
+    expect(tracker.update(box)).not.toBeNull();
+    expect(tracker.update(null)).not.toBeNull();
+    expect(tracker.update(null)).toBeNull();
+  });
+});
+
+describe('toCoverRect', () => {
+  it('is the identity mapping when aspect ratios match', () => {
+    const rect = toCoverRect({ x: 0.1, y: 0.2, width: 0.3, height: 0.15, score: 1 }, 320, 180, 1920, 1080);
+    expect(rect.left).toBeCloseTo(10, 5);
+    expect(rect.top).toBeCloseTo(20, 5);
+    expect(rect.width).toBeCloseTo(30, 5);
+    expect(rect.height).toBeCloseTo(15, 5);
+  });
+
+  it('accounts for cover cropping offsets', () => {
+    const rect = toCoverRect({ x: 0.5, y: 0.5, width: 0.2, height: 0.2, score: 1 }, 1000, 500, 1600, 900);
+    expect(rect.left).toBeCloseTo(50, 5);
+    expect(rect.top).toBeCloseTo(50, 5);
+    expect(rect.width).toBeCloseTo(20, 5);
+    expect(rect.height).toBeCloseTo(22.5, 5);
   });
 });

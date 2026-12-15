@@ -21,6 +21,34 @@ export interface HoopBox {
   score: number;
 }
 
+export interface CoverRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Maps a normalised frame box to % coordinates inside an object-fit: cover container. */
+export function toCoverRect(
+  box: HoopBox,
+  containerW: number,
+  containerH: number,
+  videoW: number,
+  videoH: number,
+): CoverRect {
+  const scale = Math.max(containerW / videoW, containerH / videoH);
+  const displayedW = videoW * scale;
+  const displayedH = videoH * scale;
+  const offsetX = (containerW - displayedW) / 2;
+  const offsetY = (containerH - displayedH) / 2;
+  return {
+    left: ((offsetX + box.x * displayedW) / containerW) * 100,
+    top: ((offsetY + box.y * displayedH) / containerH) * 100,
+    width: ((box.width * displayedW) / containerW) * 100,
+    height: ((box.height * displayedH) / containerH) * 100,
+  };
+}
+
 export function toGrayscale(frame: RgbaFrame): Float32Array {
   const { width, height, data } = frame;
   const out = new Float32Array(width * height);
@@ -93,7 +121,7 @@ export function detectHoop(frame: RgbaFrame): HoopBox | null {
     if (cyNorm < 0.03 || cyNorm > 0.8) continue;
 
     const cx = (minX + maxX) / 2;
-    const boardSupport = brightFractionAbove(data, w, h, cx, minY, bw);
+    const boardSupport = brightFractionAbove(data, w, cx, minY, bw);
 
     const aspectQ = clamp01(1 - Math.abs(Math.log2(aspect / 4)) / 1.5);
     const fillQ = fill >= 0.12 && fill <= 0.65 ? 1 : clamp01(fill < 0.12 ? fill / 0.12 : 1 - (fill - 0.65) / 0.35);
@@ -118,7 +146,7 @@ export function detectHoop(frame: RgbaFrame): HoopBox | null {
   return best;
 }
 
-function brightFractionAbove(data: ArrayLike<number>, w: number, h: number, cx: number, rimTop: number, rimWidthPx: number): number {
+function brightFractionAbove(data: ArrayLike<number>, w: number, cx: number, rimTop: number, rimWidthPx: number): number {
   const x0 = Math.max(0, Math.floor(cx - rimWidthPx * 1.5));
   const x1 = Math.min(w - 1, Math.ceil(cx + rimWidthPx * 1.5));
   const y0 = Math.max(0, Math.floor(rimTop - rimWidthPx * 0.9));
@@ -246,18 +274,26 @@ export class StabilityTracker {
 export class HoopTracker {
   private streak = 0;
   private last: HoopBox | null = null;
+  private misses = 0;
 
   constructor(
     private readonly requiredSamples = 5,
     private readonly tolerance = 0.06,
+    private readonly maxMisses = 0,
   ) {}
 
   update(candidate: HoopBox | null): HoopBox | null {
     if (!candidate) {
+      this.misses++;
+      if (this.misses <= this.maxMisses && this.last) {
+        return this.streak >= this.requiredSamples ? { ...this.last } : null;
+      }
       this.streak = 0;
       this.last = null;
+      this.misses = 0;
       return null;
     }
+    this.misses = 0;
     if (this.last && centerDistance(this.last, candidate) <= this.tolerance) {
       this.streak++;
       this.last = {
@@ -277,6 +313,7 @@ export class HoopTracker {
   reset(): void {
     this.streak = 0;
     this.last = null;
+    this.misses = 0;
   }
 }
 

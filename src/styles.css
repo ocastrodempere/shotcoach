@@ -150,6 +150,19 @@ body {
   left: 31%;
 }
 
+.hoop-detected {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid var(--ds-success-fill);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgb(0 26 54 / 0.45);
+  transition:
+    left 0.1s linear,
+    top 0.1s linear,
+    width 0.1s linear,
+    height 0.1s linear;
+}
+
 .orientation-warning {
   position: absolute;
   left: 12px;

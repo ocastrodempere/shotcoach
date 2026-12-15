@@ -80,10 +80,11 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (default `http://localhost:5173`) and allow camera access. Flow: choose the device camera → follow the on-screen placement guide → record while tapping `Metido` / `Fallado` → download the video and the session JSON (shot events with timestamps) on the same device. Entering camera setup requests fullscreen with landscape orientation lock where the browser supports it (Android Chrome); outside that support the setup screen keeps its portrait warning as a fallback.
+Open the local URL printed by Vite (default `http://localhost:5173`) and allow camera access. Flow: choose the device camera → follow the on-screen placement guide until the camera is steady and the hoop is detected → record while tapping `Metido` / `Fallado` → download the video and the session JSON (shot events with timestamps) on the same device. Entering camera setup requests fullscreen with landscape orientation lock where the browser supports it (Android Chrome); outside that support the setup screen keeps its portrait warning as a fallback.
 
 Notes:
 
+- The setup screen samples the live preview ~10x/s and unlocks `Tot a punt · Començar la sessió` only when the camera has stayed steady for 2 s and a hoop candidate has been tracked in the `Arc i cèrcol` zone. The hoop check is a colour/shape heuristic (v0), not a measurement; `Continuar igual (sense comprovació)` is always offered as a manual override so a false negative never blocks a session.
 - The pavilion camera option is shown as **Próximamente** (coming soon, centre court only) and is not active in v0.
 - Shot counting is manual in this version; automatic detection will reuse the timestamped events once the video-processing pipeline is ready.
 - Browsers only allow camera access from secure contexts such as `localhost`. Testing from a phone over the LAN IP address over plain HTTP will be blocked until a local HTTPS setup is added.
