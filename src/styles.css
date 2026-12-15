@@ -458,6 +458,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.hud__goal {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffd23f;
+  font-variant-numeric: tabular-nums;
+}
+
 .shot-notice {
   position: absolute;
   left: 50%;

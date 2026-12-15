@@ -11,6 +11,19 @@ import {
   DEFAULT_AUDIO_ALERT_SETTINGS,
   type AudioAlertSettings,
 } from './lib/audioAlerts';
+import {
+  evaluateGoal,
+  zonesAndPointsForEvents,
+  type SessionModeConfig,
+} from './lib/sessionModes';
+import {
+  bestForMode,
+  buildRecord,
+  isRecord,
+  loadRecords,
+  saveRecords,
+  type SessionRecord,
+} from './lib/sessionRecords';
 import { useDeviceCamera } from './hooks/useDeviceCamera';
 
 type Screen = 'picker' | 'setup' | 'recording' | 'summary';
@@ -55,6 +68,13 @@ export function App() {
   const [audioSettings, setAudioSettings] = useState<AudioAlertSettings>(
     DEFAULT_AUDIO_ALERT_SETTINGS,
   );
+  const [sessionMode, setSessionMode] = useState<SessionModeConfig>({ type: 'libre' });
+  const [records, setRecords] = useState<SessionRecord[]>(() => loadRecords());
+  const [lastRecordOutcome, setLastRecordOutcome] = useState<{
+    record: SessionRecord;
+    isRecord: boolean;
+    previousBest?: SessionRecord;
+  } | null>(null);
 
   const handleSelectDevice = () => {
     void enterCameraDisplayMode();
@@ -69,6 +89,29 @@ export function App() {
 
   const handleFinish = useCallback(
     (finished: FinishedRecording) => {
+      const mode = finished.mode ?? { type: 'libre' as const };
+      const { zonesById, pointsById } = zonesAndPointsForEvents(
+        finished.events,
+        finished.rim,
+        finished.frameAspect,
+      );
+      const result = evaluateGoal(mode, finished.events, {
+        nowMs: finished.durationMs,
+        startedAtMs: 0,
+        zonesById,
+        pointsById,
+      });
+      const record = buildRecord(mode, result.reached, result.stats, new Date().toISOString());
+      const existing = loadRecords();
+      const outcome = {
+        record,
+        isRecord: isRecord(record, existing),
+        previousBest: bestForMode(existing, mode.type),
+      };
+      const next = [...existing, record];
+      saveRecords(next);
+      setRecords(next);
+      setLastRecordOutcome(outcome);
       setRecording(finished);
       exitCameraDisplayMode();
       stopCamera();
@@ -112,7 +155,14 @@ export function App() {
 
   return (
     <AppShell>
-      {screen === 'picker' && <SourcePicker onSelectDevice={handleSelectDevice} />}
+      {screen === 'picker' && (
+        <SourcePicker
+          onSelectDevice={handleSelectDevice}
+          mode={sessionMode}
+          onModeChange={setSessionMode}
+          records={records}
+        />
+      )}
 
       {screen === 'recording' &&
         (camera.stream ? (
@@ -121,6 +171,7 @@ export function App() {
             calibration={rimCalibration}
             onFinish={handleFinish}
             audioSettings={audioSettings}
+            mode={sessionMode}
           />
         ) : (
           <Card className="mx-auto max-w-narrow p-6 text-center" aria-labelledby="no-camera-title">
@@ -133,7 +184,13 @@ export function App() {
           </Card>
         ))}
 
-      {screen === 'summary' && recording && <SessionSummary recording={recording} onReset={handleReset} />}
+      {screen === 'summary' && recording && (
+        <SessionSummary
+          recording={recording}
+          onReset={handleReset}
+          recordOutcome={lastRecordOutcome}
+        />
+      )}
     </AppShell>
   );
 }

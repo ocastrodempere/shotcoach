@@ -1,5 +1,8 @@
 export type ShotOutcome = 'made' | 'miss';
 
+/** Player tag used by the duel (A vs B) session mode. */
+export type ShotPlayer = 'A' | 'B';
+
 export interface ShotEvent {
   id: string;
   outcome: ShotOutcome;
@@ -7,6 +10,8 @@ export interface ShotEvent {
   /** Normalised camera-frame release position when detected automatically. */
   releaseX?: number;
   releaseY?: number;
+  /** Shooter in duel mode; absent in solo modes. */
+  player?: ShotPlayer;
 }
 
 export interface SessionTally {

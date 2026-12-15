@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Square, TriangleAlert, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import type { RimEllipse } from '../lib/cameraGuidance';
 import type { DetectedShot, TrackPoint } from '../lib/shotDetection';
@@ -11,12 +11,18 @@ import {
   type AudioAlertSettings,
 } from '../lib/audioAlerts';
 import {
+  evaluateGoal,
+  zonesAndPointsForEvents,
+  type SessionModeConfig,
+} from '../lib/sessionModes';
+import {
   formatDuration,
   pickRecordingMimeType,
   removeLastShot,
   tallyShots,
   type ShotEvent,
   type ShotOutcome,
+  type ShotPlayer,
 } from '../lib/session';
 import { useLiveShotDetection } from '../hooks/useLiveShotDetection';
 import { Button } from './ui/button';
@@ -29,6 +35,8 @@ export interface FinishedRecording {
   events: ShotEvent[];
   /** Rim ellipse used for automatic detection, or null for manual-only sessions. */
   rim: RimEllipse | null;
+  /** Session mode selected before recording (libre when none was chosen). */
+  mode?: SessionModeConfig;
   /** Video width / height, used to project shots on the court map. */
   frameAspect: number;
 }
@@ -38,6 +46,7 @@ interface RecordingSessionProps {
   calibration: RimEllipse | null;
   onFinish: (recording: FinishedRecording) => void;
   audioSettings?: AudioAlertSettings;
+  mode?: SessionModeConfig;
 }
 
 export function RecordingSession({
@@ -45,8 +54,10 @@ export function RecordingSession({
   calibration,
   onFinish,
   audioSettings: audioSettingsProp,
+  mode: modeProp,
 }: RecordingSessionProps) {
   const audioSettings = audioSettingsProp ?? DEFAULT_AUDIO_ALERT_SETTINGS;
+  const sessionMode: SessionModeConfig = modeProp ?? { type: 'libre' };
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -58,6 +69,11 @@ export function RecordingSession({
   const noticeSeqRef = useRef(0);
   const calibrationRef = useRef(calibration);
   calibrationRef.current = calibration;
+  const modeRef = useRef(sessionMode);
+  modeRef.current = sessionMode;
+  const finishedRef = useRef(false);
+  const [currentPlayer, setCurrentPlayer] = useState<ShotPlayer>('A');
+  const currentPlayerRef = useRef<ShotPlayer>('A');
   const trailStoreRef = useRef(new ShotTrailStore());
   const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -124,6 +140,7 @@ export function RecordingSession({
         startedAt: startedAtIsoRef.current,
         events: [...eventsRef.current],
         rim: calibrationRef.current,
+        mode: modeRef.current,
         frameAspect,
       });
     };
@@ -140,23 +157,57 @@ export function RecordingSession({
     };
   }, [stream]);
 
-  const markShot = useCallback((outcome: ShotOutcome, release?: { x: number; y: number }) => {
-    const id =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${eventsRef.current.length}`;
-    const next = [
-      ...eventsRef.current,
-      {
-        id,
-        outcome,
-        elapsedMs: performance.now() - startedAtRef.current,
-        ...(release ? { releaseX: release.x, releaseY: release.y } : {}),
-      },
-    ];
-    eventsRef.current = next;
-    setEvents(next);
+  const finishRecording = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state === 'recording') recorder.stop();
   }, []);
+
+  /** Evaluate the session-mode goal after a shot; auto-finish when it ends. */
+  const checkGoalFinish = useCallback(() => {
+    const cfg = modeRef.current;
+    if (cfg.type === 'libre' || finishedRef.current) return;
+    const video = videoRef.current;
+    const frameAspect =
+      video && video.videoWidth > 0 && video.videoHeight > 0
+        ? video.videoWidth / video.videoHeight
+        : 16 / 9;
+    const { zonesById, pointsById } = zonesAndPointsForEvents(
+      eventsRef.current,
+      calibrationRef.current,
+      frameAspect,
+    );
+    const result = evaluateGoal(cfg, eventsRef.current, {
+      nowMs: performance.now(),
+      startedAtMs: startedAtRef.current,
+      zonesById,
+      pointsById,
+    });
+    if (result.finished) finishRecording();
+  }, [finishRecording]);
+
+  const markShot = useCallback(
+    (outcome: ShotOutcome, release?: { x: number; y: number }, player?: ShotPlayer) => {
+      const id =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${eventsRef.current.length}`;
+      const next = [
+        ...eventsRef.current,
+        {
+          id,
+          outcome,
+          elapsedMs: performance.now() - startedAtRef.current,
+          ...(release ? { releaseX: release.x, releaseY: release.y } : {}),
+          ...(player ? { player } : {}),
+        },
+      ];
+      eventsRef.current = next;
+      setEvents(next);
+    },
+    [],
+  );
 
   /** Play the per-shot sound and, on multiples, the spoken tally report. */
   const announceShot = useCallback((outcome: ShotOutcome) => {
@@ -176,10 +227,12 @@ export function RecordingSession({
 
   const markShotWithAudio = useCallback(
     (outcome: ShotOutcome, release?: { x: number; y: number }) => {
-      markShot(outcome, release);
+      const player = modeRef.current.type === 'duelo' ? currentPlayerRef.current : undefined;
+      markShot(outcome, release, player);
       announceShot(outcome);
+      checkGoalFinish();
     },
-    [markShot, announceShot],
+    [markShot, announceShot, checkGoalFinish],
   );
 
   const undoLastShot = useCallback(() => {
@@ -270,12 +323,30 @@ export function RecordingSession({
     return () => cancelAnimationFrame(handle);
   }, []);
 
-  const finishRecording = useCallback(() => {
-    const recorder = recorderRef.current;
-    if (recorder && recorder.state === 'recording') recorder.stop();
-  }, []);
-
   const tally = tallyShots(events);
+
+  // Time mode finishes itself when the countdown reaches zero.
+  useEffect(() => {
+    if (sessionMode.type === 'tiempo' && sessionMode.durationMs && elapsedMs >= sessionMode.durationMs) {
+      finishRecording();
+    }
+  }, [elapsedMs, sessionMode, finishRecording]);
+
+  const goalProgress = useMemo(() => {
+    if (sessionMode.type === 'libre') return null;
+    const video = videoRef.current;
+    const frameAspect =
+      video && video.videoWidth > 0 && video.videoHeight > 0
+        ? video.videoWidth / video.videoHeight
+        : 16 / 9;
+    const { zonesById, pointsById } = zonesAndPointsForEvents(events, calibration, frameAspect);
+    return evaluateGoal(sessionMode, events, {
+      nowMs: startedAtRef.current + elapsedMs,
+      startedAtMs: startedAtRef.current,
+      zonesById,
+      pointsById,
+    }).progress.text;
+  }, [events, calibration, elapsedMs, sessionMode]);
 
   return (
     <section aria-labelledby="recording-title" className="animate-fade-in-up mx-auto flex w-full max-w-page flex-col gap-4">
@@ -328,6 +399,7 @@ export function RecordingSession({
           </strong>
           <span className="hud__labels">Tirs · Encistellats</span>
           <span className="hud__percentage">{tally.percentage}%</span>
+          {goalProgress && <span className="hud__goal">{goalProgress}</span>}
         </div>
         {notice && (
           <div
@@ -366,6 +438,25 @@ export function RecordingSession({
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
+          {sessionMode.type === 'duelo' && (
+            <div className="col-span-2 flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-ink">
+                Torn: {currentPlayer} · A {tallyShots(events.filter((e) => e.player === 'A')).makes} — B{' '}
+                {tallyShots(events.filter((e) => e.player === 'B')).makes}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  const next = currentPlayerRef.current === 'A' ? 'B' : 'A';
+                  currentPlayerRef.current = next;
+                  setCurrentPlayer(next);
+                }}
+              >
+                Canvia torn
+              </Button>
+            </div>
+          )}
           <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShotWithAudio('made')}>
             <Check className="h-5 w-5" aria-hidden="true" />
             Encistellat

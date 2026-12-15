@@ -11,14 +11,68 @@ import { Badge } from './ui/badge';
 import { Button, buttonVariants } from './ui/button';
 import { Card } from './ui/card';
 import type { FinishedRecording } from './RecordingSession';
+import {
+  SESSION_MODE_OPTIONS,
+  evaluateGoal,
+  zonesAndPointsForEvents,
+} from '../lib/sessionModes';
+import { formatMetric, type SessionRecord } from '../lib/sessionRecords';
 
 interface SessionSummaryProps {
   recording: FinishedRecording;
   onReset: () => void;
+  recordOutcome?: {
+    record: SessionRecord;
+    isRecord: boolean;
+    previousBest?: SessionRecord;
+  } | null;
 }
 
-export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
+export function SessionSummary({ recording, onReset, recordOutcome }: SessionSummaryProps) {
   const tally = tallyShots(recording.events);
+  const mode = recording.mode ?? { type: 'libre' as const };
+  const modeLabel = SESSION_MODE_OPTIONS.find((o) => o.type === mode.type)?.label ?? mode.type;
+  const goalMaps = useMemo(
+    () => zonesAndPointsForEvents(recording.events, recording.rim, recording.frameAspect),
+    [recording.events, recording.rim, recording.frameAspect],
+  );
+  const goal = useMemo(
+    () =>
+      evaluateGoal(mode, recording.events, {
+        nowMs: recording.durationMs,
+        startedAtMs: 0,
+        zonesById: goalMaps.zonesById,
+        pointsById: goalMaps.pointsById,
+      }),
+    [goalMaps, mode, recording.durationMs, recording.events],
+  );
+  const gs = goal.stats;
+  const verdict =
+    mode.type === 'intentos'
+      ? `${gs.makes}/${gs.attempts} encertats (${tally.percentage}%)`
+      : mode.type === 'aciertos' || mode.type === 'contrarreloj'
+        ? goal.reached
+          ? `Objectiu assolit en ${formatDuration(gs.completionMs ?? gs.durationMs)}`
+          : `${gs.makes}/${mode.target ?? '?'} encerts — objectiu no assolit`
+        : mode.type === 'racha'
+          ? goal.reached
+            ? `Ratxa de ${mode.target ?? gs.bestStreak} aconseguida en ${gs.attempts} tirs`
+            : `Millor ratxa: ${gs.bestStreak} encerts seguits`
+          : mode.type === 'tiempo'
+            ? goal.reached
+              ? `Temps completat — ${gs.makes} encerts en ${formatDuration(gs.durationMs)}`
+              : `Temps aturat als ${formatDuration(gs.durationMs)} — ${gs.makes} encerts`
+            : mode.type === 'hastaFallar'
+              ? `Ratxa prèvia al primer fallo: ${gs.runBeforeFirstMiss} encerts`
+              : mode.type === 'puntos'
+                ? `${gs.points} punts${goal.reached ? ' — objectiu assolit' : ''}`
+                : mode.type === 'zonas'
+                  ? `${gs.distinctZonesMade} zones amb encert${goal.reached ? ' — circuit complet' : ''}`
+                  : mode.type === 'duelo'
+                    ? gs.winner
+                      ? `Guanya ${gs.winner} (${gs.playerMakes.A}–${gs.playerMakes.B})`
+                      : `Sense guanyador encara (A ${gs.playerMakes.A} — B ${gs.playerMakes.B})`
+                    : '';
   const videoUrl = useMemo(() => URL.createObjectURL(recording.blob), [recording.blob]);
 
   useEffect(() => {
@@ -80,6 +134,23 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
           </Card>
         ))}
       </dl>
+
+      {mode.type !== 'libre' && (
+        <Card className="flex flex-col gap-1 p-4">
+          <Badge tone={goal.reached ? 'success' : 'neutral'} dot>
+            {modeLabel}
+          </Badge>
+          <p className="mt-1 font-semibold text-ink">{verdict}</p>
+          {recordOutcome?.isRecord && (
+            <p className="text-sm font-semibold text-brand-text">Nou rècord en aquest mode!</p>
+          )}
+          {!recordOutcome?.isRecord && recordOutcome?.previousBest && recordOutcome.record.counted && (
+            <p className="text-sm text-ink-muted">
+              Rècord actual: {formatMetric(recordOutcome.previousBest)}
+            </p>
+          )}
+        </Card>
+      )}
 
       <Card className="overflow-hidden">
         <video

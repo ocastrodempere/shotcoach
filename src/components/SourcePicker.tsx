@@ -1,16 +1,47 @@
+import { useState } from 'react';
 import { ArrowRight, Landmark, Smartphone } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
+import {
+  SESSION_MODE_OPTIONS,
+  defaultModeConfig,
+  type SessionModeConfig,
+  type SessionModeType,
+} from '../lib/sessionModes';
+import { bestForMode, formatMetric, type SessionRecord } from '../lib/sessionRecords';
 
 interface SourcePickerProps {
   onSelectDevice: () => void;
+  mode?: SessionModeConfig;
+  onModeChange?: (mode: SessionModeConfig) => void;
+  records?: readonly SessionRecord[];
 }
 
 const iconTileClassName =
   'flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-300';
 
-export function SourcePicker({ onSelectDevice }: SourcePickerProps) {
+export function SourcePicker({
+  onSelectDevice,
+  mode: modeProp,
+  onModeChange,
+  records = [],
+}: SourcePickerProps) {
+  const [ownMode, setOwnMode] = useState<SessionModeConfig>({ type: 'libre' });
+  const mode = modeProp ?? ownMode;
+  const option = SESSION_MODE_OPTIONS.find((o) => o.type === mode.type) ?? SESSION_MODE_OPTIONS[0];
+  const best = bestForMode(records, mode.type);
+  const setMode = (next: SessionModeConfig) => {
+    if (onModeChange) onModeChange(next);
+    else setOwnMode(next);
+  };
+  const paramValue = option.paramKind === 'minutes' ? Math.round((mode.durationMs ?? 0) / 60_000) : (mode.target ?? option.defaultTarget ?? 0);
+  const handleParam = (value: number) => {
+    if (!Number.isFinite(value)) return;
+    const clamped = Math.min(option.max ?? value, Math.max(option.min ?? value, Math.trunc(value)));
+    if (option.paramKind === 'minutes') setMode({ type: mode.type, durationMs: clamped * 60_000 });
+    else setMode({ type: mode.type, target: clamped });
+  };
   return (
     <section
       aria-labelledby="picker-title"
@@ -74,6 +105,48 @@ export function SourcePicker({ onSelectDevice }: SourcePickerProps) {
           </Button>
         </Card>
       </div>
+
+      <Card className="flex flex-col gap-3 p-4 md:p-5" aria-labelledby="session-mode-title">
+        <h3 id="session-mode-title" className="text-base font-semibold tracking-tight text-ink">
+          Mode de sessió
+        </h3>
+        <label className="flex items-center justify-between gap-3 text-sm text-ink-soft">
+          <span>Mode</span>
+          <select
+            aria-label="Mode de sessió"
+            className="min-w-44 rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink"
+            value={mode.type}
+            onChange={(e) => setMode(defaultModeConfig(e.target.value as SessionModeType))}
+          >
+            {SESSION_MODE_OPTIONS.map((o) => (
+              <option key={o.type} value={o.type}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {option.paramKind !== 'none' && (
+          <label className="flex items-center justify-between gap-3 text-sm text-ink-soft">
+            <span>{option.paramLabel}</span>
+            <input
+              type="number"
+              aria-label={option.paramLabel}
+              className="w-28 rounded-control border border-line bg-surface px-3 py-2 text-sm text-ink"
+              min={option.min}
+              max={option.max}
+              step={option.step ?? 1}
+              value={paramValue}
+              onChange={(e) => handleParam(Number(e.target.value))}
+            />
+          </label>
+        )}
+        <p className="text-sm leading-relaxed text-ink-soft">{option.description}</p>
+        {best && (
+          <p className="text-sm text-ink-muted">
+            Rècord en aquest mode: <span className="font-semibold text-ink">{formatMetric(best)}</span>
+          </p>
+        )}
+      </Card>
     </section>
   );
 }
