@@ -11,6 +11,14 @@ export interface RgbaFrame {
   data: ArrayLike<number>;
 }
 
+export interface RimEllipse {
+  /** Normalised frame coordinates, 0..1. */
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
 export interface HoopBox {
   /** Normalised top-left corner, 0..1. */
   x: number;
@@ -19,6 +27,8 @@ export interface HoopBox {
   width: number;
   height: number;
   score: number;
+  /** Outer rim ellipse captured for make/miss geometry. */
+  rim?: RimEllipse;
 }
 
 export interface CoverRect {
@@ -134,12 +144,19 @@ export function detectHoop(frame: RgbaFrame): HoopBox | null {
     const padY = bh * 0.3;
     const boxW = (bw + padX * 2) / w;
     const boxH = (bh + padY * 2) / h;
+    const rim: RimEllipse = {
+      cx: (minX + maxX) / 2 / w,
+      cy: (minY + maxY) / 2 / h,
+      rx: Math.max(maxX - minX, 1) / (2 * w),
+      ry: Math.max(maxY - minY, 1) / (2 * h),
+    };
     const box: HoopBox = {
       x: Math.min(Math.max((minX - padX) / w, 0), 1 - boxW),
       y: Math.min(Math.max((minY - padY) / h, 0), 1 - boxH),
       width: boxW,
       height: boxH,
       score,
+      rim,
     };
     if (!best || box.score > best.score) best = box;
   }
@@ -302,6 +319,7 @@ export class HoopTracker {
         width: ema(this.last.width, candidate.width),
         height: ema(this.last.height, candidate.height),
         score: candidate.score,
+        rim: emaRim(this.last.rim, candidate.rim),
       };
     } else {
       this.streak = 1;
@@ -324,3 +342,13 @@ function centerDistance(a: HoopBox, b: HoopBox): number {
 }
 
 const ema = (prev: number, next: number) => prev + (next - prev) * 0.5;
+
+function emaRim(prev: RimEllipse | undefined, next: RimEllipse | undefined): RimEllipse | undefined {
+  if (!prev || !next) return next ?? prev;
+  return {
+    cx: ema(prev.cx, next.cx),
+    cy: ema(prev.cy, next.cy),
+    rx: ema(prev.rx, next.rx),
+    ry: ema(prev.ry, next.ry),
+  };
+}

@@ -11,6 +11,7 @@ import {
 
 const SAMPLE_INTERVAL_MS = 100;
 const SAMPLE_WIDTH = 160;
+const HOOP_SAMPLE_WIDTH = 640;
 const HOOP_CONFIRM_SAMPLES = 5;
 const HOOP_MAX_MISSES = 3;
 
@@ -64,7 +65,9 @@ export function useCameraGuidance(
     }
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) {
+    const hoopCanvas = document.createElement('canvas');
+    const hoopContext = hoopCanvas.getContext('2d', { willReadFrequently: true });
+    if (!context || !hoopContext) {
       setGuidance(IDLE_GUIDANCE);
       return;
     }
@@ -97,8 +100,18 @@ export function useCameraGuidance(
         prevGray = null;
       }
 
+      let hoopFound: HoopBox | null = null;
+      const hoopW = HOOP_SAMPLE_WIDTH;
+      const hoopH = Math.max(1, Math.round((hoopW * video.videoHeight) / video.videoWidth));
       try {
         context.drawImage(video, 0, 0, width, height);
+        if (hoopCanvas.width !== hoopW || hoopCanvas.height !== hoopH) {
+          hoopCanvas.width = hoopW;
+          hoopCanvas.height = hoopH;
+        }
+        hoopContext.drawImage(video, 0, 0, hoopW, hoopH);
+        const hoopImage = hoopContext.getImageData(0, 0, hoopW, hoopH);
+        hoopFound = detectHoop({ width: hoopW, height: hoopH, data: hoopImage.data });
       } catch {
         return;
       }
@@ -116,7 +129,7 @@ export function useCameraGuidance(
       prevWidth = width;
       prevHeight = height;
 
-      const tracked = hoopTracker.update(detectHoop(frame));
+      const tracked = hoopTracker.update(hoopFound);
       const next: CameraGuidance = {
         stable,
         stableProgress: Math.round(stability.progressAt(now) * 100) / 100,

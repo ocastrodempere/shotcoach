@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Square, TriangleAlert, Undo2, X } from 'lucide-react';
+import type { RimEllipse } from '../lib/cameraGuidance';
 import {
   formatDuration,
   pickRecordingMimeType,
@@ -20,6 +21,7 @@ export interface FinishedRecording {
 
 interface RecordingSessionProps {
   stream: MediaStream;
+  calibration: RimEllipse | null;
   onFinish: (recording: FinishedRecording) => void;
 }
 

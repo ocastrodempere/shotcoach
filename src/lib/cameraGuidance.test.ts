@@ -92,6 +92,33 @@ describe('detectHoop', () => {
   });
 });
 
+describe('rim calibration ellipse', () => {
+  it('captures the rim centre and semi-axes in normalised frame coordinates', () => {
+    const box = detectHoop(makeFrame(rim));
+    expect(box?.rim).toBeDefined();
+    expect(box!.rim!.cx).toBeCloseTo(190 / W, 2);
+    expect(box!.rim!.cy).toBeCloseTo(60 / H, 2);
+    expect(box!.rim!.rx).toBeCloseTo(48 / W, 2);
+    expect(box!.rim!.ry).toBeCloseTo(12 / H, 2);
+  });
+
+  it('keeps and smooths the rim ellipse while the hoop is tracked', () => {
+    const base: HoopBox = {
+      x: 0.4,
+      y: 0.3,
+      width: 0.3,
+      height: 0.13,
+      score: 0.8,
+      rim: { cx: 0.5, cy: 0.33, rx: 0.15, ry: 0.0667 },
+    };
+    const tracker = new HoopTracker(2);
+    tracker.update(base);
+    const confirmed = tracker.update({ ...base, rim: { ...base.rim!, cx: 0.52 } });
+    expect(confirmed?.rim?.cx).toBeCloseTo(0.51, 5);
+    expect(confirmed?.rim?.rx).toBeCloseTo(0.15, 5);
+  });
+});
+
 function hashGray(x: number, y: number): number {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = (h ^ (h >> 13)) * 1274126177;

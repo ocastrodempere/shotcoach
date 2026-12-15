@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ClipboardCheck, Play, TriangleAlert, VideoOff } from 'lucide-react';
 import type { DeviceCameraStatus } from '../hooks/useDeviceCamera';
 import { useCameraGuidance } from '../hooks/useCameraGuidance';
-import { toCoverRect } from '../lib/cameraGuidance';
+import { toCoverRect, type RimEllipse } from '../lib/cameraGuidance';
 import { Button } from './ui/button';
 
 interface CameraSetupProps {
@@ -10,7 +10,7 @@ interface CameraSetupProps {
   status: DeviceCameraStatus;
   error: string | null;
   onStartCamera: () => void;
-  onReady: () => void;
+  onReady: (rim: RimEllipse | null) => void;
   onBack: () => void;
 }
 
@@ -91,6 +91,8 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
   const hoopRect = hoopBox && hasFrameGeometry
     ? toCoverRect(hoopBox, frameSize.width, frameSize.height, videoSize.width, videoSize.height)
     : null;
+
+  const handleReady = () => onReady(hoopBox?.rim ?? null);
 
   return (
     <section className="setup-screen" aria-labelledby="setup-title">
@@ -230,12 +232,12 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
 
       {stream && (
         <div className="setup-actions">
-          <Button variant="primary" disabled={!ready} onClick={onReady}>
+          <Button variant="primary" disabled={!ready} onClick={handleReady}>
             <Play className="h-4 w-4" aria-hidden="true" />
             Començar
           </Button>
           {!ready && (
-            <Button variant="ghost" size="sm" onClick={onReady} className="text-white hover:bg-white/10">
+            <Button variant="ghost" size="sm" onClick={handleReady} className="text-white hover:bg-white/10">
               Continuar igual
             </Button>
           )}

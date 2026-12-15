@@ -6,6 +6,7 @@ import { SourcePicker } from './components/SourcePicker';
 import { Button } from './components/ui/button';
 import { Card } from './components/ui/card';
 import { enterCameraDisplayMode, exitCameraDisplayMode } from './lib/cameraDisplay';
+import type { RimEllipse } from './lib/cameraGuidance';
 import { useDeviceCamera } from './hooks/useDeviceCamera';
 
 type Screen = 'picker' | 'setup' | 'recording' | 'summary';
@@ -46,11 +47,18 @@ export function App() {
   const stopCamera = camera.stop;
   const [screen, setScreen] = useState<Screen>('picker');
   const [recording, setRecording] = useState<FinishedRecording | null>(null);
+  const [rimCalibration, setRimCalibration] = useState<RimEllipse | null>(null);
 
   const handleSelectDevice = () => {
     void enterCameraDisplayMode();
+    setRimCalibration(null);
     setScreen('setup');
   };
+
+  const handleSetupReady = useCallback((rim: RimEllipse | null) => {
+    setRimCalibration(rim);
+    setScreen('recording');
+  }, []);
 
   const handleFinish = useCallback(
     (finished: FinishedRecording) => {
@@ -65,6 +73,7 @@ export function App() {
   const handleBackToPicker = () => {
     exitCameraDisplayMode();
     stopCamera();
+    setRimCalibration(null);
     setScreen('picker');
   };
 
@@ -72,6 +81,7 @@ export function App() {
     setRecording(null);
     exitCameraDisplayMode();
     stopCamera();
+    setRimCalibration(null);
     setScreen('picker');
   };
 
@@ -84,7 +94,7 @@ export function App() {
           status={camera.status}
           error={camera.error}
           onStartCamera={camera.start}
-          onReady={() => setScreen('recording')}
+          onReady={handleSetupReady}
           onBack={handleBackToPicker}
         />
       </>
@@ -97,7 +107,7 @@ export function App() {
 
       {screen === 'recording' &&
         (camera.stream ? (
-          <RecordingSession stream={camera.stream} onFinish={handleFinish} />
+          <RecordingSession stream={camera.stream} calibration={rimCalibration} onFinish={handleFinish} />
         ) : (
           <Card className="mx-auto max-w-narrow p-6 text-center" aria-labelledby="no-camera-title">
             <h2 id="no-camera-title" className="text-xl font-bold text-ink">
