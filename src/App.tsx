@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { CameraSetup } from './components/CameraSetup';
 import { RecordingSession, type FinishedRecording } from './components/RecordingSession';
 import { SessionSummary } from './components/SessionSummary';
@@ -9,6 +9,37 @@ import { enterCameraDisplayMode, exitCameraDisplayMode } from './lib/cameraDispl
 import { useDeviceCamera } from './hooks/useDeviceCamera';
 
 type Screen = 'picker' | 'setup' | 'recording' | 'summary';
+
+/**
+ * App shell mirroring CB Prat Lab: light canvas with the brand wash, floating
+ * header capsule carrying the club crest and wordmark, page content below.
+ */
+function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-canvas bg-[radial-gradient(130%_55%_at_50%_-8%,var(--color-brand-surface),transparent_78%)]">
+      <h1 className="sr-only">ShotCoach — Sessió de tir</h1>
+      <header className="sticky top-0 z-40 px-3 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-1">
+        <div className="mx-auto flex h-14 w-full max-w-page items-center gap-2.5 rounded-full border border-line bg-surface/95 px-2.5 shadow-sm backdrop-blur-md">
+          <img
+            src="/brand/cbprat-crest.png"
+            alt="Escut del CB Prat"
+            className="h-8 w-8 shrink-0 rounded-full object-contain"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm leading-tight font-bold text-ink">ShotCoach</p>
+            <p className="truncate text-2xs leading-tight text-ink-muted">Sessió de tir</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-2xs font-semibold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+            CB Prat Lab
+          </span>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-page px-page pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        {children}
+      </main>
+    </div>
+  );
+}
 
 export function App() {
   const camera = useDeviceCamera();
@@ -61,37 +92,24 @@ export function App() {
   }
 
   return (
-    <div className="app-shell mx-auto min-h-screen w-full max-w-wide">
-      <h1 className="sr-only">ShotCoach — Sessió de tir</h1>
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card-lg bg-chrome px-5 py-4 text-chrome-ink shadow-sm">
-        <div>
-          <p className="text-xl font-black tracking-[0.18em] text-white uppercase">
-            Shot<span className="text-brand-300">Coach</span>
-          </p>
-          <p className="mt-1 text-sm text-brand-100">Sessió de tir · CB Prat Lab</p>
-        </div>
-        <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">localhost · v0</span>
-      </header>
+    <AppShell>
+      {screen === 'picker' && <SourcePicker onSelectDevice={handleSelectDevice} />}
 
-      <main>
-        {screen === 'picker' && <SourcePicker onSelectDevice={handleSelectDevice} />}
+      {screen === 'recording' &&
+        (camera.stream ? (
+          <RecordingSession stream={camera.stream} onFinish={handleFinish} />
+        ) : (
+          <Card className="mx-auto max-w-narrow p-6 text-center" aria-labelledby="no-camera-title">
+            <h2 id="no-camera-title" className="text-xl font-bold text-ink">
+              La càmera ja no està disponible
+            </h2>
+            <Button variant="primary" className="mt-4" onClick={handleBackToPicker}>
+              Tornar a l'inici
+            </Button>
+          </Card>
+        ))}
 
-        {screen === 'recording' &&
-          (camera.stream ? (
-            <RecordingSession stream={camera.stream} onFinish={handleFinish} />
-          ) : (
-            <Card className="p-6" aria-labelledby="no-camera-title">
-              <h2 id="no-camera-title" className="text-xl font-extrabold text-ink">
-                La càmera ja no està disponible
-              </h2>
-              <Button variant="primary" className="mt-4" onClick={handleBackToPicker}>
-                Tornar a l'inici
-              </Button>
-            </Card>
-          ))}
-
-        {screen === 'summary' && recording && <SessionSummary recording={recording} onReset={handleReset} />}
-      </main>
-    </div>
+      {screen === 'summary' && recording && <SessionSummary recording={recording} onReset={handleReset} />}
+    </AppShell>
   );
 }

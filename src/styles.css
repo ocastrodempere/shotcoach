@@ -9,6 +9,7 @@
 @theme {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --default-font-family: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
 
   --color-brand-950: #001a36;
   --color-brand-900: #00264d;
@@ -41,19 +42,25 @@ body {
   font-family: var(--font-sans);
 }
 
-.app-shell {
-  padding-top: calc(1.25rem + env(safe-area-inset-top));
-  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
-  padding-left: calc(1rem + env(safe-area-inset-left));
-  padding-right: calc(1rem + env(safe-area-inset-right));
+/* Page enter motion, matching CB Prat Lab's fade-in-up */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-@media (min-width: 640px) {
-  .app-shell {
-    padding-top: calc(1.5rem + env(safe-area-inset-top));
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
-    padding-left: calc(1.5rem + env(safe-area-inset-left));
-    padding-right: calc(1.5rem + env(safe-area-inset-right));
+.animate-fade-in-up {
+  animation: fade-in-up 0.36s var(--ease-out-ui, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    animation: none;
   }
 }
 

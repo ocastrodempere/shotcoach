@@ -125,13 +125,17 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
   const tally = tallyShots(events);
 
   return (
-    <section aria-labelledby="recording-title">
-      <p className="text-xs font-bold tracking-[0.14em] text-brand-text uppercase">Pas 3 · Sessió de tir en curs</p>
-      <h2 id="recording-title" className="sr-only">
-        Gravant la sessió de tir
-      </h2>
+    <section aria-labelledby="recording-title" className="animate-fade-in-up mx-auto flex w-full max-w-page flex-col gap-4">
+      <header className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="recording-title" className="truncate text-xl font-bold text-ink">
+            Gravant la sessió de tir
+          </h2>
+          <p className="text-sm text-ink-muted">Pas 3 · Marca cada tir tot just després de llançar-lo.</p>
+        </div>
+      </header>
 
-      <div className="video-frame video-frame--recording mt-3">
+      <div className="video-frame video-frame--recording">
         <video ref={videoRef} className="camera-preview" autoPlay playsInline muted aria-label="Gravació de la sessió" />
         <div className="hud" aria-label={`Tirs ${tally.shots}, encistellats ${tally.makes}`}>
           <span className="hud__timer">
@@ -146,16 +150,20 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
       </div>
 
       {error && (
-        <div role="alert" className="mt-3 flex items-start gap-2 rounded-control border border-danger-ink/30 bg-danger-surface px-3.5 py-3 text-sm leading-relaxed text-danger-ink">
+        <div role="alert" className="flex items-start gap-2 rounded-control border border-danger-ink/30 bg-danger-surface px-3.5 py-3 text-sm leading-relaxed text-danger-ink">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {confirmingStop ? (
-        <div className="mt-4 rounded-card border border-danger-ink/30 bg-danger-surface p-5 text-center" role="group" aria-label="Confirmar la fi de la sessió">
-          <p className="font-bold text-danger-ink">Vols acabar la sessió i veure el resum?</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-3">
+        <div
+          className="rounded-card border border-danger-ink/30 bg-danger-surface p-5 text-center"
+          role="group"
+          aria-label="Confirmar la fi de la sessió"
+        >
+          <p className="text-base font-bold text-danger-ink">Vols acabar la sessió i veure el resum?</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
             <Button variant="danger" onClick={finishRecording}>
               Sí, acaba
             </Button>
@@ -165,29 +173,24 @@ export function RecordingSession({ stream, onFinish }: RecordingSessionProps) {
           </div>
         </div>
       ) : (
-        <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShot('made')}>
-              <Check className="h-5 w-5" aria-hidden="true" />
-              Encistellat
-            </Button>
-            <Button variant="secondary" className="min-h-16 text-base" onClick={() => markShot('miss')}>
-              <X className="h-5 w-5" aria-hidden="true" />
-              Fallat
-            </Button>
-            <Button variant="ghost" className="min-h-16 text-base" onClick={undoLastShot} disabled={events.length === 0}>
-              <Undo2 className="h-5 w-5" aria-hidden="true" />
-              Desfer l'últim
-            </Button>
-            <Button variant="danger" className="min-h-16 text-base" onClick={() => setConfirmingStop(true)}>
-              <Square className="h-4 w-4" fill="currentColor" aria-hidden="true" />
-              Acabar
-            </Button>
-          </div>
-          <p className="mt-3 text-center text-sm text-ink-muted">
-            Marca cada tir tot just després de llançar-lo; el total queda sobreimpressionat a la pantalla.
-          </p>
-        </>
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShot('made')}>
+            <Check className="h-5 w-5" aria-hidden="true" />
+            Encistellat
+          </Button>
+          <Button variant="secondary" className="min-h-16 text-base" onClick={() => markShot('miss')}>
+            <X className="h-5 w-5" aria-hidden="true" />
+            Fallat
+          </Button>
+          <Button variant="ghost" className="min-h-16 text-base" onClick={undoLastShot} disabled={events.length === 0}>
+            <Undo2 className="h-5 w-5" aria-hidden="true" />
+            Desfer l'últim
+          </Button>
+          <Button variant="danger" className="min-h-16 text-base" onClick={() => setConfirmingStop(true)}>
+            <Square className="h-4 w-4" fill="currentColor" aria-hidden="true" />
+            Acabar
+          </Button>
+        </div>
       )}
     </section>
   );

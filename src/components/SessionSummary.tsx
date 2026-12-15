@@ -6,6 +6,7 @@ import {
   formatDuration,
   tallyShots,
 } from '../lib/session';
+import { Badge } from './ui/badge';
 import { Button, buttonVariants } from './ui/button';
 import { Card } from './ui/card';
 import type { FinishedRecording } from './RecordingSession';
@@ -28,11 +29,11 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
   const jsonName = `shotcoach-${stamp}.json`;
 
   const stats = [
-    { label: 'Tirs fets', value: String(tally.shots) },
-    { label: 'Encistellats', value: String(tally.makes) },
-    { label: 'Fallats', value: String(tally.misses) },
-    { label: 'Efectivitat', value: `${tally.percentage}%` },
-    { label: 'Durada', value: formatDuration(recording.durationMs) },
+    { label: 'Tirs fets', value: String(tally.shots), highlight: false },
+    { label: 'Encistellats', value: String(tally.makes), highlight: false },
+    { label: 'Fallats', value: String(tally.misses), highlight: false },
+    { label: 'Efectivitat', value: `${tally.percentage}%`, highlight: true },
+    { label: 'Durada', value: formatDuration(recording.durationMs), highlight: false },
   ];
 
   const downloadJson = () => {
@@ -51,30 +52,45 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
   };
 
   return (
-    <section aria-labelledby="summary-title">
-      <p className="text-xs font-bold tracking-[0.14em] text-brand-text uppercase">Sessió acabada</p>
-      <h2 id="summary-title" className="mt-2 text-3xl font-extrabold text-ink">
-        Resum de l'entrenament
-      </h2>
+    <section aria-labelledby="summary-title" className="animate-fade-in-up mx-auto flex w-full max-w-page flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <div>
+          <Badge tone="brand">Sessió acabada</Badge>
+        </div>
+        <h2 id="summary-title" className="mt-1 text-2xl font-bold text-ink sm:text-3xl">
+          Resum de l'entrenament
+        </h2>
+        <p className="text-sm text-ink-muted">
+          Revisa el vídeo i descarrega la sessió en aquest dispositiu.
+        </p>
+      </header>
 
-      <dl className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {stats.map((stat) => (
-          <Card key={stat.label} className="p-4 text-center">
-            <dt className="mb-1 text-sm text-ink-muted">{stat.label}</dt>
-            <dd className="text-3xl font-extrabold text-ink tabular-nums">{stat.value}</dd>
+          <Card key={stat.label} className="p-4">
+            <dt className="text-xs text-ink-muted">{stat.label}</dt>
+            <dd
+              className={`mt-1 text-2xl font-extrabold tabular-nums ${
+                stat.highlight ? 'text-brand-text' : 'text-ink'
+              }`}
+            >
+              {stat.value}
+            </dd>
           </Card>
         ))}
       </dl>
 
-      <video
-        className="max-h-[60vh] w-full rounded-card-lg border border-line bg-black shadow-sm"
-        src={videoUrl}
-        controls
-        playsInline
-        aria-label="Vídeo de la sessió gravada"
-      />
+      <Card className="overflow-hidden">
+        <video
+          className="block max-h-[60vh] w-full bg-black"
+          src={videoUrl}
+          controls
+          playsInline
+          aria-label="Vídeo de la sessió gravada"
+        />
+      </Card>
 
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <a className={buttonVariants({ variant: 'primary', size: 'lg' })} href={videoUrl} download={videoName}>
           <Download className="h-4 w-4" aria-hidden="true" />
           Descarregar el vídeo
@@ -89,7 +105,7 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
         </Button>
       </div>
 
-      <p className="mt-4 text-sm text-ink-muted">
+      <p className="text-sm text-ink-muted">
         El vídeo es descarrega en aquest dispositiu. La pujada automàtica a l'ordinador queda fora d'aquesta primera versió.
       </p>
     </section>
