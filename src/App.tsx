@@ -61,7 +61,7 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-wide px-4 py-5 sm:px-6 sm:py-6">
+    <div className="app-shell mx-auto min-h-screen w-full max-w-wide">
       <h1 className="sr-only">ShotCoach — Sessió de tir</h1>
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card-lg bg-chrome px-5 py-4 text-chrome-ink shadow-sm">
         <div>

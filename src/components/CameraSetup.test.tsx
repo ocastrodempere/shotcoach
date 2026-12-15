@@ -23,23 +23,24 @@ describe('CameraSetup', () => {
     const html = render(STREAM);
     expect(html).toContain('setup-screen');
     expect(html).toContain('setup-camera__video');
-    expect(html).toContain('setup-panel');
   });
 
   it('keeps the continue action gated until guidance is ready', () => {
     const html = render(STREAM);
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Tot a punt/);
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Començar/);
   });
 
-  it('shows the stability and hoop checks while the stream is live', () => {
+  it('shows only the compact stability and hoop checks while the stream is live', () => {
     const html = render(STREAM);
-    expect(html).toContain('Mantén el mòbil quiet');
-    expect(html).toContain('Enfoca el cèrcol dins la zona «Arc i cèrcol»');
+    expect(html).toContain('Mantén quiet');
+    expect(html).toContain('Enfoca el cèrcol');
+    expect(html).not.toContain('Abans de començar');
+    expect(html).not.toContain('Col·loca el mòbil en horitzontal');
   });
 
   it('offers the manual escape when guidance is not ready', () => {
     const html = render(STREAM);
-    expect(html).toContain('Continuar igual (sense comprovació)');
+    expect(html).toContain('Continuar igual');
   });
 
   it('does not offer the escape before a camera stream exists', () => {
