@@ -4,6 +4,9 @@ export interface ShotEvent {
   id: string;
   outcome: ShotOutcome;
   elapsedMs: number;
+  /** Normalised camera-frame release position when detected automatically. */
+  releaseX?: number;
+  releaseY?: number;
 }
 
 export interface SessionTally {

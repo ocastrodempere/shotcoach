@@ -1,50 +1,41 @@
 import { BallDetector, type BallDetectorOptions } from './ballDetection';
 import type { RgbaFrame, RimEllipse } from './cameraGuidance';
 import {
-  BallTracker,
-  analyseTrack,
-  type BallTrackerOptions,
+  LiveShotTracker,
+  type LiveShotTrackerOptions,
   type DetectedShot,
   type ShotAnalysisOptions,
 } from './shotDetection';
 
 export interface LiveShotAnalysisOptions {
   detector?: BallDetectorOptions;
-  tracker?: BallTrackerOptions;
+  tracker?: LiveShotTrackerOptions;
   analysis?: ShotAnalysisOptions;
   /** Minimum time between two emitted shots on the analysis clock. */
   cooldownMs?: number;
 }
 
 /**
- * Stateful per-recording pipeline: ball detector → tracker → rim geometry
- * classifier, with a cooldown so a rebound or bounce is not counted twice.
+ * Stateful per-recording pipeline: ball detector → live multi-track tracker →
+ * rim-geometry classifier. Emits a shot as soon as the ball crosses the rim or
+ * its track ends lost in the net, with a cooldown against double counting.
  */
 export class LiveShotAnalysis {
-  private readonly rim: RimEllipse;
   private readonly detector: BallDetector;
-  private readonly tracker: BallTracker;
-  private readonly analysis: ShotAnalysisOptions;
-  private readonly cooldownMs: number;
-  private lastEmitMs = -Infinity;
+  private readonly tracker: LiveShotTracker;
 
   constructor(rim: RimEllipse, options: LiveShotAnalysisOptions = {}) {
-    this.rim = rim;
     this.detector = new BallDetector(options.detector);
-    this.tracker = new BallTracker(options.tracker);
-    this.analysis = options.analysis ?? {};
-    this.cooldownMs = options.cooldownMs ?? 1200;
+    this.tracker = new LiveShotTracker(rim, {
+      ...options.tracker,
+      analysis: options.analysis ?? options.tracker?.analysis,
+      cooldownMs: options.cooldownMs ?? options.tracker?.cooldownMs,
+    });
   }
 
   /** Feed one analysis frame. Returns a shot when a new flight is classified. */
   pushFrame(frame: RgbaFrame, tMs: number): DetectedShot | null {
     const candidates = this.detector.detect(frame);
-    const step = this.tracker.update(candidates, tMs);
-    if (!step.finished) return null;
-    const shot = analyseTrack(step.finished, this.rim, this.analysis);
-    if (!shot) return null;
-    if (tMs - this.lastEmitMs < this.cooldownMs) return null;
-    this.lastEmitMs = tMs;
-    return shot;
+    return this.tracker.update(candidates, tMs);
   }
 }

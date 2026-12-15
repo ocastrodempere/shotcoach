@@ -6,6 +6,7 @@ import {
   formatDuration,
   tallyShots,
 } from '../lib/session';
+import { ShotMapPanel } from './ShotMapPanel';
 import { Badge } from './ui/badge';
 import { Button, buttonVariants } from './ui/button';
 import { Card } from './ui/card';
@@ -61,7 +62,7 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
           Resum de l'entrenament
         </h2>
         <p className="text-sm text-ink-muted">
-          Revisa el vídeo i descarrega la sessió en aquest dispositiu.
+          Revisa el vídeo, consulta el mapa de tirs i descarrega la sessió en aquest dispositiu.
         </p>
       </header>
 
@@ -89,6 +90,14 @@ export function SessionSummary({ recording, onReset }: SessionSummaryProps) {
           aria-label="Vídeo de la sessió gravada"
         />
       </Card>
+
+      <ShotMapPanel
+        events={recording.events}
+        rim={recording.rim}
+        frameAspect={recording.frameAspect > 0 ? recording.frameAspect : 16 / 9}
+        stamp={stamp}
+        startedAt={recording.startedAt}
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <a className={buttonVariants({ variant: 'primary', size: 'lg' })} href={videoUrl} download={videoName}>

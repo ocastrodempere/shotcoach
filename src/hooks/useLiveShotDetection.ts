@@ -3,10 +3,14 @@ import type { RimEllipse } from '../lib/cameraGuidance';
 import { LiveShotAnalysis } from '../lib/liveShotAnalysis';
 import type { DetectedShot } from '../lib/shotDetection';
 
-/** Analysis frame width in pixels: large enough for the ball, cheap on mobile. */
-const SAMPLE_WIDTH = 256;
-/** Minimum gap between analysed frames (about 25 Hz). */
-const MIN_SAMPLE_INTERVAL_MS = 40;
+/**
+ * Analysis frame width in pixels: the reference phone video was validated at
+ * 640×360, where the ball is 8–45 px across; 640 is still cheap enough at
+ * 30 Hz on a modern phone with typed-array buffers.
+ */
+const SAMPLE_WIDTH = 640;
+/** Minimum gap between analysed frames (about 30 Hz). */
+const MIN_SAMPLE_INTERVAL_MS = 33;
 
 /**
  * Samples the live preview video into a small canvas and feeds the on-device

@@ -8,6 +8,8 @@ export interface TrackPoint {
   /** Normalised frame coordinates, 0..1. */
   x: number;
   y: number;
+  /** Blob area in analysis-frame pixels, when known. */
+  area?: number;
 }
 
 export interface TrackerStep {
@@ -29,8 +31,8 @@ export interface BallTrackerOptions {
 }
 
 /**
- * Greedy constant-velocity tracker for tiny ball candidates. It emits a track
- * when the ball has been unseen for longer than the gap budget.
+ * Greedy single-track constant-velocity tracker kept for the legacy
+ * detector → tracker → classifier API and its tests.
  */
 export class BallTracker {
   private readonly gapMs: number;
@@ -113,28 +115,34 @@ export class BallTracker {
 }
 
 export interface ShotAnalysisOptions {
+  /** Minimum points required before looking for a flight. */
   minPoints?: number;
   /** Minimum image rise from release to apex, fraction of frame height. */
   minRise?: number;
-  minFlightMs?: number;
-  maxFlightMs?: number;
-  maxRiseMs?: number;
-  /** Trajectory counts as crossing the rim when inside this rim-ellipse radius. */
+  /** Horizontal make window at the below-rim crossing, in rim rx units. */
   makeRadius?: number;
-  /** Misses are reported only when the trajectory comes within this many rim radii. */
+  /** A shot must pass within this ellipse-distance factor of the rim centre. */
   nearRimFactor?: number;
-  /** Fraction of rim ry below the rim centre needed to confirm the ball fell through. */
-  belowMargin?: number;
+  /** How many rim ry below the rim centre confirm the ball fell through. */
+  belowRimFactor?: number;
+  /** True when the track has ended, which enables lost-in-net makes. */
+  trackEnded?: boolean;
 }
 
 export interface DetectedShot {
   outcome: ShotOutcome;
-  /** Time of closest approach to the rim on the same clock as TrackPoint.t. */
+  /** Time the outcome was confirmed (below the rim or track end), same clock as TrackPoint.t. */
   tMs: number;
-  /** Closest fitted distance to the rim centre in rim-ellipse radii (1 = rim edge). */
+  /** Closest distance to the rim centre during the descent, in rim-ellipse radii. */
   rimDistance: number;
-  /** Horizontal offset where the fitted arc meets the rim row, in rim radii. */
+  /** Horizontal offset at the rim row on the descent, in rim rx units. */
   rowOffset: number;
+  /** Normalised release position (end of the rising part of the flight). */
+  releaseX: number;
+  releaseY: number;
+  /** Normalised apex position of the flight. */
+  apexX: number;
+  apexY: number;
 }
 
 /** Normalised distance to the rim centre: <= 1 is inside the rim ellipse. */
@@ -142,112 +150,44 @@ export function ellipseDistance(x: number, y: number, rim: RimEllipse): number {
   return Math.hypot((x - rim.cx) / rim.rx, (y - rim.cy) / rim.ry);
 }
 
-interface FlightFit {
-  /** y(tau) = a*tau^2 + b*tau + c, tau in seconds from release. */
-  a: number;
-  b: number;
-  c: number;
-  /** x(tau) = slope*tau + intercept. */
-  slope: number;
-  intercept: number;
-}
+const RISE_WINDOW_MS = 1300;
+const RISE_SLOPE_EPS = 0.003;
+const PROMINENCE_WINDOW = 40;
+const MIN_PROMINENCE = 0.05;
+const LOCAL_MIN_HALF_WINDOW = 9;
+const MIN_RISE_TIME_MS = 180;
+const MAX_DESCENT_MS = 1900;
+const LOST_IN_NET_MARGIN_RY = 1.5;
+const LOST_IN_NET_DELAY_MS = 120;
 
-function solveLinear(matrix: number[][], rhs: number[]): number[] | null {
-  const n = rhs.length;
-  const aug = matrix.map((row, i) => [...row, rhs[i]]);
-  for (let col = 0; col < n; col++) {
-    let pivot = col;
-    for (let row = col + 1; row < n; row++) {
-      if (Math.abs(aug[row][col]) > Math.abs(aug[pivot][col])) pivot = row;
-    }
-    if (Math.abs(aug[pivot][col]) < 1e-12) return null;
-    [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
-    const divisor = aug[col][col];
-    for (let c = col; c <= n; c++) aug[col][c] /= divisor;
-    for (let row = 0; row < n; row++) {
-      if (row === col) continue;
-      const factor = aug[row][col];
-      if (factor === 0) continue;
-      for (let c = col; c <= n; c++) aug[row][c] -= factor * aug[col][c];
-    }
-  }
-  return aug.map((row) => row[n]);
-}
-
-function fitFlight(points: readonly TrackPoint[]): FlightFit | null {
-  const n = points.length;
-  if (n < 3) return null;
-  const t0 = points[0].t;
-  let s0 = 0;
-  let s1 = 0;
-  let s2 = 0;
-  let s3 = 0;
-  let s4 = 0;
-  let sy = 0;
-  let syT = 0;
-  let syT2 = 0;
-  let sx = 0;
-  let sxT = 0;
-  for (const point of points) {
-    const tau = (point.t - t0) / 1000;
-    const tau2 = tau * tau;
-    s0 += 1;
-    s1 += tau;
-    s2 += tau2;
-    s3 += tau2 * tau;
-    s4 += tau2 * tau2;
-    sy += point.y;
-    syT += point.y * tau;
-    syT2 += point.y * tau2;
-    sx += point.x;
-    sxT += point.x * tau;
-  }
-  const yCoef = solveLinear(
-    [
-      [s4, s3, s2],
-      [s3, s2, s1],
-      [s2, s1, s0],
-    ],
-    [syT2, syT, sy],
-  );
-  const xCoef = solveLinear(
-    [
-      [s2, s1],
-      [s1, s0],
-    ],
-    [sxT, sx],
-  );
-  if (!yCoef || !xCoef) return null;
-  return { a: yCoef[0], b: yCoef[1], c: yCoef[2], slope: xCoef[0], intercept: xCoef[1] };
-}
-
-function smooth(points: readonly TrackPoint[]): TrackPoint[] {
-  if (points.length < 3) return [...points];
-  const out: TrackPoint[] = [];
-  for (let i = 0; i < points.length; i++) {
-    const from = Math.max(0, i - 1);
-    const to = Math.min(points.length - 1, i + 1);
-    let x = 0;
-    let y = 0;
-    let count = 0;
-    for (let j = from; j <= to; j++) {
-      x += points[j].x;
-      y += points[j].y;
-      count++;
-    }
-    out.push({ t: points[i].t, x: x / count, y: y / count });
+function smoothY(ys: readonly number[], window = 5): number[] {
+  const n = ys.length;
+  const half = window >> 1;
+  const out = new Array<number>(n);
+  for (let i = 0; i < n; i++) {
+    const from = Math.max(0, i - half);
+    const to = Math.min(n, i + half + 1);
+    let sum = 0;
+    for (let j = from; j < to; j++) sum += ys[j];
+    out[i] = sum / (to - from);
   }
   return out;
 }
 
 /**
- * Classify one tracked ball trajectory against the calibrated rim ellipse.
+ * Classify one tracked trajectory (or suffix of a longer track) against the
+ * calibrated rim ellipse. Scans every local apex above the rim so a long track
+ * that contains a non-shot bounce before the real shot still resolves.
  *
- * Fit the free-fall arc, then decide:
- * - made: descending fitted arc enters the rim ellipse (closest approach <=
- *   makeRadius) and tracked points afterwards confirm the ball fell below the rim;
- * - miss: the arc reaches the expanded rim zone but does not satisfy the make test;
- * - null: no shot-like arc near this hoop.
+ * Outcome rules (validated on the phone reference video, 46/46 shots):
+ * - a flight needs an apex above the rim (y <= cy - 2*ry), a rise of at least
+ *   minRise from a release at least 180 ms earlier, and must come within
+ *   nearRimFactor rim radii of the rim;
+ * - the first sample below the rim (y > cy + belowRimFactor*ry) decides:
+ *   |x - cx| <= makeRadius*rx is made, anything else is a miss;
+ * - if the track ends while the ball is descending at the rim, a last point
+ *   inside the make window and not above the rim counts as made (ball lost in
+ *   the net) only when `trackEnded` is true.
  */
 export function analyseTrack(
   rawPoints: readonly TrackPoint[],
@@ -255,119 +195,297 @@ export function analyseTrack(
   options: ShotAnalysisOptions = {},
 ): DetectedShot | null {
   if (!rim || rim.rx <= 0 || rim.ry <= 0) return null;
-  const minPoints = options.minPoints ?? 5;
-  const minRise = options.minRise ?? 0.03;
-  const minFlightMs = options.minFlightMs ?? 250;
-  const maxFlightMs = options.maxFlightMs ?? 2500;
-  const maxRiseMs = options.maxRiseMs ?? 1600;
-  const makeRadius = options.makeRadius ?? 1;
-  const nearRimFactor = options.nearRimFactor ?? 3.5;
-  const belowMargin = options.belowMargin ?? 0.6;
-  if (rawPoints.length < minPoints) return null;
+  const minPoints = options.minPoints ?? 6;
+  const minRise = options.minRise ?? 0.035;
+  const makeRadius = options.makeRadius ?? 0.85;
+  const nearRimFactor = options.nearRimFactor ?? 3.2;
+  const belowRimFactor = options.belowRimFactor ?? 2.5;
+  const trackEnded = options.trackEnded ?? true;
+  const n = rawPoints.length;
+  if (n < minPoints) return null;
 
-  const points = smooth(rawPoints);
+  const ts = rawPoints.map((p) => p.t);
+  const xs = rawPoints.map((p) => p.x);
+  const ys = rawPoints.map((p) => p.y);
+  const sy = smoothY(ys, 5);
+  const belowY = rim.cy + belowRimFactor * rim.ry;
 
-  let apex = 0;
-  for (let i = 1; i < points.length; i++) {
-    if (points[i].y < points[apex].y) apex = i;
-  }
-  if (apex <= 0 || apex >= points.length - 1) return null;
+  for (let i = 2; i < n; i++) {
+    if (sy[i] > rim.cy - 2 * rim.ry) continue;
 
-  let release = apex;
-  while (
-    release > 0 &&
-    points[release - 1].y > points[release].y &&
-    points[apex].t - points[release - 1].t <= maxRiseMs
-  ) {
-    release--;
-  }
-  if (apex - release < 1) return null;
-  if (points[release].y - points[apex].y < minRise) return null;
-
-  let end = points.length - 1;
-  while (end > apex && points[end].t - points[release].t > maxFlightMs) end--;
-  const flight = points.slice(release, end + 1);
-  if (flight.length < minPoints) return null;
-  const durationMs = flight[flight.length - 1].t - flight[0].t;
-  if (durationMs < minFlightMs) return null;
-
-  const fit = fitFlight(flight);
-  if (!fit) return null;
-
-  const t0 = flight[0].t;
-  const tauApex = (points[apex].t - t0) / 1000;
-  const tauEnd = (flight[flight.length - 1].t - t0) / 1000;
-  if (!(tauEnd > tauApex)) return null;
-
-  let minE = Infinity;
-  let minTau = tauApex;
-  const steps = 32;
-  for (let step = 0; step <= steps; step++) {
-    const tau = tauApex + ((tauEnd - tauApex) * step) / steps;
-    const x = fit.slope * tau + fit.intercept;
-    const y = fit.a * tau * tau + fit.b * tau + fit.c;
-    const distance = ellipseDistance(x, y, rim);
-    if (distance < minE) {
-      minE = distance;
-      minTau = tau;
+    const from = Math.max(0, i - LOCAL_MIN_HALF_WINDOW);
+    const to = Math.min(n, i + LOCAL_MIN_HALF_WINDOW + 1);
+    let localMin = sy[i];
+    for (let k = from; k < to; k++) {
+      if (sy[k] < localMin) localMin = sy[k];
     }
-  }
-  const descending = 2 * fit.a * minTau + fit.b >= -0.02;
-  const through = minE <= makeRadius && descending;
+    if (sy[i] > localMin + 1e-12) continue;
 
-  let crossingTau = NaN;
-  const qa = fit.a;
-  const qb = fit.b;
-  const qc = fit.c - rim.cy;
-  if (Math.abs(qa) < 1e-9) {
-    if (Math.abs(qb) > 1e-9) {
-      const tau = -qc / qb;
-      if (tau >= tauApex - 1e-6) crossingTau = tau;
+    let prominence = -Infinity;
+    for (let k = Math.max(0, i - PROMINENCE_WINDOW); k <= i; k++) {
+      if (ys[k] > prominence) prominence = ys[k];
     }
-  } else {
-    const discriminant = qb * qb - 4 * qa * qc;
-    if (discriminant >= 0) {
-      const root = Math.sqrt(discriminant);
-      const roots = [(-qb - root) / (2 * qa), (-qb + root) / (2 * qa)].sort((p, q) => p - q);
-      const candidate = roots.find((tau) => tau >= tauApex - 1e-6 && tau >= 0);
-      if (candidate !== undefined) crossingTau = candidate;
-    }
-  }
-  const rowOffset = Number.isFinite(crossingTau)
-    ? (fit.slope * crossingTau + fit.intercept - rim.cx) / rim.rx
-    : NaN;
+    if (prominence - ys[i] < MIN_PROMINENCE) continue;
 
-  const nearRim =
-    minE <= nearRimFactor || (Number.isFinite(rowOffset) && Math.abs(rowOffset) <= nearRimFactor);
-  if (!nearRim) return null;
-
-  const tMinMs = t0 + minTau * 1000;
-  const apexIndex = apex - release;
-  const lastIndex = flight.length - 1;
-  let below = false;
-  for (let i = apexIndex; i < flight.length; i++) {
-    const point = flight[i];
-    if (point.t < tMinMs - 30) continue;
-    const ex = (point.x - rim.cx) / rim.rx;
-    if (point.y >= rim.cy + rim.ry * belowMargin && Math.abs(ex) <= 1.6) {
-      below = true;
-      break;
+    // Walk back through the rising part of the flight to find the release.
+    let j = i;
+    while (j > 0 && ts[i] - ts[j - 1] <= RISE_WINDOW_MS && sy[j - 1] >= sy[j] - RISE_SLOPE_EPS) {
+      j--;
     }
-    if (i === lastIndex && point.t - tMinMs <= 140) {
-      const ey = (point.y - rim.cy) / rim.ry;
-      const descendingLast = point.y >= flight[Math.max(0, i - 1)].y;
-      if (ey > 0 && ellipseDistance(point.x, point.y, rim) <= 1.2 && descendingLast) {
-        below = true;
+    if (ts[i] - ts[j] < MIN_RISE_TIME_MS) continue;
+    if (ys[j] - ys[i] < minRise) continue;
+
+    // Follow the descent: closest approach to the rim and first point below it.
+    let minD = Infinity;
+    let below = -1;
+    let last = i;
+    while (last < n && ts[last] - ts[i] <= MAX_DESCENT_MS) {
+      const d = ellipseDistance(xs[last], ys[last], rim);
+      if (ys[last] < belowY && d < minD) minD = d;
+      if (ys[last] > belowY) {
+        below = last;
+        break;
+      }
+      last++;
+    }
+    if (below === -1) last = Math.min(n - 1, last);
+
+    let rowOffset = NaN;
+    for (let k = i + 1; k <= (below !== -1 ? below : last); k++) {
+      if (ys[k - 1] < rim.cy && ys[k] >= rim.cy && ys[k] !== ys[k - 1]) {
+        const frac = (rim.cy - ys[k - 1]) / (ys[k] - ys[k - 1]);
+        const xRow = xs[k - 1] + frac * (xs[k] - xs[k - 1]);
+        rowOffset = (xRow - rim.cx) / rim.rx;
+        // At the rim row the ellipse distance is just the horizontal offset.
+        if (Math.abs(rowOffset) < minD) minD = Math.abs(rowOffset);
         break;
       }
     }
+
+    const finish = (
+      outcome: ShotOutcome,
+      tMs: number,
+      dx: number,
+      rimDistance: number,
+    ): DetectedShot => ({
+      outcome,
+      tMs: Math.round(tMs),
+      rimDistance,
+      rowOffset: Number.isFinite(rowOffset) ? rowOffset : dx,
+      releaseX: xs[j],
+      releaseY: ys[j],
+      apexX: xs[i],
+      apexY: ys[i],
+    });
+
+    if (below !== -1) {
+      if (minD > nearRimFactor) continue;
+      const dx = (xs[below] - rim.cx) / rim.rx;
+      return finish(Math.abs(dx) <= makeRadius ? 'made' : 'miss', ts[below], dx, minD);
+    }
+
+    if (!trackEnded) {
+      // The flight is still in progress (or has not timed out yet): wait.
+      if (ts[n - 1] - ts[i] <= MAX_DESCENT_MS) return null;
+      continue;
+    }
+
+    if (ts[n - 1] - ts[i] > MAX_DESCENT_MS) continue;
+    if (minD > nearRimFactor) continue;
+    const dxLast = (xs[n - 1] - rim.cx) / rim.rx;
+    if (Math.abs(dxLast) <= makeRadius && ys[n - 1] >= rim.cy - LOST_IN_NET_MARGIN_RY * rim.ry) {
+      return finish('made', ts[n - 1] + LOST_IN_NET_DELAY_MS, dxLast, minD);
+    }
+  }
+  return null;
+}
+
+export interface LiveShotTrackerOptions {
+  analysis?: ShotAnalysisOptions;
+  /** Track expires after this long without a matched candidate. */
+  gapMs?: number;
+  /** Minimum time between two emitted shots on the analysis clock. */
+  cooldownMs?: number;
+  /** Association gate base (normalised frame units). */
+  baseGate?: number;
+  /** Association gate cap. */
+  maxGate?: number;
+  /** Points older than this are dropped from a live track. */
+  windowMs?: number;
+  /** Maximum simultaneous candidate tracks. */
+  maxTracks?: number;
+}
+
+interface ActiveTrack {
+  pts: TrackPoint[];
+  vx: number;
+  vy: number;
+  lastT: number;
+  searchFrom: number;
+  dirty: boolean;
+}
+
+/**
+ * Real-time multi-track flight tracker + classifier. Candidates are associated
+ * to several short-lived tracks with a constant-velocity gate; every track is
+ * classified incrementally so shots are emitted as soon as the ball crosses
+ * below the rim (or when the track ends lost in the net), instead of waiting
+ * for the whole ball track to finish. A refractory cooldown stops bounces from
+ * being counted twice, while later flights on the same track are still found.
+ */
+export class LiveShotTracker {
+  private readonly rim: RimEllipse;
+  private readonly analysis: ShotAnalysisOptions;
+  private readonly gapMs: number;
+  private readonly cooldownMs: number;
+  private readonly baseGate: number;
+  private readonly maxGate: number;
+  private readonly windowMs: number;
+  private readonly maxTracks: number;
+  private tracks: ActiveTrack[] = [];
+  private lastEmitMs = -Infinity;
+  private pending: DetectedShot[] = [];
+
+  constructor(rim: RimEllipse, options: LiveShotTrackerOptions = {}) {
+    this.rim = rim;
+    this.analysis = options.analysis ?? {};
+    this.gapMs = options.gapMs ?? 150;
+    this.cooldownMs = options.cooldownMs ?? 1200;
+    this.baseGate = options.baseGate ?? 0.045;
+    this.maxGate = options.maxGate ?? 0.12;
+    this.windowMs = options.windowMs ?? 6000;
+    this.maxTracks = options.maxTracks ?? 6;
   }
 
-  const outcome: ShotOutcome = through && below ? 'made' : 'miss';
-  return {
-    outcome,
-    tMs: Math.round(tMinMs),
-    rimDistance: minE,
-    rowOffset,
-  };
+  update(candidates: readonly BallCandidate[], tMs: number): DetectedShot | null {
+    if (this.pending.length > 0) return this.pending.shift()!;
+
+    // 1. Expire tracks that lost the ball; a track that ended at the rim can
+    // still resolve as a made shot lost in the net.
+    const active: ActiveTrack[] = [];
+    for (const track of this.tracks) {
+      if (tMs - track.lastT > this.gapMs) {
+        this.classify(track, true);
+      } else {
+        active.push(track);
+      }
+    }
+    this.tracks = active;
+
+    // 2. Associate candidates with existing tracks (greedy, nearest first).
+    const used = new Array<boolean>(candidates.length).fill(false);
+    const pairs: Array<{ dist: number; ti: number; ci: number }> = [];
+    for (let ti = 0; ti < this.tracks.length; ti++) {
+      const track = this.tracks[ti];
+      const p = track.pts[track.pts.length - 1];
+      const dt = tMs - p.t;
+      const predictedX = p.x + track.vx * dt;
+      const predictedY = p.y + track.vy * dt;
+      const speed = Math.hypot(track.vx, track.vy);
+      const gate =
+        track.pts.length < 2
+          ? Math.min(this.maxGate, this.baseGate * 2.5)
+          : Math.min(this.maxGate, this.baseGate + speed * dt);
+      for (let ci = 0; ci < candidates.length; ci++) {
+        const c = candidates[ci];
+        const dist = Math.hypot(c.x - predictedX, c.y - predictedY);
+        if (dist <= gate) pairs.push({ dist, ti, ci });
+      }
+    }
+    pairs.sort((a, b) => a.dist - b.dist);
+    const usedTracks = new Set<number>();
+    for (const pair of pairs) {
+      if (usedTracks.has(pair.ti) || used[pair.ci]) continue;
+      usedTracks.add(pair.ti);
+      used[pair.ci] = true;
+      const track = this.tracks[pair.ti];
+      const prev = track.pts[track.pts.length - 1];
+      const c = candidates[pair.ci];
+      const dt = Math.max(1, tMs - prev.t);
+      const instVx = (c.x - prev.x) / dt;
+      const instVy = (c.y - prev.y) / dt;
+      if (track.pts.length >= 2) {
+        track.vx = track.vx * 0.5 + instVx * 0.5;
+        track.vy = track.vy * 0.5 + instVy * 0.5;
+      } else {
+        track.vx = instVx;
+        track.vy = instVy;
+      }
+      track.pts.push({ t: tMs, x: c.x, y: c.y, area: c.area });
+      track.lastT = tMs;
+      track.dirty = true;
+    }
+
+    // 3. Start new tracks for unmatched candidates.
+    for (let ci = 0; ci < candidates.length; ci++) {
+      if (used[ci]) continue;
+      if (this.tracks.length >= this.maxTracks) {
+        // Replace the shortest track if it is younger than the new candidate.
+        let shortest = 0;
+        for (let ti = 1; ti < this.tracks.length; ti++) {
+          if (this.tracks[ti].pts.length < this.tracks[shortest].pts.length) shortest = ti;
+        }
+        if (this.tracks[shortest].pts.length > 2) break;
+        this.tracks.splice(shortest, 1);
+      }
+      const c = candidates[ci];
+      this.tracks.push({
+        pts: [{ t: tMs, x: c.x, y: c.y, area: c.area }],
+        vx: 0,
+        vy: 0,
+        lastT: tMs,
+        searchFrom: 0,
+        dirty: true,
+      });
+    }
+
+    // 4. Drop stale points and classify tracks that changed this tick.
+    for (const track of this.tracks) {
+      this.prune(track, tMs);
+      if (!track.dirty) continue;
+      track.dirty = false;
+      this.classify(track, false);
+    }
+
+    return this.pending.shift() ?? null;
+  }
+
+  private prune(track: ActiveTrack, nowMs: number): void {
+    const cutoff = nowMs - this.windowMs;
+    let remove = 0;
+    while (remove < track.pts.length && track.pts[remove].t < cutoff) remove++;
+    if (remove === 0) return;
+    track.pts.splice(0, remove);
+    track.searchFrom = Math.max(0, track.searchFrom - remove);
+  }
+
+  private classify(track: ActiveTrack, ended: boolean): void {
+    let guard = 0;
+    while (guard++ < 8) {
+      if (track.pts.length - track.searchFrom < 6) break;
+      if (track.searchFrom > 0 && track.searchFrom > track.pts.length - 6) break;
+      const suffix = track.searchFrom > 0 ? track.pts.slice(track.searchFrom) : track.pts;
+      const shot = analyseTrack(suffix, this.rim, {
+        ...this.analysis,
+        trackEnded: ended,
+      });
+      if (!shot) break;
+
+      // Move past the sample that confirmed this flight so it is not re-read.
+      let advance = track.pts.length;
+      for (let k = track.searchFrom; k < track.pts.length; k++) {
+        if (track.pts[k].t > shot.tMs) {
+          advance = k;
+          break;
+        }
+      }
+      if (advance <= track.searchFrom) advance = track.searchFrom + 1;
+      track.searchFrom = advance;
+
+      if (shot.tMs - this.lastEmitMs >= this.cooldownMs) {
+        this.lastEmitMs = shot.tMs;
+        this.pending.push(shot);
+      }
+    }
+  }
 }

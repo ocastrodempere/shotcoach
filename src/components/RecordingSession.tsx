@@ -19,6 +19,10 @@ export interface FinishedRecording {
   durationMs: number;
   startedAt: string;
   events: ShotEvent[];
+  /** Rim ellipse used for automatic detection, or null for manual-only sessions. */
+  rim: RimEllipse | null;
+  /** Video width / height, used to project shots on the court map. */
+  frameAspect: number;
 }
 
 interface RecordingSessionProps {
@@ -37,6 +41,8 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
   const onFinishRef = useRef(onFinish);
   const noticeTimerRef = useRef<number | null>(null);
   const noticeSeqRef = useRef(0);
+  const calibrationRef = useRef(calibration);
+  calibrationRef.current = calibration;
 
   const [events, setEvents] = useState<ShotEvent[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -84,12 +90,19 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
     };
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || 'video/webm' });
+      const video = videoRef.current;
+      const frameAspect =
+        video && video.videoWidth > 0 && video.videoHeight > 0
+          ? video.videoWidth / video.videoHeight
+          : 16 / 9;
       onFinishRef.current({
         blob,
         mimeType: blob.type,
         durationMs: performance.now() - startedAtRef.current,
         startedAt: startedAtIsoRef.current,
         events: [...eventsRef.current],
+        rim: calibrationRef.current,
+        frameAspect,
       });
     };
 
@@ -105,14 +118,19 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
     };
   }, [stream]);
 
-  const markShot = useCallback((outcome: ShotOutcome) => {
+  const markShot = useCallback((outcome: ShotOutcome, release?: { x: number; y: number }) => {
     const id =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
         ? crypto.randomUUID()
         : `${Date.now()}-${eventsRef.current.length}`;
     const next = [
       ...eventsRef.current,
-      { id, outcome, elapsedMs: performance.now() - startedAtRef.current },
+      {
+        id,
+        outcome,
+        elapsedMs: performance.now() - startedAtRef.current,
+        ...(release ? { releaseX: release.x, releaseY: release.y } : {}),
+      },
     ];
     eventsRef.current = next;
     setEvents(next);
@@ -126,7 +144,7 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
 
   const handleDetectedShot = useCallback(
     (shot: DetectedShot) => {
-      markShot(shot.outcome);
+      markShot(shot.outcome, { x: shot.releaseX, y: shot.releaseY });
       noticeSeqRef.current += 1;
       setNotice({ id: noticeSeqRef.current, outcome: shot.outcome });
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);

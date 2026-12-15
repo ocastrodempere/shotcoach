@@ -69,9 +69,13 @@ export function toGrayscale(frame: RgbaFrame): Float32Array {
   return out;
 }
 
-/** Warm orange/red paint or ball leather. The blue-channel cap rejects skin and wood floor. */
+/**
+ * Warm orange/red paint or ball leather. Proportional gates reject brick,
+ * terracotta walls, wood floor and skin that the old absolute thresholds let
+ * through on real footage.
+ */
 export function isWarmOrangePixel(r: number, g: number, b: number): boolean {
-  return r >= 110 && r - b >= 60 && r - g >= 18 && g >= b && b < 0.42 * r && g < 0.75 * r;
+  return r > 110 && r - g > 0.38 * r && r - b > 0.6 * r;
 }
 
 /** Orange/red rim paint. The blue-channel cap rejects skin and wood floor. */
@@ -82,7 +86,49 @@ export function isRimPixel(r: number, g: number, b: number): boolean {
 function isBoardPixel(r: number, g: number, b: number): boolean {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  return min >= 140 && max - min <= 70;
+  // Bright, nearly neutral backboard/glass; beige brick walls must not count.
+  return min >= 165 && max - min <= 35;
+}
+
+/** Maps a pointer position inside an object-fit: cover container back to normalised frame coordinates. */
+export function toCoverPoint(
+  px: number,
+  py: number,
+  containerW: number,
+  containerH: number,
+  videoW: number,
+  videoH: number,
+): { x: number; y: number } {
+  if (containerW <= 0 || containerH <= 0 || videoW <= 0 || videoH <= 0) {
+    return { x: 0, y: 0 };
+  }
+  const scale = Math.max(containerW / videoW, containerH / videoH);
+  const displayedW = videoW * scale;
+  const displayedH = videoH * scale;
+  const offsetX = (containerW - displayedW) / 2;
+  const offsetY = (containerH - displayedH) / 2;
+  return {
+    x: clamp01((px - offsetX) / displayedW),
+    y: clamp01((py - offsetY) / displayedH),
+  };
+}
+
+/**
+ * Build a rim ellipse from two taps on the setup preview: the rim centre and
+ * a point on the rim edge (horizontal radius). A rim seen from the side is
+ * about a quarter as tall as it is wide in pixels, so ry follows from rx and
+ * the video aspect ratio. Used when automatic hoop detection fails on real
+ * footage (e.g. small or washed-out rims).
+ */
+export function rimFromTwoTaps(
+  center: { x: number; y: number },
+  edge: { x: number; y: number },
+  videoAspect: number,
+): RimEllipse {
+  const aspect = videoAspect > 0 ? videoAspect : 16 / 9;
+  const rx = Math.max(0.004, Math.abs(edge.x - center.x));
+  const ry = Math.max(0.003, rx * aspect * 0.25);
+  return { cx: clamp01(center.x), cy: clamp01(center.y), rx, ry };
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -131,8 +177,8 @@ export function detectHoop(frame: RgbaFrame): HoopBox | null {
     const fill = count / (bw * bh);
     const cyNorm = (minY + maxY) / 2 / h;
 
-    if (count < 10 || wn < 0.025 || wn > 0.4 || hn < 0.006 || hn > 0.18) continue;
-    if (aspect < 2 || aspect > 9 || fill < 0.08 || fill > 0.8) continue;
+    if (count < 8 || wn < 0.008 || wn > 0.4 || hn < 0.004 || hn > 0.18) continue;
+    if (aspect < 1.2 || aspect > 9 || fill < 0.08 || fill > 0.85) continue;
     if (cyNorm < 0.03 || cyNorm > 0.8) continue;
 
     const cx = (minX + maxX) / 2;

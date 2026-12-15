@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowLeft, ClipboardCheck, Play, TriangleAlert, VideoOff } from 'lucide-react';
 import type { DeviceCameraStatus } from '../hooks/useDeviceCamera';
 import { useCameraGuidance } from '../hooks/useCameraGuidance';
-import { toCoverRect, type RimEllipse } from '../lib/cameraGuidance';
+import { rimFromTwoTaps, toCoverPoint, toCoverRect, type RimEllipse } from '../lib/cameraGuidance';
 import { Button } from './ui/button';
 
 interface CameraSetupProps {
@@ -30,11 +30,20 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
   );
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
   const [videoSize, setVideoSize] = useState({ width: 0, height: 0 });
+  const [manualMode, setManualMode] = useState(false);
+  const [manualCenter, setManualCenter] = useState<{ x: number; y: number } | null>(null);
+  const [manualRim, setManualRim] = useState<RimEllipse | null>(null);
   const { stable, stableProgress, hoopConfirmed, hoopBox, ready } = useCameraGuidance(videoRef, stream);
 
   useEffect(() => {
     if (status === 'idle') onStartCamera();
   }, [status, onStartCamera]);
+
+  useEffect(() => {
+    setManualMode(false);
+    setManualCenter(null);
+    setManualRim(null);
+  }, [stream]);
 
   useEffect(() => {
     const updateOrientation = () => setIsPortrait(window.innerHeight > window.innerWidth);
@@ -91,15 +100,69 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
   const hoopRect = hoopBox && hasFrameGeometry
     ? toCoverRect(hoopBox, frameSize.width, frameSize.height, videoSize.width, videoSize.height)
     : null;
+  const manualRimRect = manualRim && hasFrameGeometry
+    ? toCoverRect(
+        {
+          x: manualRim.cx - manualRim.rx,
+          y: manualRim.cy - manualRim.ry,
+          width: manualRim.rx * 2,
+          height: manualRim.ry * 2,
+          score: 1,
+        },
+        frameSize.width,
+        frameSize.height,
+        videoSize.width,
+        videoSize.height,
+      )
+    : null;
+  const manualCenterRect = manualCenter && hasFrameGeometry
+    ? toCoverRect(
+        { x: manualCenter.x - 0.012, y: manualCenter.y - 0.02, width: 0.024, height: 0.04, score: 1 },
+        frameSize.width,
+        frameSize.height,
+        videoSize.width,
+        videoSize.height,
+      )
+    : null;
 
-  const handleReady = () => onReady(hoopBox?.rim ?? null);
+  const handleReady = () => onReady(manualRim ?? hoopBox?.rim ?? null);
+
+  const handleFramePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!manualMode || !hasFrameGeometry) return;
+    const frame = frameRef.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
+    const point = toCoverPoint(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+      frameSize.width,
+      frameSize.height,
+      videoSize.width,
+      videoSize.height,
+    );
+    if (!manualCenter) {
+      setManualCenter(point);
+      return;
+    }
+    const rim = rimFromTwoTaps(manualCenter, point, videoSize.width / videoSize.height);
+    setManualRim(rim);
+    setManualCenter(null);
+    setManualMode(false);
+  };
+
+  const canStart = Boolean(manualRim) || ready;
 
   return (
     <section className="setup-screen" aria-labelledby="setup-title">
       <h2 id="setup-title" className="sr-only">
         Enquadra la sessió abans de gravar
       </h2>
-      <div ref={frameRef} className="setup-camera">
+      <div
+        ref={frameRef}
+        className="setup-camera"
+        onPointerDown={handleFramePointerDown}
+        style={{ cursor: stream && manualMode ? 'crosshair' : undefined }}
+      >
         <video
           ref={videoRef}
           className="setup-camera__video"
@@ -149,7 +212,7 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
             </div>
           </div>
         )}
-        {stream && hoopRect && (
+        {stream && hoopRect && !manualRim && !manualMode && (
           <span
             className="hoop-detected"
             style={{
@@ -157,6 +220,32 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
               top: `${hoopRect.top}%`,
               width: `${hoopRect.width}%`,
               height: `${hoopRect.height}%`,
+            }}
+            aria-hidden="true"
+          />
+        )}
+        {stream && manualRimRect && (
+          <span
+            className="hoop-detected"
+            style={{
+              left: `${manualRimRect.left}%`,
+              top: `${manualRimRect.top}%`,
+              width: `${manualRimRect.width}%`,
+              height: `${manualRimRect.height}%`,
+              borderRadius: '50%',
+            }}
+            aria-hidden="true"
+          />
+        )}
+        {stream && manualCenterRect && (
+          <span
+            className="hoop-detected"
+            style={{
+              left: `${manualCenterRect.left}%`,
+              top: `${manualCenterRect.top}%`,
+              width: `${manualCenterRect.width}%`,
+              height: `${manualCenterRect.height}%`,
+              borderRadius: '50%',
             }}
             aria-hidden="true"
           />
@@ -184,9 +273,17 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
                 </span>
               )}
             </span>
-            <span className={`setup-pill ${hoopConfirmed ? 'is-ok' : ''}`}>
+            <span className={`setup-pill ${hoopConfirmed || manualRim ? 'is-ok' : ''}`}>
               <span className="setup-pill__dot" aria-hidden="true" />
-              {hoopConfirmed ? 'Aro detectat' : 'Enfoca el cèrcol'}
+              {manualMode
+                ? manualCenter
+                  ? 'Toca la vora del cèrcol'
+                  : 'Toca el centre del cèrcol'
+                : manualRim
+                  ? 'Aro manual'
+                  : hoopConfirmed
+                    ? 'Aro detectat'
+                    : 'Enfoca el cèrcol'}
             </span>
           </div>
         )}
@@ -232,11 +329,22 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
 
       {stream && (
         <div className="setup-actions">
-          <Button variant="primary" disabled={!ready} onClick={handleReady}>
+          <Button variant="primary" disabled={!canStart} onClick={handleReady}>
             <Play className="h-4 w-4" aria-hidden="true" />
             Començar
           </Button>
-          {!ready && (
+          <Button
+            variant={manualMode ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={() => {
+              setManualMode((open) => !open);
+              setManualCenter(null);
+              if (!manualMode) setManualRim(null);
+            }}
+          >
+            {manualMode ? 'Cancel·la ajust' : 'Ajustar aro'}
+          </Button>
+          {!canStart && (
             <Button variant="ghost" size="sm" onClick={handleReady} className="text-white hover:bg-white/10">
               Continuar igual
             </Button>

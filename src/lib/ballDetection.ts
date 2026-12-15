@@ -13,22 +13,29 @@ export interface BallDetectorOptions {
   backgroundAlpha?: number;
   /** Sum of absolute RGB differences from the background that counts as motion. */
   motionThreshold?: number;
+  /** Minimum fraction of a colour component that must also be moving. */
+  minMotionFraction?: number;
 }
 
 const DEFAULT_ALPHA = 0.03;
-const DEFAULT_MOTION_THRESHOLD = 70;
+const DEFAULT_MOTION_THRESHOLD = 40;
+const DEFAULT_MIN_MOTION_FRACTION = 0.25;
 
 /**
- * Mobile-sized ball detector (v0): motion against a running background plus
- * warm-orange colour gate plus tiny-blob filters. The static rim and orange
- * parquet are rejected because they do not move; a trained single-class ball
- * model can replace this class without touching tracking or shot geometry.
+ * On-device ball detector tuned on the phone reference video: proportional
+ * warm-orange colour gate (rejects brick, wood floor and skin) on connected
+ * components, per-component motion fraction against a slowly adapting
+ * background (static rim/net and slowly changing walls do not move), plus
+ * size/aspect/fill limits. A person's close foreground blob is rejected by the
+ * area cap; real ball blobs in the reference video are 8–54 px at 640×360.
  */
 export class BallDetector {
   private readonly alpha: number;
   private readonly threshold: number;
+  private readonly minMotionFraction: number;
   private background: Float32Array | null = null;
-  private mask = new Uint8Array(0);
+  private colorMask = new Uint8Array(0);
+  private motionMask = new Uint8Array(0);
   private visited = new Uint8Array(0);
   private stack = new Int32Array(0);
   private width = 0;
@@ -37,16 +44,18 @@ export class BallDetector {
   constructor(options: BallDetectorOptions = {}) {
     this.alpha = options.backgroundAlpha ?? DEFAULT_ALPHA;
     this.threshold = options.motionThreshold ?? DEFAULT_MOTION_THRESHOLD;
+    this.minMotionFraction = options.minMotionFraction ?? DEFAULT_MIN_MOTION_FRACTION;
   }
 
   detect(frame: RgbaFrame): BallCandidate[] {
     const { width: w, height: h, data } = frame;
     if (w <= 0 || h <= 0 || data.length < w * h * 4) return [];
     this.ensureBuffers(w, h);
+    const total = w * h;
 
     if (!this.background) {
-      const bg = new Float32Array(w * h * 3);
-      for (let i = 0; i < w * h; i++) {
+      const bg = new Float32Array(total * 3);
+      for (let i = 0; i < total; i++) {
         const p = i * 4;
         const q = i * 3;
         bg[q] = data[p];
@@ -58,17 +67,20 @@ export class BallDetector {
     }
 
     const bg = this.background;
-    const mask = this.mask;
-    mask.fill(0);
-    for (let i = 0; i < w * h; i++) {
+    const colorMask = this.colorMask;
+    const motionMask = this.motionMask;
+    colorMask.fill(0);
+    motionMask.fill(0);
+    for (let i = 0; i < total; i++) {
       const p = i * 4;
       const r = data[p];
       const g = data[p + 1];
       const b = data[p + 2];
       const q = i * 3;
       if (isWarmOrangePixel(r, g, b)) {
+        colorMask[i] = 1;
         const diff = Math.abs(r - bg[q]) + Math.abs(g - bg[q + 1]) + Math.abs(b - bg[q + 2]);
-        if (diff >= this.threshold) mask[i] = 1;
+        if (diff >= this.threshold) motionMask[i] = 1;
       }
       bg[q] += (r - bg[q]) * this.alpha;
       bg[q + 1] += (g - bg[q + 1]) * this.alpha;
@@ -78,17 +90,18 @@ export class BallDetector {
     const visited = this.visited;
     visited.fill(0);
     const stack = this.stack;
-    const total = w * h;
-    const minArea = Math.max(3, Math.round(total * 0.00004));
-    const maxArea = Math.max(40, Math.round(total * 0.003));
+    // At 640×360: minArea 8 px, maxArea 253 px (a close foreground person is larger).
+    const minArea = Math.max(6, Math.round(total * 0.000035));
+    const maxArea = Math.max(80, Math.round(total * 0.0011));
     const candidates: BallCandidate[] = [];
 
     for (let start = 0; start < total; start++) {
-      if (!mask[start] || visited[start]) continue;
+      if (!colorMask[start] || visited[start]) continue;
       let sp = 0;
       stack[sp++] = start;
       visited[start] = 1;
       let area = 0;
+      let moving = 0;
       let minX = w;
       let maxX = -1;
       let minY = h;
@@ -100,25 +113,26 @@ export class BallDetector {
         const x = idx % w;
         const y = (idx / w) | 0;
         area++;
+        if (motionMask[idx]) moving++;
         sumX += x;
         sumY += y;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
-        if (x > 0 && mask[idx - 1] && !visited[idx - 1]) {
+        if (x > 0 && colorMask[idx - 1] && !visited[idx - 1]) {
           visited[idx - 1] = 1;
           stack[sp++] = idx - 1;
         }
-        if (x < w - 1 && mask[idx + 1] && !visited[idx + 1]) {
+        if (x < w - 1 && colorMask[idx + 1] && !visited[idx + 1]) {
           visited[idx + 1] = 1;
           stack[sp++] = idx + 1;
         }
-        if (y > 0 && mask[idx - w] && !visited[idx - w]) {
+        if (y > 0 && colorMask[idx - w] && !visited[idx - w]) {
           visited[idx - w] = 1;
           stack[sp++] = idx - w;
         }
-        if (y < h - 1 && mask[idx + w] && !visited[idx + w]) {
+        if (y < h - 1 && colorMask[idx + w] && !visited[idx + w]) {
           visited[idx + w] = 1;
           stack[sp++] = idx + w;
         }
@@ -126,9 +140,11 @@ export class BallDetector {
       if (area < minArea || area > maxArea) continue;
       const bw = maxX - minX + 1;
       const bh = maxY - minY + 1;
+      if (bw < 2 || bh < 2) continue;
       const aspect = bw / bh;
       const fill = area / (bw * bh);
-      if (aspect < 0.4 || aspect > 2.5 || fill < 0.25) continue;
+      if (aspect < 0.35 || aspect > 2.8 || fill < 0.22) continue;
+      if (moving / area < this.minMotionFraction) continue;
       candidates.push({ x: sumX / area / w, y: sumY / area / h, area });
     }
     return candidates;
@@ -139,7 +155,8 @@ export class BallDetector {
     this.width = w;
     this.height = h;
     this.background = null;
-    this.mask = new Uint8Array(w * h);
+    this.colorMask = new Uint8Array(w * h);
+    this.motionMask = new Uint8Array(w * h);
     this.visited = new Uint8Array(w * h);
     this.stack = new Int32Array(w * h);
   }

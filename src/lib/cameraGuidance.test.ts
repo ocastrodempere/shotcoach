@@ -5,6 +5,9 @@ import {
   detectHoop,
   estimateShift,
   isRimPixel,
+  isWarmOrangePixel,
+  rimFromTwoTaps,
+  toCoverPoint,
   toCoverRect,
   toGrayscale,
   type HoopBox,
@@ -53,6 +56,13 @@ describe('isRimPixel', () => {
     expect(isRimPixel(184, 132, 84)).toBe(false);
     expect(isRimPixel(240, 240, 238)).toBe(false);
   });
+
+  it('rejects terracotta brick and terracotta paint that fooled absolute thresholds', () => {
+    expect(isWarmOrangePixel(196, 136, 84)).toBe(false);
+    expect(isWarmOrangePixel(170, 105, 70)).toBe(false);
+    expect(isWarmOrangePixel(228, 116, 32)).toBe(true);
+    expect(isWarmOrangePixel(230, 120, 40)).toBe(true);
+  });
 });
 
 describe('detectHoop', () => {
@@ -89,6 +99,12 @@ describe('detectHoop', () => {
 
   it('returns null on an empty scene', () => {
     expect(detectHoop(makeFrame(() => null))).toBeNull();
+  });
+
+  it('rejects a wide terracotta brick-like band and beige wall', () => {
+    const brick = (x: number, y: number): [number, number, number] | null =>
+      x >= 40 && x <= 200 && y >= 30 && y <= 75 ? [190, 120, 80] : null;
+    expect(detectHoop(makeFrame(brick))).toBeNull();
   });
 });
 
@@ -220,6 +236,37 @@ describe('HoopTracker', () => {
     expect(tracker.update(box)).not.toBeNull();
     expect(tracker.update(null)).not.toBeNull();
     expect(tracker.update(null)).toBeNull();
+  });
+});
+
+describe('rimFromTwoTaps', () => {
+  it('builds the phone rim ellipse from centre and edge taps in 16:9', () => {
+    const rim = rimFromTwoTaps({ x: 0.5965, y: 0.4183 }, { x: 0.6115, y: 0.45 }, 16 / 9);
+    expect(rim.cx).toBeCloseTo(0.5965, 6);
+    expect(rim.cy).toBeCloseTo(0.4183, 6);
+    expect(rim.rx).toBeCloseTo(0.015, 6);
+    expect(rim.ry).toBeCloseTo(0.015 * (16 / 9) * 0.25, 6);
+  });
+
+  it('keeps a minimum size and clamps the centre to the frame', () => {
+    const rim = rimFromTwoTaps({ x: 1.2, y: -0.1 }, { x: 1.2, y: 0.1 }, 0);
+    expect(rim.cx).toBe(1);
+    expect(rim.cy).toBe(0);
+    expect(rim.rx).toBeGreaterThanOrEqual(0.004);
+    expect(rim.ry).toBeGreaterThanOrEqual(0.003);
+  });
+});
+
+describe('toCoverPoint', () => {
+  it('inverts toCoverRect for centred frames and letterbox offsets', () => {
+    const point = toCoverPoint(500, 250, 1000, 500, 1600, 900);
+    expect(point.x).toBeCloseTo(0.5, 5);
+    expect(point.y).toBeCloseTo(0.5, 5);
+    // Container 1000×500 with a 4:3 video covers it at 1.25× (750 px tall, 125 px cropped).
+    const topLeft = toCoverPoint(0, 0, 1000, 500, 800, 600);
+    expect(topLeft.x).toBeCloseTo(0, 5);
+    expect(topLeft.y).toBeCloseTo(125 / 750, 5);
+    expect(toCoverPoint(0, 0, 0, 0, 800, 600)).toEqual({ x: 0, y: 0 });
   });
 });
 
