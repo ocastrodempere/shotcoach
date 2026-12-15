@@ -1,0 +1,1 @@
+"""ShotCoach demo package."""
