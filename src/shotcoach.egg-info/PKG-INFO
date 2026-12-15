@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: shotcoach
+Version: 0.1.0
+Summary: Shooting-technique measurement for basketball coaches
+Requires-Python: >=3.12
+Requires-Dist: numpy>=1.26
+Requires-Dist: opencv-python-headless>=4.9
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.30
+Requires-Dist: python-multipart>=0.0.9
+Requires-Dist: onnxruntime>=1.17
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
