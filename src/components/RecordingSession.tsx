@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Square, TriangleAlert, Undo2, X } from 'lucide-react';
+import { Check, Square, TriangleAlert, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import type { RimEllipse } from '../lib/cameraGuidance';
-import type { DetectedShot } from '../lib/shotDetection';
+import type { DetectedShot, TrackPoint } from '../lib/shotDetection';
+import { ShotTrailStore, drawShotTrails } from '../lib/shotTrail';
+import {
+  DEFAULT_AUDIO_ALERT_SETTINGS,
+  reportText,
+  shotAudio,
+  shouldReport,
+  type AudioAlertSettings,
+} from '../lib/audioAlerts';
 import {
   formatDuration,
   pickRecordingMimeType,
@@ -29,9 +37,16 @@ interface RecordingSessionProps {
   stream: MediaStream;
   calibration: RimEllipse | null;
   onFinish: (recording: FinishedRecording) => void;
+  audioSettings?: AudioAlertSettings;
 }
 
-export function RecordingSession({ stream, calibration, onFinish }: RecordingSessionProps) {
+export function RecordingSession({
+  stream,
+  calibration,
+  onFinish,
+  audioSettings: audioSettingsProp,
+}: RecordingSessionProps) {
+  const audioSettings = audioSettingsProp ?? DEFAULT_AUDIO_ALERT_SETTINGS;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -43,12 +58,19 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
   const noticeSeqRef = useRef(0);
   const calibrationRef = useRef(calibration);
   calibrationRef.current = calibration;
+  const trailStoreRef = useRef(new ShotTrailStore());
+  const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [events, setEvents] = useState<ShotEvent[]>([]);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [confirmingStop, setConfirmingStop] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ id: number; outcome: ShotOutcome } | null>(null);
+  const [audioStopped, setAudioStopped] = useState(false);
+  const audioStoppedRef = useRef(false);
+  const audioSettingsRef = useRef(audioSettings);
+  audioSettingsRef.current = audioSettings;
+  const lastReportRef = useRef(0);
 
   useEffect(() => {
     onFinishRef.current = onFinish;
@@ -136,15 +158,43 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
     setEvents(next);
   }, []);
 
+  /** Play the per-shot sound and, on multiples, the spoken tally report. */
+  const announceShot = useCallback((outcome: ShotOutcome) => {
+    if (audioStoppedRef.current) return;
+    const settings = audioSettingsRef.current;
+    if (settings.perShotSound) {
+      shotAudio.playPreset(outcome === 'made' ? settings.madeSound : settings.missSound);
+    }
+    const total = eventsRef.current.length;
+    if (settings.spokenReport && shouldReport(total, settings.reportEvery)) {
+      if (lastReportRef.current !== total) {
+        lastReportRef.current = total;
+        shotAudio.speak(reportText(tallyShots(eventsRef.current).makes, total));
+      }
+    }
+  }, []);
+
+  const markShotWithAudio = useCallback(
+    (outcome: ShotOutcome, release?: { x: number; y: number }) => {
+      markShot(outcome, release);
+      announceShot(outcome);
+    },
+    [markShot, announceShot],
+  );
+
   const undoLastShot = useCallback(() => {
     const next = removeLastShot(eventsRef.current);
     eventsRef.current = next;
     setEvents(next);
+    if (eventsRef.current.length < lastReportRef.current) {
+      lastReportRef.current = eventsRef.current.length;
+    }
   }, []);
 
   const handleDetectedShot = useCallback(
     (shot: DetectedShot) => {
-      markShot(shot.outcome, { x: shot.releaseX, y: shot.releaseY });
+      trailStoreRef.current.onShot(shot);
+      markShotWithAudio(shot.outcome, { x: shot.releaseX, y: shot.releaseY });
       noticeSeqRef.current += 1;
       setNotice({ id: noticeSeqRef.current, outcome: shot.outcome });
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
@@ -153,8 +203,26 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
         setNotice(null);
       }, 2600);
     },
-    [markShot],
+    [markShotWithAudio],
   );
+
+  const stopAudio = useCallback(() => {
+    audioStoppedRef.current = true;
+    setAudioStopped(true);
+    shotAudio.stopSpeaking();
+  }, []);
+
+  const reactivateAudio = useCallback(() => {
+    audioStoppedRef.current = false;
+    setAudioStopped(false);
+    shotAudio.unlock();
+  }, []);
+
+  // Unlock audio (the setup "Començar" tap already did) and silence speech on exit.
+  useEffect(() => {
+    shotAudio.unlock();
+    return () => shotAudio.stopSpeaking();
+  }, []);
 
   useEffect(
     () => () => {
@@ -163,7 +231,44 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
     [],
   );
 
-  useLiveShotDetection(videoRef, calibration, true, handleDetectedShot);
+  const handleTrackUpdate = useCallback(
+    (trackId: number, points: readonly TrackPoint[], tMs: number) => {
+      trailStoreRef.current.ingest(trackId, points, tMs);
+    },
+    [],
+  );
+
+  useLiveShotDetection(videoRef, calibration, true, handleDetectedShot, handleTrackUpdate);
+
+  // Paint the live ball trail (and the 2 s post-shot fade) on an overlay canvas.
+  useEffect(() => {
+    let handle = 0;
+    const draw = (now: number) => {
+      handle = requestAnimationFrame(draw);
+      const canvas = trailCanvasRef.current;
+      const video = videoRef.current;
+      if (!canvas || !video) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
+      const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      if (video.videoWidth <= 0 || video.videoHeight <= 0) return;
+      drawShotTrails(ctx, trailStoreRef.current.drawItems(now), {
+        srcWidth: video.videoWidth,
+        srcHeight: video.videoHeight,
+        dstWidth: width,
+        dstHeight: height,
+      });
+    };
+    handle = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(handle);
+  }, []);
 
   const finishRecording = useCallback(() => {
     const recorder = recorderRef.current;
@@ -185,10 +290,35 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
               : 'Pas 3 · Marca cada tir tot just després de llançar-lo.'}
           </p>
         </div>
+        {(audioSettings.perShotSound || audioSettings.spokenReport) &&
+          (audioStopped ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={reactivateAudio}
+              aria-pressed="true"
+              className="shrink-0"
+            >
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+              Àudio aturat
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={stopAudio}
+              aria-label="Aturar els avisos d'àudio"
+              className="shrink-0"
+            >
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+              Aturar àudio
+            </Button>
+          ))}
       </header>
 
       <div className="video-frame video-frame--recording">
         <video ref={videoRef} className="camera-preview" autoPlay playsInline muted aria-label="Gravació de la sessió" />
+        <canvas ref={trailCanvasRef} className="shot-trail-canvas" aria-hidden="true" />
         <div className="hud" aria-label={`Tirs ${tally.shots}, encistellats ${tally.makes}`}>
           <span className="hud__timer">
             <span className="hud__rec-dot" aria-hidden="true" /> REC {formatDuration(elapsedMs)}
@@ -236,11 +366,11 @@ export function RecordingSession({ stream, calibration, onFinish }: RecordingSes
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShot('made')}>
+          <Button variant="successSoft" className="min-h-16 text-base" onClick={() => markShotWithAudio('made')}>
             <Check className="h-5 w-5" aria-hidden="true" />
             Encistellat
           </Button>
-          <Button variant="secondary" className="min-h-16 text-base" onClick={() => markShot('miss')}>
+          <Button variant="secondary" className="min-h-16 text-base" onClick={() => markShotWithAudio('miss')}>
             <X className="h-5 w-5" aria-hidden="true" />
             Fallat
           </Button>

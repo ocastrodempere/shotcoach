@@ -25,6 +25,11 @@ describe('CameraSetup', () => {
     expect(html).toContain('setup-camera__video');
   });
 
+  it('offers the audio configuration entry point', () => {
+    const html = render(STREAM);
+    expect(html).toContain('Configuració d');
+  });
+
   it('keeps the continue action gated until guidance is ready', () => {
     const html = render(STREAM);
     expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Començar/);

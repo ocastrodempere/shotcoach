@@ -314,9 +314,15 @@ export interface LiveShotTrackerOptions {
   windowMs?: number;
   /** Maximum simultaneous candidate tracks. */
   maxTracks?: number;
+  /**
+   * Called once per processed tick with a snapshot of every active track
+   * (stable track id + points), e.g. to draw live ball trajectories.
+   */
+  onTrackUpdate?: (trackId: number, points: readonly TrackPoint[], tMs: number) => void;
 }
 
 interface ActiveTrack {
+  id: number;
   pts: TrackPoint[];
   vx: number;
   vy: number;
@@ -342,7 +348,9 @@ export class LiveShotTracker {
   private readonly maxGate: number;
   private readonly windowMs: number;
   private readonly maxTracks: number;
+  private readonly onTrackUpdate?: LiveShotTrackerOptions['onTrackUpdate'];
   private tracks: ActiveTrack[] = [];
+  private nextTrackId = 1;
   private lastEmitMs = -Infinity;
   private pending: DetectedShot[] = [];
 
@@ -355,6 +363,7 @@ export class LiveShotTracker {
     this.maxGate = options.maxGate ?? 0.12;
     this.windowMs = options.windowMs ?? 6000;
     this.maxTracks = options.maxTracks ?? 6;
+    this.onTrackUpdate = options.onTrackUpdate;
   }
 
   update(candidates: readonly BallCandidate[], tMs: number): DetectedShot | null {
@@ -430,6 +439,7 @@ export class LiveShotTracker {
       }
       const c = candidates[ci];
       this.tracks.push({
+        id: this.nextTrackId++,
         pts: [{ t: tMs, x: c.x, y: c.y, area: c.area }],
         vx: 0,
         vy: 0,
@@ -445,6 +455,12 @@ export class LiveShotTracker {
       if (!track.dirty) continue;
       track.dirty = false;
       this.classify(track, false);
+    }
+
+    if (this.onTrackUpdate) {
+      for (const track of this.tracks) {
+        this.onTrackUpdate(track.id, track.pts, tMs);
+      }
     }
 
     return this.pending.shift() ?? null;

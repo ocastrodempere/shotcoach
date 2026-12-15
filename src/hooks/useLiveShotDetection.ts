@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { RimEllipse } from '../lib/cameraGuidance';
 import { LiveShotAnalysis } from '../lib/liveShotAnalysis';
-import type { DetectedShot } from '../lib/shotDetection';
+import type { DetectedShot, TrackPoint } from '../lib/shotDetection';
 
 /**
  * Analysis frame width in pixels: the reference phone video was validated at
@@ -21,12 +21,18 @@ export function useLiveShotDetection(
   calibration: RimEllipse | null,
   enabled: boolean,
   onDetected: (shot: DetectedShot) => void,
+  onTrackUpdate?: (trackId: number, points: readonly TrackPoint[], tMs: number) => void,
 ): void {
   const onDetectedRef = useRef(onDetected);
+  const onTrackUpdateRef = useRef(onTrackUpdate);
 
   useEffect(() => {
     onDetectedRef.current = onDetected;
   }, [onDetected]);
+
+  useEffect(() => {
+    onTrackUpdateRef.current = onTrackUpdate;
+  }, [onTrackUpdate]);
 
   useEffect(() => {
     if (!enabled || !calibration) return;
@@ -36,7 +42,11 @@ export function useLiveShotDetection(
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return;
 
-    const analysis = new LiveShotAnalysis(calibration);
+    const analysis = new LiveShotAnalysis(calibration, {
+      tracker: {
+        onTrackUpdate: (trackId, points, tMs) => onTrackUpdateRef.current?.(trackId, points, tMs),
+      },
+    });
     let frameHandle = 0;
     let lastSampleMs = -Infinity;
 

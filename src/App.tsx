@@ -7,6 +7,10 @@ import { Button } from './components/ui/button';
 import { Card } from './components/ui/card';
 import { enterCameraDisplayMode, exitCameraDisplayMode } from './lib/cameraDisplay';
 import type { RimEllipse } from './lib/cameraGuidance';
+import {
+  DEFAULT_AUDIO_ALERT_SETTINGS,
+  type AudioAlertSettings,
+} from './lib/audioAlerts';
 import { useDeviceCamera } from './hooks/useDeviceCamera';
 
 type Screen = 'picker' | 'setup' | 'recording' | 'summary';
@@ -48,6 +52,9 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('picker');
   const [recording, setRecording] = useState<FinishedRecording | null>(null);
   const [rimCalibration, setRimCalibration] = useState<RimEllipse | null>(null);
+  const [audioSettings, setAudioSettings] = useState<AudioAlertSettings>(
+    DEFAULT_AUDIO_ALERT_SETTINGS,
+  );
 
   const handleSelectDevice = () => {
     void enterCameraDisplayMode();
@@ -96,6 +103,8 @@ export function App() {
           onStartCamera={camera.start}
           onReady={handleSetupReady}
           onBack={handleBackToPicker}
+          audioSettings={audioSettings}
+          onAudioSettingsChange={setAudioSettings}
         />
       </>
     );
@@ -107,7 +116,12 @@ export function App() {
 
       {screen === 'recording' &&
         (camera.stream ? (
-          <RecordingSession stream={camera.stream} calibration={rimCalibration} onFinish={handleFinish} />
+          <RecordingSession
+            stream={camera.stream}
+            calibration={rimCalibration}
+            onFinish={handleFinish}
+            audioSettings={audioSettings}
+          />
         ) : (
           <Card className="mx-auto max-w-narrow p-6 text-center" aria-labelledby="no-camera-title">
             <h2 id="no-camera-title" className="text-xl font-bold text-ink">

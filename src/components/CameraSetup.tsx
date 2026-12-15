@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowLeft, ClipboardCheck, Play, TriangleAlert, VideoOff } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Play, TriangleAlert, VideoOff, Volume2 } from 'lucide-react';
 import type { DeviceCameraStatus } from '../hooks/useDeviceCamera';
 import { useCameraGuidance } from '../hooks/useCameraGuidance';
 import { rimFromTwoTaps, toCoverPoint, toCoverRect, type RimEllipse } from '../lib/cameraGuidance';
+import {
+  DEFAULT_AUDIO_ALERT_SETTINGS,
+  SOUND_PRESET_LABELS,
+  reportText,
+  shotAudio,
+  type AudioAlertSettings,
+  type ShotSoundPreset,
+} from '../lib/audioAlerts';
 import { Button } from './ui/button';
 
 interface CameraSetupProps {
@@ -12,7 +20,12 @@ interface CameraSetupProps {
   onStartCamera: () => void;
   onReady: (rim: RimEllipse | null) => void;
   onBack: () => void;
+  /** Optional controlled audio-alert settings (falls back to internal state). */
+  audioSettings?: AudioAlertSettings;
+  onAudioSettingsChange?: (settings: AudioAlertSettings) => void;
 }
+
+const SOUND_PRESETS: ShotSoundPreset[] = ['swish', 'chime', 'beep', 'thud', 'none'];
 
 const CHECKLIST = [
   'Col·loca el mòbil en horitzontal i estable, en trípode o ben recolzat.',
@@ -21,10 +34,27 @@ const CHECKLIST = [
   'Busca bona llum a la pista i evita contrallums forts.',
 ];
 
-export function CameraSetup({ stream, status, error, onStartCamera, onReady, onBack }: CameraSetupProps) {
+export function CameraSetup({
+  stream,
+  status,
+  error,
+  onStartCamera,
+  onReady,
+  onBack,
+  audioSettings: audioSettingsProp,
+  onAudioSettingsChange,
+}: CameraSetupProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [showAudio, setShowAudio] = useState(false);
+  const [ownAudioSettings, setOwnAudioSettings] = useState(DEFAULT_AUDIO_ALERT_SETTINGS);
+  const audioSettings = audioSettingsProp ?? ownAudioSettings;
+  const updateAudioSettings = (patch: Partial<AudioAlertSettings>) => {
+    const next = { ...audioSettings, ...patch };
+    if (onAudioSettingsChange) onAudioSettingsChange(next);
+    else setOwnAudioSettings(next);
+  };
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window === 'undefined' ? false : window.innerHeight > window.innerWidth,
   );
@@ -125,7 +155,11 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
       )
     : null;
 
-  const handleReady = () => onReady(manualRim ?? hoopBox?.rim ?? null);
+  const handleReady = () => {
+    // User gesture: create/resume the audio context before recording starts.
+    shotAudio.unlock();
+    onReady(manualRim ?? hoopBox?.rim ?? null);
+  };
 
   const handleFramePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!manualMode || !hasFrameGeometry) return;
@@ -290,7 +324,23 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => setShowHelp((open) => !open)}
+          onClick={() => {
+            setShowAudio((open) => !open);
+            setShowHelp(false);
+          }}
+          aria-label="Configuració d'àudio"
+          aria-expanded={showAudio}
+          title="Configuració d'àudio"
+        >
+          <Volume2 className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setShowHelp((open) => !open);
+            setShowAudio(false);
+          }}
           aria-label={showHelp ? "Tanca l'ajuda d'enquadrament" : "Ajuda d'enquadrament"}
           aria-expanded={showHelp}
           title="Ajuda d'enquadrament"
@@ -323,6 +373,124 @@ export function CameraSetup({ stream, status, error, onStartCamera, onReady, onB
           </Button>
           <p className="text-xs leading-relaxed text-white/65">
             Si la imatge es talla, allunya una mica el mòbil o baixa l'enquadrament fins que es vegin el tirador i el cèrcol.
+          </p>
+        </div>
+      )}
+
+      {showAudio && (
+        <div className="setup-sheet" role="dialog" aria-label="Configuració d'àudio">
+          <div className="flex items-center gap-2">
+            <Volume2 className="h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
+            <h3 className="text-sm font-bold text-white">Avisos d'àudio</h3>
+          </div>
+
+          <label className="audio-field">
+            <span>So en cada tir</span>
+            <input
+              type="checkbox"
+              checked={audioSettings.perShotSound}
+              onChange={(e) => updateAudioSettings({ perShotSound: e.target.checked })}
+            />
+          </label>
+          <label className="audio-field">
+            <span>So si encerta</span>
+            <select
+              aria-label="So si encerta"
+              value={audioSettings.madeSound}
+              disabled={!audioSettings.perShotSound}
+              onChange={(e) =>
+                updateAudioSettings({ madeSound: e.target.value as ShotSoundPreset })
+              }
+            >
+              {SOUND_PRESETS.map((preset) => (
+                <option key={preset} value={preset}>
+                  {SOUND_PRESET_LABELS[preset]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="audio-field">
+            <span>So si falla</span>
+            <select
+              aria-label="So si falla"
+              value={audioSettings.missSound}
+              disabled={!audioSettings.perShotSound}
+              onChange={(e) =>
+                updateAudioSettings({ missSound: e.target.value as ShotSoundPreset })
+              }
+            >
+              {SOUND_PRESETS.map((preset) => (
+                <option key={preset} value={preset}>
+                  {SOUND_PRESET_LABELS[preset]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                shotAudio.unlock();
+                shotAudio.playPreset(audioSettings.madeSound);
+              }}
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Prova encert
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                shotAudio.unlock();
+                shotAudio.playPreset(audioSettings.missSound);
+              }}
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Prova fallada
+            </Button>
+          </div>
+
+          <label className="audio-field">
+            <span>Informe parlat</span>
+            <input
+              type="checkbox"
+              checked={audioSettings.spokenReport}
+              onChange={(e) => updateAudioSettings({ spokenReport: e.target.checked })}
+            />
+          </label>
+          <label className="audio-field">
+            <span>Anuncia cada (tirs)</span>
+            <input
+              type="number"
+              aria-label="Anuncia cada tirs"
+              min={5}
+              max={500}
+              step={5}
+              value={audioSettings.reportEvery}
+              disabled={!audioSettings.spokenReport}
+              onChange={(e) => {
+                const value = Math.trunc(Number(e.target.value));
+                if (Number.isFinite(value)) {
+                  updateAudioSettings({ reportEvery: Math.min(500, Math.max(5, value)) });
+                }
+              }}
+            />
+          </label>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start text-white hover:bg-white/10"
+            onClick={() => {
+              shotAudio.unlock();
+              shotAudio.speak(reportText(27, 50));
+            }}
+          >
+            <Play className="h-4 w-4" aria-hidden="true" />
+            Prova la veu
+          </Button>
+          <p className="text-xs leading-relaxed text-white/65">
+            Durant la gravació pots aturar tots els avisos amb el botó «Aturar àudio».
           </p>
         </div>
       )}
