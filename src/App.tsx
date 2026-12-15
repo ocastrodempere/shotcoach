@@ -44,6 +44,22 @@ export function App() {
     setScreen('picker');
   };
 
+  if (screen === 'setup') {
+    return (
+      <>
+        <h1 className="sr-only">ShotCoach — Sessió de tir</h1>
+        <CameraSetup
+          stream={camera.stream}
+          status={camera.status}
+          error={camera.error}
+          onStartCamera={camera.start}
+          onReady={() => setScreen('recording')}
+          onBack={handleBackToPicker}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="mx-auto min-h-screen w-full max-w-wide px-4 py-5 sm:px-6 sm:py-6">
       <h1 className="sr-only">ShotCoach — Sessió de tir</h1>
@@ -59,17 +75,6 @@ export function App() {
 
       <main>
         {screen === 'picker' && <SourcePicker onSelectDevice={handleSelectDevice} />}
-
-        {screen === 'setup' && (
-          <CameraSetup
-            stream={camera.stream}
-            status={camera.status}
-            error={camera.error}
-            onStartCamera={camera.start}
-            onReady={() => setScreen('recording')}
-            onBack={handleBackToPicker}
-          />
-        )}
 
         {screen === 'recording' &&
           (camera.stream ? (

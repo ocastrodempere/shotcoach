@@ -84,7 +84,7 @@ Open the local URL printed by Vite (default `http://localhost:5173`) and allow c
 
 Notes:
 
-- The setup screen samples the live preview ~10x/s and unlocks `Tot a punt · Començar la sessió` only when the camera has stayed steady for 2 s and a hoop candidate has been tracked in the `Arc i cèrcol` zone. The hoop check is a colour/shape heuristic (v0), not a measurement; `Continuar igual (sense comprovació)` is always offered as a manual override so a false negative never blocks a session.
+- The setup screen renders as a full-viewport camera view (preview filling the screen, guide and controls overlaid, app header hidden) and requests browser fullscreen on entry. It samples the live preview ~10x/s and unlocks `Tot a punt · Començar la sessió` only when the camera has stayed steady for 2 s and a hoop candidate has been tracked in the `Arc i cèrcol` zone. The hoop check is a colour/shape heuristic (v0), not a measurement; `Continuar igual (sense comprovació)` is always offered as a manual override so a false negative never blocks a session.
 - The pavilion camera option is shown as **Próximamente** (coming soon, centre court only) and is not active in v0.
 - Shot counting is manual in this version; automatic detection will reuse the timestamped events once the video-processing pipeline is ready.
 - Browsers only allow camera access from secure contexts such as `localhost`. Testing from a phone over the LAN IP address over plain HTTP will be blocked until a local HTTPS setup is added.

@@ -19,6 +19,13 @@ function render(stream: MediaStream | null) {
 }
 
 describe('CameraSetup', () => {
+  it('renders the camera as a dedicated full-viewport setup screen', () => {
+    const html = render(STREAM);
+    expect(html).toContain('setup-screen');
+    expect(html).toContain('setup-camera__video');
+    expect(html).toContain('setup-panel');
+  });
+
   it('keeps the continue action gated until guidance is ready', () => {
     const html = render(STREAM);
     expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*Tot a punt/);
