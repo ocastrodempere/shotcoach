@@ -66,7 +66,7 @@ export interface UploadConfig {
   quarterSeconds: number;
   attackingTeam: 'home' | 'away';
   switchAtHalf: boolean;
-  detector: 'auto' | 'hsv' | 'yolo' | 'dfine';
+  detector: 'auto' | 'hsv' | 'yolo' | 'dfine' | 'ballnet';
   cameraMode?: 'fixed' | 'tracking';
   refTime?: number;
   stride: number;

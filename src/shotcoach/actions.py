@@ -10,6 +10,7 @@ Detected actions (``type: "action"`` events):
   fondo             baseline inbound (saque de fondo), including after a made basket
   bloqueo_directo   pick and roll: stationary screen next to the ball handler
   bloqueo_indirecto off-ball screen
+  defensa           on-ball defence: an opponent stays close to the ball handler
   corte             cut towards the hoop
   pase              pass between two players
   rebote            offensive / defensive rebound after a missed shot
@@ -39,6 +40,7 @@ KIND_LABELS = {
     "fondo": "Saque de fondo",
     "bloqueo_directo": "Bloqueo directo",
     "bloqueo_indirecto": "Bloqueo indirecto",
+    "defensa": "Defensa",
     "corte": "Corte",
     "pase": "Pase",
     "rebote": "Rebote",
@@ -592,6 +594,45 @@ def detect_actions(
                         add_action(f, f + int(round(0.8 * fps / max(1, stride))), "corte", team, "Corte hacia el aro", 0.4, courtX=round(px, 2), courtZ=round(pz, 2))
                         cut_done = True
                         break
+
+    # ── On-ball defence: an opponent stays close to the ball handler ─────────
+    defend_win = max(2, int(round(0.5 * fps / max(1, stride))))
+    for seg in merged:
+        i0, i1 = seg["i0"], seg["i1"]
+        if i1 - i0 < 3:
+            continue
+        handler = seg["track"]
+        team = seg["team"]
+        if team is None:
+            continue
+        run_start = None
+        run_def = None
+        run_pos = None
+        done = False
+        for i in range(i0, i1 + 1):
+            f, bx, bz = ball_court[i]
+            hx, hz = handler.pos_at(f, max_dt) or (bx, bz)
+            best = None
+            best_d = 1.8
+            for t, px, pz in track_by_frame.get(f, ()):
+                if t.id == handler.id or t.team is None or t.team == team:
+                    continue
+                d = math.hypot(px - hx, pz - hz)
+                if d < best_d:
+                    best_d = d
+                    best = (t, px, pz)
+            if best is None:
+                run_start = None
+                run_def = None
+                continue
+            if run_start is None:
+                run_start = f
+                run_def = best[0]
+                run_pos = (best[1], best[2])
+            elif f - run_start >= defend_win * max(1, stride) and not done:
+                add_action(run_start, f, "defensa", team, "Defensa al balón", 0.45, courtX=round(run_pos[0], 2), courtZ=round(run_pos[1], 2))
+                done = True
+                break
 
     # ── Passes: fast ball movement between two different owners ──────────────
     pass_gap = max(2, int(round(0.6 * fps / max(1, stride))))

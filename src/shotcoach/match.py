@@ -42,7 +42,7 @@ CORNER_X = 6.6
 CORNER_Z = HOOP_Z + math.sqrt(THREE_RADIUS * THREE_RADIUS - CORNER_X * CORNER_X)
 
 STAGES = [
-    ("scan", "Escaneo del vídeo", "Detección del balón (D-FINE, YOLOv8n o color HSV) y, con cámara móvil, seguimiento del encuadre por homografía sobre el parqué."),
+    ("scan", "Escaneo del vídeo", "Detección del balón (modelo PTZ propio, D-FINE, YOLOv8n o color HSV) y, con cámara móvil, seguimiento del encuadre por homografía sobre el parqué."),
     ("flights", "Segmentación de vuelos", "Los puntos del balón se agrupan en vuelos y se ajusta la parábola de cada uno."),
     ("shots", "Clasificación de tiros", "Anotado o fallado por geometría balón-aro; tipo de fallo y descarte de pases y botes."),
     ("metrics", "Posición y métricas", "Homografía de la pintura, altura de salida, distancia, zona, ángulo de entrada y xFG."),
@@ -310,6 +310,28 @@ class _DfineAdapter:
         return self.detector.detect(frame)
 
 
+class _HybridAdapter:
+    """Camera-specific ball model for the ball, D-FINE for people and rims."""
+
+    def __init__(self, ball_detector, scene_detector=None):
+        self.ball_detector = ball_detector
+        self.scene_detector = scene_detector
+        self._pool = None
+
+    def __call__(self, frame, _idx, _fps):
+        if self.scene_detector is None:
+            return {"balls": self.ball_detector.detect(frame)["balls"], "rims": [], "persons": []}
+        if self._pool is None:
+            from concurrent.futures import ThreadPoolExecutor
+
+            self._pool = ThreadPoolExecutor(max_workers=2)
+        scene_f = self._pool.submit(self.scene_detector.detect, frame)
+        ball_f = self._pool.submit(self.ball_detector.detect, frame)
+        out = scene_f.result()
+        out["balls"] = ball_f.result()["balls"]
+        return out
+
+
 class _RefTracker:
     """Follows the ball in reference-frame pixels across sampled frames.
 
@@ -394,6 +416,23 @@ def _torso_hue(frame: np.ndarray, x1: float, y1: float, x2: float, y2: float):
 def _make_detector(config: dict, width: int, prefer_dfine: bool = False):
     """Return (callable(frame, frame_idx, fps) -> (x, y) | dict | None, name)."""
     choice = str(config.get("detector", "auto")).lower()
+    if choice in ("ballnet", "ptz"):
+        model_path = Path(config.get("ballnetModelPath") or "data/models/ballnet-ptz.onnx")
+        if not model_path.exists():
+            raise FileNotFoundError(model_path)
+        from shotcoach.ballnet import BallNetDetector
+
+        ball_det = BallNetDetector(model_path, conf=float(config.get("ballnetConf", 0.25)), imgsz=int(config.get("ballnetImgsz", 960)))
+        scene_det = None
+        dfine_path = Path(config.get("dfineModelPath") or "data/models/dfine-s-ball-fp16.onnx")
+        if dfine_path.exists():
+            try:
+                from shotcoach.dfine import DfineDetector
+
+                scene_det = DfineDetector(dfine_path, conf=float(config.get("dfineConf", 0.25)))
+            except Exception:
+                scene_det = None
+        return _HybridAdapter(ball_det, scene_det), "ballnet"
     if choice == "dfine" or (choice == "auto" and prefer_dfine):
         model_path = Path(config.get("dfineModelPath") or "data/models/dfine-s-ball-fp16.onnx")
         if model_path.exists():
@@ -830,7 +869,7 @@ def _evaluate_window(run, a: int, b: int, fps: float, cam: _Camera, dt_mid: floa
     d_rim = math.hypot(tx - HOOP_X, tz - HOOP_Z)
     r = _project_residuals(sol, t, xs, ys, cam.P3)
     rms = float(np.sqrt(np.mean(r * r)))
-    if rms > max(3.5, 0.012 * cam.height):
+    if rms > max(4.5, 0.024 * cam.height):
         return None
     t_floor = (vy + math.sqrt(vy * vy + 2 * _G * max(0.0, y0 - 0.12))) / _G
     fx = x0 + vx * t_floor
@@ -1060,7 +1099,7 @@ def _build_events(kept, *, fps, q_seconds, quarters, attacking, switch_half, dur
             "targetCourtZ": round(tgt[1], 2),
             "releaseFrame": cand["startFrame"],
             "endFrame": cand["endFrame"],
-            "confidence": round(max(0.0, 1.0 - cand["rms"] / max(3.5, 0.012 * height)), 2),
+            "confidence": round(max(0.0, 1.0 - cand["rms"] / max(4.5, 0.024 * height)), 2),
         }
         if cand["outcome"] == "miss" and cand["missType"]:
             ev["missType"] = cand["missType"]
@@ -1410,7 +1449,7 @@ def process_match(
             }
             report("scan", scan_base + 0.22 * scan_span, f"Cámara seguida en el {round(track.coverage * 100)}% de los fotogramas")
 
-        max_gap = stride * 3
+        max_gap = stride * 9
         runs: list[list[tuple[int, float, float]]] = []
         windows_by_run: list[list[tuple[int, int]] | None] = []
         windows_len_by_run: list[int] = []

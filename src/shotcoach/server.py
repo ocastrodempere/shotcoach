@@ -27,7 +27,7 @@ from pathlib import Path
 
 import cv2
 from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
@@ -135,8 +135,13 @@ def health():
     return {"ok": True}
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 def index():
+    return RedirectResponse("/match", status_code=302)
+
+
+@app.get("/session", response_class=HTMLResponse)
+def session_demo():
     return """<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShotCoach demo</title><style>body{font-family:system-ui;margin:16px}input,button{font-size:18px;padding:12px}</style></head>
 <body><h1>ShotCoach demo</h1>

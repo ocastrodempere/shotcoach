@@ -24,7 +24,10 @@ class DfineDetector:
         self.path = Path(model_path)
         if not self.path.exists():
             raise FileNotFoundError(self.path)
-        self.session = ort.InferenceSession(str(self.path), providers=["CPUExecutionProvider"])
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = 4
+        so.inter_op_num_threads = 1
+        self.session = ort.InferenceSession(str(self.path), sess_options=so, providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
         self.conf = float(conf)
 

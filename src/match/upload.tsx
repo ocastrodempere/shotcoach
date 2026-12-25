@@ -153,7 +153,7 @@ export function UploadScreen({
   const [switchHalf, setSwitchHalf] = useState(false);
   const [rosterHome, setRosterHome] = useState('');
   const [rosterAway, setRosterAway] = useState('');
-  const [detector, setDetector] = useState<'auto' | 'hsv' | 'yolo' | 'dfine'>('auto');
+  const [detector, setDetector] = useState<'auto' | 'hsv' | 'yolo' | 'dfine' | 'ballnet'>('auto');
   const [cameraMode, setCameraMode] = useState<'fixed' | 'tracking'>('fixed');
   const [refTime, setRefTime] = useState(0);
   const [stride, setStride] = useState(3);
@@ -277,7 +277,7 @@ export function UploadScreen({
       setQuarterSeconds(cfg.quarterSeconds ? String(cfg.quarterSeconds) : '');
       setAttacking(cfg.attackingTeam === 'away' ? 'away' : 'home');
       setSwitchHalf(Boolean(cfg.switchAtHalf));
-      setDetector(cfg.detector === 'hsv' ? 'hsv' : cfg.detector === 'yolo' ? 'yolo' : cfg.detector === 'dfine' ? 'dfine' : 'auto');
+      setDetector(cfg.detector === 'hsv' ? 'hsv' : cfg.detector === 'yolo' ? 'yolo' : cfg.detector === 'dfine' ? 'dfine' : cfg.detector === 'ballnet' ? 'ballnet' : 'auto');
       const rosterText = (list: Array<{ number: number; name: string }> | undefined) =>
         (list || []).map((p) => (p.number ? `${p.number}, ${p.name}` : p.name)).join('\n');
       setRosterHome(rosterText(cfg.players?.home));
@@ -546,12 +546,13 @@ export function UploadScreen({
                     Detector de balón
                     <select value={detector} onChange={(e) => setDetector(e.target.value as typeof detector)}>
                       <option value="auto">Automático ({cameraMode === 'tracking' ? 'D-FINE si está instalado' : 'YOLO si está instalado'})</option>
+                      <option value="ballnet">Balón PTZ (entrenado con esta cámara)</option>
                       <option value="dfine">D-FINE baloncesto (balón, aro y persona)</option>
                       <option value="hsv">Color HSV (vídeos sintéticos o fondos limpios)</option>
                       <option value="yolo">YOLOv8n ONNX</option>
                     </select>
                     <span className="hint">
-                      D-FINE necesita data/models/dfine-s-ball-fp16.onnx; YOLO, data/models/yolov8n.onnx.
+                      El modelo PTZ necesita data/models/ballnet-ptz.onnx; D-FINE, data/models/dfine-s-ball-fp16.onnx; YOLO, data/models/yolov8n.onnx.
                     </span>
                   </label>
                   <label className="field">
@@ -576,8 +577,8 @@ export function UploadScreen({
                         <option value={8}>Muy rápida (1 de cada 8)</option>
                       </select>
                       <span className="hint">
-                        Con cámara móvil el detector D-FINE analiza cada fotograma muestreado; más rápido = menos
-                        muestras y menos precisión en vuelos cortos.
+                        Con cámara móvil el detector analiza cada fotograma muestreado; más rápido = menos muestras y
+                        menos precisión en vuelos cortos.
                       </span>
                     </label>
                   )}

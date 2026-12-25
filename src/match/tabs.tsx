@@ -1655,7 +1655,7 @@ export function PlaysTab({
 
 // ── Datos / export ──────────────────────────────────────────────────────────
 export const PIPELINE = [
-  { title: 'Escaneo del vídeo', desc: 'Detección del balón (D-FINE de baloncesto, YOLOv8n o color HSV) y, con cámara móvil PTZ, seguimiento del encuadre por homografía sobre el parqué (SIFT + RANSAC) para llevar cada fotograma al de referencia.' },
+  { title: 'Escaneo del vídeo', desc: 'Detección del balón (modelo PTZ entrenado con esta cámara, D-FINE de baloncesto, YOLOv8n o color HSV) y, con cámara móvil PTZ, seguimiento del encuadre por homografía sobre el parqué (SIFT + RANSAC) para llevar cada fotograma al de referencia.' },
   { title: 'Segmentación de vuelos', desc: 'Los puntos del balón se agrupan en vuelos y se ajusta la parábola de cada uno; pases y botes se descartan.' },
   { title: 'Clasificación de tiros', desc: 'Reconstrucción 3D del vuelo con la cámara calibrada: anotado o fallado por geometría balón-aro y tipo de fallo.' },
   { title: 'Posición y métricas', desc: 'Homografía de la pintura, altura de salida, distancia, zona, ángulo de entrada, tiempo de vuelo y xFG.' },
