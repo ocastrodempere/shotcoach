@@ -1,0 +1,39 @@
+{
+  "video": "/sample/partido-ejemplo.webm",
+  "config": {
+    "rim": { "u": 0.5, "v": 0.2520372205280243, "radiusU": 0.00842 },
+    "paint": [
+      [0.4227235697068548, 0.383190265502971],
+      [0.5772764302931451, 0.383190265502971],
+      [0.3968110330289221, 0.5875880297634453],
+      [0.6031889669710779, 0.5875880297634453]
+    ],
+    "teams": {
+      "home": { "name": "CB Prat", "short": "PRA" },
+      "away": { "name": "CB L'Hospitalet", "short": "HOS" }
+    },
+    "players": {
+      "home": [
+        { "number": 7, "name": "Juan Pérez" },
+        { "number": 10, "name": "Marc Soler" },
+        { "number": 23, "name": "Ale Ruiz" },
+        { "number": 5, "name": "Oriol Vidal" }
+      ],
+      "away": [
+        { "number": 4, "name": "Pau Vidal" },
+        { "number": 9, "name": "Sergi Mas" },
+        { "number": 11, "name": "Nil Ferrer" },
+        { "number": 14, "name": "Guillem Roca" }
+      ]
+    },
+    "competition": "Liga EBA",
+    "venue": "Pavelló Joan Busquets",
+    "date": "2026-12-14",
+    "quarterSeconds": 0,
+    "attackingTeam": "home",
+    "switchAtHalf": false,
+    "detector": "hsv",
+    "stride": 3,
+    "scanWidth": 960
+  }
+}

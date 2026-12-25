@@ -13,4 +13,12 @@ export default defineConfig({
       '@': path.resolve(process.cwd(), 'src'),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(process.cwd(), 'index.html'),
+        match: path.resolve(process.cwd(), 'match.html'),
+      },
+    },
+  },
 });
