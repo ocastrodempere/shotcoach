@@ -1,0 +1,33 @@
+[package]
+name = "shotcoach-web-match"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+shotcoach-version = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+console_error_panic_hook = "0.1"
+web-sys = { version = "0.3", features = [
+    "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "CanvasGradient", "TextMetrics", "WheelEvent",
+    "HtmlVideoElement", "HtmlImageElement", "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement",
+    "HtmlMediaElement", "Blob", "BlobPropertyBag", "FilePropertyBag", "DragEvent", "DataTransfer", "DomRectReadOnly", "Url", "Navigator", "ImageData", "ImageBitmap",
+    "PointerEvent", "MouseEvent", "KeyboardEvent", "Event", "EventTarget", "ResizeObserver",
+    "ResizeObserverEntry", "Performance", "Storage", "DomException", "CssStyleDeclaration", "DomRect",
+    "Node", "Text", "HtmlAnchorElement", "HtmlDivElement", "HtmlButtonElement", "HtmlLabelElement",
+    "HtmlOptionElement", "HtmlSpanElement", "HtmlParagraphElement", "FormData", "Request", "RequestInit",
+    "RequestMode", "Response", "Headers", "File", "FileList", "HtmlInputElement", "HtmlTableElement",
+    "HtmlTableRowElement", "HtmlTableCellElement", "HtmlTableSectionElement", "HtmlUListElement",
+    "HtmlOListElement", "HtmlLiElement", "HtmlHeadingElement", "HtmlDListElement", "HtmlPreElement",
+    "HtmlDialogElement", "HtmlTemplateElement", "HtmlMetaElement", "HtmlLinkElement", "HtmlBodyElement",
+    "CssStyleSheet", "MediaQueryList", "Location", "History", "ScrollToOptions", "AddEventListenerOptions",
+] }
