@@ -922,10 +922,13 @@ function ResultsApp({
 
   const metaLine = [MATCH.competition, dateStr, MATCH.venue].filter(Boolean).join('. ');
   const camMeta = dataset.meta.camera;
+  const actionsCount = dataset.meta.actions?.count ?? 0;
   const camLine =
     camMeta?.mode === 'tracking'
-      ? `Cámara móvil (PTZ) · seguimiento ${Math.round((camMeta.coverage ?? 0) * 100)}%${camMeta.refTime != null ? ` · referencia ${Math.round(camMeta.refTime)} s` : ''}${dataset.meta.actions?.count ? ` · ${dataset.meta.actions.count} acciones` : ''}`
-      : null;
+      ? `Cámara móvil (PTZ) · seguimiento ${Math.round((camMeta.coverage ?? 0) * 100)}%${camMeta.refTime != null ? ` · referencia ${Math.round(camMeta.refTime)} s` : ''}${actionsCount ? ` · ${actionsCount} acciones` : ''}`
+      : actionsCount > 0
+        ? `Cámara fija · ${actionsCount} acciones detectadas (revísalas en «Jugadas»)`
+        : null;
 
   return (
     <div className="app">

@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:rust": "cargo test --manifest-path rust/Cargo.toml",
+    "server:rust": "cargo run --release --manifest-path rust/Cargo.toml -- serve"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -538,8 +538,9 @@ export function UploadScreen({
                       <option value="tracking">Móvil PTZ (sigue la acción)</option>
                     </select>
                     <span className="hint">
-                      Con cámara móvil se sigue el encuadre por homografía sobre el parqué y se detectan acciones
-                      (ataques, bloqueos, saques de banda y de fondo…).
+                      Con cámara móvil se sigue el encuadre por homografía sobre el parqué. Las acciones (ataques,
+                      defensas, bloqueos directos e indirectos, saques, rebotes…) se detectan con cualquiera de las dos
+                      cámaras cuando está instalado el detector de personas (D-FINE).
                     </span>
                   </label>
                   <label className="field">
@@ -577,8 +578,8 @@ export function UploadScreen({
                         <option value={8}>Muy rápida (1 de cada 8)</option>
                       </select>
                       <span className="hint">
-                        Con cámara móvil el detector analiza cada fotograma muestreado; más rápido = menos muestras y
-                        menos precisión en vuelos cortos.
+                        El detector analiza cada fotograma muestreado (también con cámara fija); más rápido = menos
+                        muestras y menos precisión en vuelos cortos.
                       </span>
                     </label>
                   )}

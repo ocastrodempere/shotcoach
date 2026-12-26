@@ -1065,13 +1065,17 @@ function eventDescription(ev: (typeof EVENTS)[number]): { title: string; sub: st
     const label = ACTION_KIND_LABELS[ev.kind] ?? ev.kind;
     const team = teamName(ev.team);
     const dur = ev.tEnd && ev.tEnd > ev.t ? ` · ${(ev.tEnd - ev.t).toFixed(1).replace('.', ',')} s` : '';
+    const conf = ev.confidence != null ? ` · confianza ${Math.round(ev.confidence * 100)}%` : '';
     if (ev.kind === 'ataque') {
-      return { title: `${team}: ${ev.detail || label}`, sub: `Posesión${dur}`, tone: 'neutral' };
+      return { title: `${team}: ${ev.detail || label}`, sub: `Posesión${dur}${conf}`, tone: 'neutral' };
+    }
+    if (ev.kind === 'defensa') {
+      return { title: `${team}: ${ev.detail || label}`, sub: `Acción defensiva${dur}${conf}`, tone: 'neutral' };
     }
     if (ev.kind === 'rebote') {
-      return { title: `${team}: ${ev.detail || label}`, sub: label, tone: 'neutral' };
+      return { title: `${team}: ${ev.detail || label}`, sub: `${label}${conf}`, tone: 'neutral' };
     }
-    return { title: ev.detail || label, sub: `${label} · ${team}${dur}`, tone: 'neutral' };
+    return { title: ev.detail || label, sub: `${label} · ${team}${dur}${conf}`, tone: 'neutral' };
   }
   return { title: ev.label, sub: '', tone: 'neutral' };
 }
@@ -1273,6 +1277,17 @@ export function PlaysTab({
   };
 
   const totalActions = useMemo(() => EVENTS.filter((ev) => ev.type !== 'period').length, [dataVersion]);
+  const actionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const ev of EVENTS) {
+      if (ev.type === 'action') counts[ev.kind] = (counts[ev.kind] ?? 0) + 1;
+    }
+    return counts;
+  }, [dataVersion]);
+  const detectedActions = useMemo(
+    () => ACTION_KIND_ORDER.filter((k) => (actionCounts[k] ?? 0) > 0),
+    [actionCounts],
+  );
 
   const filtered = useMemo<PlayEvent[]>(
     () =>
@@ -1417,6 +1432,31 @@ export function PlaysTab({
   return (
     <div className="stack">
       <div className="card filters-card">
+        {detectedActions.length > 0 && (
+          <div className="filter-row action-summary">
+            <span className="muted small">Acciones detectadas</span>
+            <div className="chip-row" role="group" aria-label="Resumen de acciones detectadas">
+              {detectedActions.map((k) => {
+                const value = `action:${k}`;
+                const active = action === value;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`chip chip-btn${active ? ' chip-on' : ''}`}
+                    aria-pressed={active}
+                    title={`Filtrar por ${ACTION_KIND_LABELS[k] ?? k}`}
+                    onClick={() => setAction(active ? 'all' : value)}
+                  >
+                    {ACTION_KIND_LABELS[k] ?? k} <b>{actionCounts[k]}</b>
+                  </button>
+                );
+              })}
+            </div>
+            <span className="spacer" />
+            <span className="muted small">Pulsa una acción para filtrar las jugadas</span>
+          </div>
+        )}
         <div className="filter-row">
           <Segmented
             label="Equipo"
@@ -1659,7 +1699,7 @@ export const PIPELINE = [
   { title: 'Segmentación de vuelos', desc: 'Los puntos del balón se agrupan en vuelos y se ajusta la parábola de cada uno; pases y botes se descartan.' },
   { title: 'Clasificación de tiros', desc: 'Reconstrucción 3D del vuelo con la cámara calibrada: anotado o fallado por geometría balón-aro y tipo de fallo.' },
   { title: 'Posición y métricas', desc: 'Homografía de la pintura, altura de salida, distancia, zona, ángulo de entrada, tiempo de vuelo y xFG.' },
-  { title: 'Acciones', desc: 'Con cámara móvil se siguen también los jugadores (D-FINE persona) y se detectan ataques, bloqueos directos e indirectos, saques de banda y de fondo, cortes, pases, rebotes y pérdidas.' },
+  { title: 'Acciones', desc: 'Con el detector de personas (D-FINE) se siguen los jugadores, con cámara fija o móvil, y se detectan ataques, defensa al balón, bloqueos directos e indirectos, saques de banda y de fondo, cortes, pases, rebotes y pérdidas.' },
   { title: 'Generación del dataset', desc: 'Eventos de tiro y de acción, marcador, cuartos y match.json listo para la interfaz, la revisión y la exportación.' },
 ];
 
@@ -1669,7 +1709,7 @@ const SHOT_SCHEMA: Array<{ group: string; fields: string }> = [
   { group: 'Posición', fields: 'coordenadas de pista en metros (courtX, courtZ), coordenadas normalizadas (u, v), distancia al aro (m), objetivo del tiro, marcador tras el tiro' },
   { group: 'Parábola', fields: 'altura de salida (m), apex (m), distancia del apex (m), ángulo de entrada (°), ángulo de salida (°), tiempo de vuelo (s), tipo de arco, curva muestreada (x, y) en metros' },
   { group: 'Calidad de tiro', fields: 'xFG del tiro (%), puntos sobre lo esperado, confianza del ajuste' },
-  { group: 'Acciones (cámara móvil)', fields: 'tipo (ataque, bloqueo directo/indirecto, banda, fondo, corte, pase, rebote, pérdida), detalle, equipo, inicio y fin (s), confianza, posición en pista' },
+  { group: 'Acciones', fields: 'tipo (ataque, defensa, bloqueo directo/indirecto, banda, fondo, corte, pase, rebote, pérdida), detalle, equipo, inicio y fin (s), confianza, posición en pista' },
 ];
 
 export function DataTab({

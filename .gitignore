@@ -9,3 +9,5 @@ data/
 node_modules/
 dist/
 src/*.egg-info/
+rust/target/
+rust/.cargo-home/

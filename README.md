@@ -24,7 +24,29 @@ shooting-mechanics trends over time.
 
 Competitive features for coaches — shared challenges and leaderboards across sessions — are planned for a later stage.
 
-## Demo: record a session, upload it, review makes and misses
+## Análisis de partido: motor Rust (migración en curso)
+
+El servidor y el pipeline de partido están migrados a Rust en `rust/` (crate `shotcoach`), sin Python ni OpenCV:
+
+- **Entrada de vídeo**: `ffprobe`/`ffmpeg` (metadatos, muestreo por `stride`, escalado, extracción de fotogramas y clips WebM VP8).
+- **Detección**: balón por modelo ONNX (BallNet PTZ propio, D-FINE, YOLOv8n) a través de ONNX Runtime (`ort`, carga dinámica) o por color HSV en Rust puro; personas y aros con D-FINE en cámara fija **y** móvil. El detector automático elige el primer modelo disponible.
+- **Cámara móvil (PTZ)**: seguimiento del encuadre por homografía con características FAST + BRIEF rotado, emparejamiento Hamming y RANSAC (sustituye a SIFT de OpenCV).
+- **Tiros**: segmentación de vuelos, reconstrucción 3D por Levenberg–Marquardt, anotado/fallado, tipo de fallo, zona, parábola y xFG.
+- **Acciones**: ataques (una posesión por equipo, agrupando pases), defensa al balón (atribuida al equipo que defiende), bloqueos directos e indirectos, saques de banda y de fondo, cortes, pases, rebotes y pérdidas. Funcionan con cámara fija o móvil cuando hay detector de personas, y siguen dando posesiones, saques, rebotes y pérdidas con solo el balón. Los equipos se separan por color de camiseta y, si no se distingue (blanco/negro), por anclas de tiro y proximidad.
+- **Servidor**: subida multiparte en streaming, estado del trabajo con progreso parcial, `match.json`, vídeo con `Range`, fotograma de calibración, clips y export ZIP; sirve la interfaz compilada en `dist/`.
+
+```sh
+npm run build                                              # interfaz -> dist/
+npm run server:rust                                        # http://localhost:8000/match (HOST, PORT, SHOTCOACH_DATA, SHOTCOACH_DIST)
+cargo test --manifest-path rust/Cargo.toml                 # tests unitarios + e2e sintético + servidor
+cargo run --release --manifest-path rust/Cargo.toml -- analyze partido.mp4 salida config.json
+```
+
+Para los modelos ONNX, `ort` carga `libonnxruntime` en tiempo de ejecución: define `ORT_DYLIB_PATH` (o `SHOTCOACH_ORT_LIB`) si no está en las rutas habituales; sin modelos, el detector HSV sigue funcionando. Los modelos se leen de las mismas rutas que antes (`data/models/ballnet-ptz.onnx`, `data/models/dfine-s-ball-fp16.onnx`, `data/models/yolov8n.onnx`).
+
+El motor Python anterior (`src/shotcoach/`) se conserva como referencia y para la demo de sesión (`/session`); el servidor de partido es el binario Rust.
+
+## Legacy Python demo: record a session, upload it, review makes and misses
 
 Session mode: upload one whole shooting-session recording to the local demo
 server. The computer scans it for ball flights, cuts one annotated clip per
@@ -93,7 +115,7 @@ Notes:
 - After the session, `Resum` shows an interactive **Mapa de tirs** on the CB Prat Lab half-court template (`/mitjaPistaNoLogo.webp`) with the club's 11 shooting zones, colour scale (< 50% red, 50–70% amber, > 70% green) and percentage + made/attempts per zone. Tapping or hovering a zone or shot dot shows its detail; shot dots can be dragged to correct their court position. For distances, the user selects a detected shot as the **reference** and its known distance (free throw 4.6 m, three-point line 6.75 m, half court 12.4 m or a custom value); the remaining shots are projected from the vector between the rim and that reference shot (inside the 6.75 m three-point line, points scale from rim to the drawn arc; longer shots extend from the arc toward the half-court line). Without a reference the rim size gives an orientative scale (all shots on the central axis). Manual button shots have no position and are excluded from the map (a note says how many). `Descarregar PNG` exports a 1448×1086 shot map with the zones, shot dots, percentages and totals. The projection assumes a fixed side/oblique camera; lateral placement is approximate, which is why the dots can be dragged.
 - Browsers only allow camera access from secure contexts such as `localhost`. Testing from a phone over the LAN IP address over plain HTTP will be blocked until a local HTTPS setup is added.
 
-Checks: `npm test`, `npm run typecheck`, `npm run build`.
+Checks: `npm test`, `npm run typecheck`, `npm run build`, `npm run test:rust`.
 
 ### Reference phone video (IMG_1821.MOV)
 
@@ -101,7 +123,7 @@ The detection pipeline was tuned and validated on `data/videos/IMG_1821.MOV` (38
 
 ## Status
 
-Early development. This is a clean-room implementation built from published
+Early development. The match analysis engine and server are migrating from Python to Rust (`rust/`, see `odd/tasks/rust-migration.md`); the legacy Python engine stays as reference. This is a clean-room implementation built from published
 research and permissively licensed components only; no code is copied from
 unlicensed repositories (the GitHub `shot-tracker` project informed the
 architecture and metric set, but has no licence, so its code is not reused).

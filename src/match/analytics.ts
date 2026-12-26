@@ -142,6 +142,7 @@ export interface PeriodEvent {
 }
 export type ActionKind =
   | 'ataque'
+  | 'defensa'
   | 'banda'
   | 'fondo'
   | 'bloqueo_directo'
@@ -267,6 +268,7 @@ export const TURNOVER_LABELS: Record<string, string> = {
 
 export const ACTION_KIND_LABELS: Record<string, string> = {
   ataque: 'Ataque',
+  defensa: 'Defensa',
   banda: 'Saque de banda',
   fondo: 'Saque de fondo',
   bloqueo_directo: 'Bloqueo directo',
@@ -279,6 +281,7 @@ export const ACTION_KIND_LABELS: Record<string, string> = {
 
 export const ACTION_KIND_ORDER = [
   'ataque',
+  'defensa',
   'bloqueo_directo',
   'bloqueo_indirecto',
   'banda',
