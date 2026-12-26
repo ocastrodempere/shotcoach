@@ -1,6 +1,6 @@
 import numpy as np
 
-from shotcoach.pipeline import YoloBallDetector
+from shotcoach.match import YoloBallDetector
 
 
 class _FakeInput:

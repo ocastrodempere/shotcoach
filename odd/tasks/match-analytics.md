@@ -4,7 +4,7 @@ Plan para extraer todos los datos de un partido (tiros con parábola, porcentaje
 
 ## Objetivo
 
-Convertir la grabación de un partido (40 min FIBA, cámara fija o feed de programa) en un dataset completo y visualizable. Extiende ShotCoach de «sesión de tiro» a «partido», reutilizando el pipeline de detección, vuelos, parábola, clasificación y mapa de tiro que ya existe.
+Convertir la grabación de un partido (40 min FIBA, cámara fija o feed de programa) en un dataset completo y visualizable, reutilizando el pipeline de detección, vuelos, parábola, clasificación y mapa de tiro.
 
 ## Qué datos se extraen
 
@@ -20,11 +20,11 @@ Convertir la grabación de un partido (40 min FIBA, cámara fija o feed de progr
 
 | Etapa | Qué hace | Reutiliza / a construir |
 | --- | --- | --- |
-| 1 · Ingesta y calibración | Subida, cuartos, homografía de 4 puntos a 15 × 28 m FIBA, aros, reloj/marcador (OCR o manual) | `server.py` (jobs), `cameraGuidance.ts` (aro). Nuevo: homografía, reloj, cuartos |
-| 2 · Detección y tracking | Balón frame a frame (ONNX + tracker), equipo por color, jugador por dorsal OCR o asistido | `YoloBallDetector`, `_scan_points`, `shotDetection.ts`. Nuevo: jugadores y dorsales |
-| 3 · Segmentación de vuelos | Recorte salida → aro y filtro de trayectorias | `_flight_subruns`, `_is_flight`, `LiveShotTracker` |
-| 4 · Clasificación y parábola | Anotado/fallado por geometría balón-aro; parábola cuadrática, apex, ángulos, vuelo; zona, T2/T3/TL y xFG | `analyse_flight`, `classify_shot`, `analyseTrack`, `shotMap.ts` |
-| 5 · Reconstrucción del partido | Eventos, marcador, posesiones, rebotes, faltas, pérdidas, cambios, minutos, ± y revisión asistida | Nuevo: modelo de eventos y pantalla de revisión. Base: `sessionModes.ts` |
+| 1 · Ingesta y calibración | Subida, cuartos, homografía de 4 puntos a 15 × 28 m FIBA, aros, reloj/marcador (OCR o manual) | `rust/src/server.rs` (jobs), `rust/src/geom.rs` (homografía, aro). Nuevo: reloj, cuartos |
+| 2 · Detección y tracking | Balón frame a frame (ONNX + tracker), equipo por color, jugador por dorsal OCR o asistido | `rust/src/detect.rs`, `rust/src/pipeline.rs`. Nuevo: jugadores y dorsales |
+| 3 · Segmentación de vuelos | Recorte salida → aro y filtro de trayectorias | `rust/src/flight.rs` |
+| 4 · Clasificación y parábola | Anotado/fallado por geometría balón-aro; parábola cuadrática, apex, ángulos, vuelo; zona, T2/T3/TL y xFG | `rust/src/flight.rs`, `rust/src/geom.rs`, `src/match/zones.ts` |
+| 5 · Reconstrucción del partido | Eventos, marcador, posesiones, rebotes, faltas, pérdidas, cambios, minutos, ± y revisión asistida | Nuevo: modelo de eventos y pantalla de revisión |
 | 6 · Analítica y visualización | Porcentajes, zonas, rachas, momentum, box score, replay animado, mapa de tiro y export | La demo implementa esta capa completa y sirve de especificación |
 
 ## Modelo de datos

@@ -25,8 +25,6 @@ from typing import Callable
 import cv2
 import numpy as np
 
-from shotcoach.pipeline import YoloBallDetector
-
 # FIBA half-court geometry in metres. Court frame: x across the width
 # (-7.5 left .. +7.5 right), z from the baseline (0) to half-court (14).
 HOOP_X = 0.0
@@ -51,6 +49,49 @@ STAGES = [
 
 _ORANGE_LO = np.array([5, 70, 70])
 _ORANGE_HI = np.array([24, 255, 255])
+
+
+class YoloBallDetector:
+    """COCO sports-ball detector (YOLOv8n ONNX) returning the ball centroid.
+
+    Used in real gym footage, where the wooden floor shares the ball's hue
+    and colour segmentation alone locks onto the floor/posters.
+    """
+
+    def __init__(self, model_path, conf: float = 0.25):
+        import onnxruntime as ort
+
+        self.session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+        self.input_name = self.session.get_inputs()[0].name
+        self.conf = conf
+
+    def __call__(self, frame: np.ndarray):
+        size = 640
+        h, w = frame.shape[:2]
+        scale = min(size / w, size / h)
+        nw, nh = int(round(w * scale)), int(round(h * scale))
+        canvas = np.full((size, size, 3), 114, dtype=np.uint8)
+        resized = cv2.resize(frame, (nw, nh))
+        pad_x, pad_y = (size - nw) // 2, (size - nh) // 2
+        canvas[pad_y:pad_y + nh, pad_x:pad_x + nw] = resized
+        blob = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+        blob = np.transpose(blob, (2, 0, 1))[None, :, :, :]
+        pred = self.session.run(None, {self.input_name: blob})[0][0].T  # (8400, 84)
+        scores = pred[:, 36]  # 4 box coords + COCO class 32 (sports ball)
+        boxes = []
+        for (cx, cy, bw, bh), s in zip(pred[:, :4], scores):
+            if s >= self.conf:
+                boxes.append([cx - bw / 2, cy - bh / 2, bw, bh, float(s)])
+        if not boxes:
+            return None
+        idx = cv2.dnn.NMSBoxes([[b[0], b[1], b[2], b[3]] for b in boxes],
+                               [b[4] for b in boxes], self.conf, 0.45)
+        if len(idx) == 0:
+            return None
+        x, y, bw, bh = boxes[int(idx.flatten()[0])][:4]
+        cx = (x + bw / 2 - pad_x) / scale
+        cy = (y + bh / 2 - pad_y) / scale
+        return (float(cx), float(cy))
 
 
 def _clamp(v: float, lo: float, hi: float) -> float:

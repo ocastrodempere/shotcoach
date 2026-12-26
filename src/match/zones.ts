@@ -1,4 +1,4 @@
-// Court geometry ported from ShotCoach's src/lib/shotMap.ts (CB Prat Lab template).
+// Court geometry from the CB Prat Lab half-court template.
 export const MITJA_BASELINE_V = 0.14;
 export const MITJA_HALFCOURT_V = 0.912;
 export const MITJA_SIDELINE_LEFT = 0.061;

@@ -1,1 +1,1 @@
-"""ShotCoach demo package."""
+"""ShotCoach legacy Python reference package."""

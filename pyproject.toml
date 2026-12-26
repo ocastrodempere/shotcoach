@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shotcoach"
 version = "0.1.0"
-description = "Shooting-technique measurement for basketball coaches"
+description = "ShotCoach legacy Python reference engine for match analysis"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=1.26",

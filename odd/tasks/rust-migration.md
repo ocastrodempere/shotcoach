@@ -17,6 +17,5 @@ Migración del backend de ShotCoach de Python a Rust para optimizar el análisis
 ## Pendiente / siguientes pasos
 
 - Validar con grabaciones reales (fija y PTZ): ajustar el tracker de cámara FAST/BRIEF frente a SIFT si hiciera falta, y calibrar umbrales de acciones.
-- Migrar la demo de sesión (`/session`, `pipeline.py` / `process_session`) o retirarla cuando deje de usarse.
 - Evaluar paralelizar la extracción de características del tracker (rayon/hilos) y el detector HSV por franjas si el vídeo 4K lo pide.
 - Borrar el código Python de `src/shotcoach/` cuando la paridad esté validada en campo.
