@@ -190,3 +190,15 @@ fn no_actions_without_ball() {
     let actions = detect_actions(&[], &[], &mut cam, &[], FPS, STRIDE, 600.0, 4, "home", false, 600.0);
     assert!(actions.is_empty());
 }
+
+#[test]
+fn ball_only_run_still_produces_possessions() {
+    let mut cam = FlatCam;
+    let ball: Vec<(i64, f64, f64)> = (0..100).map(|f| (f, (f as f64) * 0.04, 8.0 - (f as f64) * 0.03)).collect();
+    let actions = detect_actions(&ball, &[], &mut cam, &[], FPS, STRIDE, 4.0, 4, "home", false, 4.0);
+    assert!(!actions.is_empty(), "sin acciones en modo solo balón");
+    assert!(actions.iter().any(|a| a["kind"] == "ataque"));
+    for a in &actions {
+        assert!(a["team"] == "home" || a["team"] == "away");
+    }
+}

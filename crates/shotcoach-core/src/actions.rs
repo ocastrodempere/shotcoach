@@ -518,6 +518,28 @@ pub fn detect_actions(
         merged.push(seg);
     }
 
+    // With no person detections (HSV-only run) fall back to segmenting the ball
+    // track by gaps: this still yields possessions, inbounds and rebounds.
+    if merged.is_empty() && !ball_court.is_empty() {
+        let gap_limit = (0.8 * fps / stride.max(1) as f64).round().max(4.0) as i64;
+        let mut start = 0usize;
+        let push_seg = |i0: usize, i1: usize, out: &mut Vec<Segment>| {
+            if i1 <= i0 {
+                return;
+            }
+            let frames: Vec<i64> = ball_court[i0..=i1].iter().map(|p| p.0).collect();
+            let team = Some(team_at(frames[0] as f64 / fps, attacking, switch_half, duration));
+            out.push(Segment { i0, i1, team, track: None, frames });
+        };
+        for i in 1..ball_court.len() {
+            if ball_court[i].0 - ball_court[i - 1].0 > gap_limit {
+                push_seg(start, i - 1, &mut merged);
+                start = i;
+            }
+        }
+        push_seg(start, ball_court.len() - 1, &mut merged);
+    }
+
     let mut actions: Vec<Value> = Vec::new();
     let add_action = |actions: &mut Vec<Value>,
                       frame: i64,
