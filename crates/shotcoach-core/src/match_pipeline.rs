@@ -401,15 +401,16 @@ pub struct HsvTracker {
     exclude: Option<(f64, f64, f64)>,
     missing: usize,
     enhanced: bool,
+    last_strength: f64,
 }
 
 impl HsvTracker {
     pub fn new(width: usize) -> Self {
-        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi: None, exclude: None, missing: 0, enhanced: false }
+        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi: None, exclude: None, missing: 0, enhanced: false, last_strength: 0.0 }
     }
 
     pub fn with_roi(width: usize, roi: Option<[f64; 4]>) -> Self {
-        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi, exclude: None, missing: 0, enhanced: roi.is_some() }
+        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi, exclude: None, missing: 0, enhanced: roi.is_some(), last_strength: 0.0 }
     }
 
     pub fn with_exclude(mut self, u: f64, v: f64, radius_px: f64) -> Self {
@@ -469,24 +470,32 @@ impl HsvTracker {
             if gap <= 2.0 {
                 let px = lx + self.vx * gap;
                 let py = ly + self.vy * gap;
-                let gate = (0.07 * self.width as f64).max(26.0)
-                    + (self.vx * self.vx + self.vy * self.vy).sqrt() * gap * 0.6;
-                let mut best: Option<(f64, f64)> = None;
+                let speed = (self.vx * self.vx + self.vy * self.vy).sqrt();
+                let gate = (0.07 * self.width as f64).max(26.0) + speed * gap * 0.6;
+                let mut best: Option<(f64, f64, f64, f64)> = None;
                 let mut best_score = f64::NEG_INFINITY;
                 for &(cx, cy, area, round) in cands {
                     let d = ((cx - px).powi(2) + (cy - py).powi(2)).sqrt();
                     if d > gate {
                         continue;
                     }
-                    let score = (area * round) / (1.0 + 3.0 * d / gate);
+                    let strength = area * round;
+                    let score = strength / (1.0 + 0.4 * d / gate);
                     if score > best_score {
                         best_score = score;
-                        best = Some((cx, cy));
+                        best = Some((cx, cy, strength, d));
                     }
                 }
-                if let Some(b) = best {
-                    self.update(frame_idx, b.0, b.1, fps);
-                    return Some(b);
+                if let Some((bx, by, strength, _dist)) = best {
+                    let down_jump = by - py;
+                    let suspicious = down_jump > 0.03 * self.width as f64
+                        && by > 0.235 * self.width as f64
+                        && strength < 1.5 * self.last_strength.max(10.0);
+                    if !suspicious {
+                        self.update(frame_idx, bx, by, fps);
+                        self.last_strength = strength;
+                        return Some((bx, by));
+                    }
                 }
                 // Keep the prediction alive across brief occlusions (rim, net,
                 // players) instead of jumping to an unrelated blob.
@@ -502,6 +511,7 @@ impl HsvTracker {
             .copied()
             .unwrap();
         self.update(frame_idx, best.0, best.1, fps);
+        self.last_strength = best.2 * best.3;
         Some((best.0, best.1))
     }
 
@@ -535,6 +545,7 @@ impl HsvTracker {
         }
         let w = frame.width;
         let h = frame.height;
+        self.width = w;
         let roi = self.roi.unwrap_or([0.0, 0.0, 1.0, 1.0]);
         let x0 = ((roi[0] * w as f64).floor() as isize).clamp(0, w as isize) as usize;
         let y0 = ((roi[1] * h as f64).floor() as isize).clamp(0, h as isize) as usize;
@@ -615,7 +626,8 @@ impl HsvTracker {
         if let Some((u, v, r)) = self.exclude {
             let ex = u * wf;
             let ey = v * hf;
-            cands.retain(|&(cx, cy, _, _)| ((cx - ex).powi(2) + (cy - ey).powi(2)).sqrt() > r);
+            let rp = (r * wf).max(10.0);
+            cands.retain(|&(cx, cy, _, _)| ((cx - ex).powi(2) + (cy - ey).powi(2)).sqrt() > rp);
         }
         self.select(&cands, frame_idx, fps)
     }
@@ -889,7 +901,7 @@ pub fn make_detector(config: &Value, width: usize, _prefer_dfine: bool) -> Resul
         let u = r.get("u")?.as_f64()?;
         let v = r.get("v")?.as_f64()?;
         let ru = r.get("radiusU").and_then(|x| x.as_f64()).unwrap_or(0.012);
-        Some((u, v, (ru * width as f64 * 2.2).max(10.0)))
+        Some((u, v, ru * 2.2))
     });
     let enhanced = roi.is_some()
         || config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -1580,8 +1592,14 @@ fn detect_shots_2d(
                 continue;
             }
             let t_ap = run[i].0 as f64 / fps;
-            let lo = run.partition_point(|p| (p.0 as f64 / fps) < t_ap - 0.65);
-            let hi = run.partition_point(|p| (p.0 as f64 / fps) <= t_ap + 0.65);
+            let mut half = 0.35f64;
+            let mut lo = run.partition_point(|p| (p.0 as f64 / fps) < t_ap - half);
+            let mut hi = run.partition_point(|p| (p.0 as f64 / fps) <= t_ap + half);
+            if hi - lo < 4 {
+                half = 0.65;
+                lo = run.partition_point(|p| (p.0 as f64 / fps) < t_ap - half);
+                hi = run.partition_point(|p| (p.0 as f64 / fps) <= t_ap + half);
+            }
             if hi - lo < 4 {
                 continue;
             }
@@ -1599,8 +1617,8 @@ fn detect_shots_2d(
             }
             let t_apex = -b2 / (2.0 * a2);
             let y_apex = a2 * t_apex * t_apex + b2 * t_apex + c2;
-            if y_apex > rim_y - 0.8 * r {
-                continue;
+            if y_apex > rim_y + 1.2 * r {
+                        continue;
             }
             let n = ts.len() as f64;
             let mt = ts.iter().sum::<f64>() / n;
@@ -1627,7 +1645,7 @@ fn detect_shots_2d(
             if t_rim <= t_apex + 0.02 || t_rim - t_ap > 2.5 {
                 continue;
             }
-            if t_ap - last_t < 0.6 {
+            if t_ap - last_t < 1.5 {
                 continue;
             }
             let x_rim = vx * t_rim + x0;
