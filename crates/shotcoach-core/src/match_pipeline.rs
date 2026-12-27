@@ -2685,12 +2685,17 @@ pub fn process_match(
         reporter.call("flights", 1.0, &format!("{} vuelos hacia el aro", final_candidates.len()));
         reporter.call("shots", 0.0, "Clasificando tiros");
         let mut kept = dedupe_candidates(&final_candidates, fps);
-        if kept.is_empty() && config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
-            kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h, 1);
+        if config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
+            // Merge 2D fallback candidates even when 3D accepted some: the
+            // 3D path rejects real shots the 2D opening test still catches.
+            let n_3d = kept.len();
+            let mut merged = kept;
+            merged.extend(detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h, 1));
             if let (Some(c2), Some(r2)) = (cam2.as_mut(), rim2_cfg.as_ref()) {
-                kept.extend(detect_shots_2d(&runs_list, fps, c2, r2, rim2_r, work_w, work_h, 2));
-                kept = dedupe_candidates(&kept, fps);
+                merged.extend(detect_shots_2d(&runs_list, fps, c2, r2, rim2_r, work_w, work_h, 2));
             }
+            kept = dedupe_candidates(&merged, fps);
+            crate::diag::bump_n("f2d:merged_extra", kept.len().saturating_sub(n_3d));
         }
         let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration, work_h, q_bounds.as_deref());
         reporter.call("shots", 1.0, &format!("{} tiros detectados", events.len()));
