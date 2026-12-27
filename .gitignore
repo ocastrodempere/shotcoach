@@ -11,3 +11,5 @@ frames/
 cfg_*.json
 patch_tmp.py
 diag_clip*.txt
+full_diag*.txt
+gt_frames/
