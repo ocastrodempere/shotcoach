@@ -25,10 +25,14 @@ Static assets (CSS, fonts, icons, brand, sample match) live in `public/` and
 - Rust (stable, 2021 edition) and the `wasm32-unknown-unknown` target
 - `wasm-bindgen-cli` matching the `wasm-bindgen` crate version
 - `ffmpeg` and `ffprobe` in `tools/` (gitignored) or on `PATH`
-- Optional ONNX models in `data/models/`:
-  - `ballnet-ptz.onnx` (camera-specific PTZ ball model, detector `ballnet`/`ptz`)
-  - `dfine-s-ball-fp16.onnx` (D-FINE basketball: ball, hoop, person)
-  - `yolov8n.onnx` (YOLOv8n ball detector)
+- Bundled ONNX models in `models/` (nothing to download):
+  - `ballnet-ptz.onnx` — camera-specific PTZ ball model (`ballnet`/`ptz`; default `auto`)
+  - `dfine-s-ball-fp16.onnx` — D-FINE basketball: ball, hoop and person
+  - `yolov8n.onnx` — YOLOv8n ball detector
+- Bundled ONNX Runtime in `runtime/` (`onnxruntime.dll` on Windows). It is
+  loaded automatically; `ORT_DYLIB_PATH` can still override it. Models can also
+  be overridden with `ballnetModelPath`, `dfineModelPath` or `modelPath`, and
+  `models/` or `data/models/` are searched automatically.
 
 ## Build and run
 

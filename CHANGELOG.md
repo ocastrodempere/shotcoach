@@ -13,6 +13,13 @@ date into the server (`GET /api/version`) and both web apps.
 
 ### Added
 
+- Bundled ONNX models (`models/ballnet-ptz.onnx`, `models/dfine-s-ball-fp16.onnx`,
+  `models/yolov8n.onnx`) and ONNX Runtime (`runtime/onnxruntime.dll`), loaded
+  automatically without environment setup.
+- Automatic detector now prefers the bundled BallNet PTZ model, with D-FINE,
+  YOLO and HSV fallbacks; real-video HSV tracking with ROI, rim exclusion and
+  occlusion tolerance, plus 2D shot fallback and ball-only actions.
+
 - 3D court view in the match app (Partido, shot detail and shot map) with orbit,
   zoom, camera presets by focus and 3D parabola, replacing the 2D SVG placeholder.
 - PDF exports in the match app: full match report (cover, scoreboard, quarter

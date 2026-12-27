@@ -3,11 +3,90 @@
 
 use crate::img::{connected_components, morph_open, resize, warm_mask_fast, Frame, ResizeMode};
 use anyhow::{anyhow, Result};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 const ORANGE_LO: [u8; 3] = [7, 80, 80];
 const ORANGE_HI: [u8; 3] = [20, 255, 255];
 const MIN_AREA_PX: usize = 25;
+
+/// Set `ORT_DYLIB_PATH` to the bundled ONNX Runtime when the user has not
+/// provided one. This makes ONNX models work out of a fresh download.
+pub fn ensure_ort_runtime() {
+    static ONCE: OnceLock<()> = OnceLock::new();
+    ONCE.get_or_init(|| {
+        if std::env::var_os("ORT_DYLIB_PATH").is_some() {
+            return;
+        }
+        let name = if cfg!(windows) {
+            "onnxruntime.dll"
+        } else if cfg!(target_os = "macos") {
+            "libonnxruntime.dylib"
+        } else {
+            "libonnxruntime.so"
+        };
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        if let Ok(cwd) = std::env::current_dir() {
+            dirs.push(cwd.join("runtime"));
+            dirs.push(cwd.join("data").join("bin"));
+            dirs.push(cwd.clone());
+        }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                dirs.push(dir.join("runtime"));
+                dirs.push(dir.to_path_buf());
+                if let Some(parent) = dir.parent().and_then(|p| p.parent()) {
+                    dirs.push(parent.join("runtime"));
+                }
+            }
+        }
+        let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        if let Some(root) = manifest.parent().and_then(|p| p.parent()) {
+            dirs.push(root.join("runtime"));
+            dirs.push(root.join("data").join("bin"));
+        }
+        for dir in dirs {
+            let cand = dir.join(name);
+            if cand.is_file() {
+                std::env::set_var("ORT_DYLIB_PATH", &cand);
+                return;
+            }
+        }
+    });
+}
+
+/// Locate a bundled model by filename in the usual project/runtime folders.
+pub fn resolve_model_path(name: &str) -> Option<PathBuf> {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Ok(cwd) = std::env::current_dir() {
+        dirs.push(cwd.join("models"));
+        dirs.push(cwd.join("data").join("models"));
+        dirs.push(cwd.clone());
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            dirs.push(dir.join("models"));
+            dirs.push(dir.join("data").join("models"));
+            if let Some(parent) = dir.parent().and_then(|p| p.parent()) {
+                dirs.push(parent.join("models"));
+                dirs.push(parent.join("data").join("models"));
+            }
+        }
+    }
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if let Some(root) = manifest.parent().and_then(|p| p.parent()) {
+        dirs.push(root.join("models"));
+        dirs.push(root.join("data").join("models"));
+    }
+    for dir in dirs {
+        let cand = dir.join(name);
+        if cand.is_file() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
 
 /// HSV colour detector: centroid of the largest orange blob (demo fallback).
 pub fn detect_ball_hsv(frame: &Frame) -> Option<(f32, f32)> {
@@ -88,6 +167,7 @@ impl YoloBallDetector {
         if !model_path.exists() {
             return Err(anyhow!("model not found: {}", model_path.display()));
         }
+        ensure_ort_runtime();
         let env = ort::init().build().map_err(|e| anyhow!("ort environment: {e}"))?;
         let builder = ort::session::Session::builder(&env).map_err(|e| anyhow!("ort builder: {e}"))?;
         let mut builder = builder.with_intra_threads(1).map_err(|e| anyhow!("ort threads: {e}"))?;
@@ -196,6 +276,7 @@ impl DfineDetector {
         if !model_path.exists() {
             return Err(anyhow!("model not found: {}", model_path.display()));
         }
+        ensure_ort_runtime();
         let env = ort::init().build().map_err(|e| anyhow!("ort environment: {e}"))?;
         let builder = ort::session::Session::builder(&env).map_err(|e| anyhow!("ort builder: {e}"))?;
         let mut builder = builder
@@ -290,6 +371,7 @@ impl BallNetDetector {
         if !model_path.exists() {
             return Err(anyhow!("model not found: {}", model_path.display()));
         }
+        ensure_ort_runtime();
         let env = ort::init().build().map_err(|e| anyhow!("ort environment: {e}"))?;
         let builder = ort::session::Session::builder(&env).map_err(|e| anyhow!("ort builder: {e}"))?;
         let mut builder = builder

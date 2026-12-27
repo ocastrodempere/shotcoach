@@ -107,8 +107,8 @@ fn dfine_postprocess_returns_structured_detections() {
 #[test]
 fn dfine_detect_returns_structured_detections() {
     let candidates = [
+        Path::new("../../models/dfine-s-ball-fp16.onnx").to_path_buf(),
         Path::new("../../data/models/dfine-s-ball-fp16.onnx").to_path_buf(),
-        Path::new("C:/Users/iClon Xtr/.capy/work/models/dfine-s-ball-fp16.onnx").to_path_buf(),
     ];
     let model = candidates.iter().find(|p| p.exists());
     let Some(model) = model else {

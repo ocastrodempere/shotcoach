@@ -3,7 +3,7 @@
 
 use crate::actions::{detect_actions, PersonObs};
 use crate::camera_track::{invert_h, track_camera};
-use crate::detect::{BallNetDetector, DfineDetector, Detections, YoloBallDetector};
+use crate::detect::{resolve_model_path, BallNetDetector, DfineDetector, Detections, YoloBallDetector};
 use crate::img::{
     apply_h, connected_components, map_points, mat3_inv, mat3_mul, min_enclosing_circle, morph_open,
     perspective_transform, solve_linear, warm_mask_fast, Frame, Mat3,
@@ -14,7 +14,7 @@ use anyhow::{anyhow, Result};
 use chrono::Local;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub const HOOP_X: f64 = 0.0;
 pub const HOOP_Z: f64 = 1.575;
@@ -781,75 +781,98 @@ impl Detector {
     }
 }
 
-pub fn make_detector(config: &Value, width: usize, prefer_dfine: bool) -> Result<(Detector, String)> {
+pub fn make_detector(config: &Value, width: usize, _prefer_dfine: bool) -> Result<(Detector, String)> {
     let choice = config
         .get("detector")
         .and_then(|v| v.as_str())
         .unwrap_or("auto")
         .to_lowercase();
-    if choice == "ballnet" || choice == "ptz" {
-        let model_path = config
-            .get("ballnetModelPath")
-            .and_then(|v| v.as_str())
-            .unwrap_or("data/models/ballnet-ptz.onnx");
-        let path = Path::new(model_path);
-        if !path.exists() {
-            return Err(anyhow!("FileNotFoundError: {}", model_path));
+    let model_for = |key: &str, name: &str| -> Option<PathBuf> {
+        match config.get(key).and_then(|v| v.as_str()) {
+            Some(s) if !s.is_empty() => Some(PathBuf::from(s)),
+            _ => resolve_model_path(name),
         }
-        let conf = config.get("ballnetConf").and_then(|v| v.as_f64()).unwrap_or(0.25) as f32;
-        let imgsz = config.get("ballnetImgsz").and_then(|v| v.as_u64()).unwrap_or(960) as usize;
-        let ball = BallNetDetector::new(path, conf, imgsz)?;
-        let dfine_path = config
-            .get("dfineModelPath")
+    };
+    let explicit = |key: &str| {
+        config
+            .get(key)
             .and_then(|v| v.as_str())
-            .unwrap_or("data/models/dfine-s-ball-fp16.onnx");
-        let scene = if Path::new(dfine_path).exists() {
-            let dconf = config.get("dfineConf").and_then(|v| v.as_f64()).unwrap_or(0.25) as f32;
-            DfineDetector::new(Path::new(dfine_path), dconf).ok()
+            .map(|s| !s.is_empty())
+            .unwrap_or(false)
+    };
+    let dconf = config.get("dfineConf").and_then(|v| v.as_f64()).unwrap_or(0.25) as f32;
+    let load_scene = || -> Option<DfineDetector> {
+        let path = model_for("dfineModelPath", "dfine-s-ball-fp16.onnx")?;
+        if path.exists() {
+            DfineDetector::new(&path, dconf).ok()
         } else {
             None
+        }
+    };
+    let load_ballnet = |path: &Path| -> Result<BallNetDetector> {
+        let conf = config.get("ballnetConf").and_then(|v| v.as_f64()).unwrap_or(0.25) as f32;
+        let imgsz = config.get("ballnetImgsz").and_then(|v| v.as_u64()).unwrap_or(960) as usize;
+        BallNetDetector::new(path, conf, imgsz)
+    };
+
+    if choice == "ballnet" || choice == "ptz" {
+        let Some(path) = model_for("ballnetModelPath", "ballnet-ptz.onnx") else {
+            return Err(anyhow!("FileNotFoundError: modelo BallNet PTZ no encontrado"));
         };
+        if !path.exists() {
+            return Err(anyhow!("FileNotFoundError: {}", path.display()));
+        }
+        let ball = load_ballnet(&path)?;
+        let scene = load_scene();
         return Ok((Detector::Ballnet { ball, scene }, "ballnet".to_string()));
     }
-    if choice == "dfine" || (choice == "auto" && prefer_dfine) {
-        let model_path = config
-            .get("dfineModelPath")
-            .and_then(|v| v.as_str())
-            .unwrap_or("data/models/dfine-s-ball-fp16.onnx");
-        let path = Path::new(model_path);
-        if path.exists() {
-            let conf = config.get("dfineConf").and_then(|v| v.as_f64()).unwrap_or(0.25) as f32;
-            match DfineDetector::new(path, conf) {
-                Ok(det) => return Ok((Detector::Dfine(det), "dfine".to_string())),
-                Err(e) => {
-                    if choice == "dfine" {
-                        return Err(e);
-                    }
+    if choice == "auto" {
+        // Bundled profile: BallNet PTZ first (trained for our cameras), then
+        // D-FINE, then YOLO, and finally the HSV fallback.
+        if let Some(path) = model_for("ballnetModelPath", "ballnet-ptz.onnx") {
+            if path.exists() {
+                if let Ok(ball) = load_ballnet(&path) {
+                    let scene = load_scene();
+                    return Ok((Detector::Ballnet { ball, scene }, "ballnet".to_string()));
                 }
             }
-        } else if choice == "dfine" {
-            return Err(anyhow!("FileNotFoundError: {}", model_path));
         }
-    }
-    if choice == "auto" || choice == "yolo" {
-        let model_path = config
-            .get("modelPath")
-            .and_then(|v| v.as_str())
-            .unwrap_or("data/models/yolov8n.onnx");
-        let path = Path::new(model_path);
-        if path.exists() {
-            match YoloBallDetector::new(path, 0.25) {
-                Ok(yolo) => return Ok((Detector::Yolo(yolo), "yolo".to_string())),
-                Err(e) => {
-                    if choice == "yolo" {
-                        return Err(e);
-                    }
+        if let Some(path) = model_for("dfineModelPath", "dfine-s-ball-fp16.onnx") {
+            if path.exists() {
+                if let Ok(det) = DfineDetector::new(&path, dconf) {
+                    return Ok((Detector::Dfine(det), "dfine".to_string()));
                 }
             }
-        } else if choice == "yolo" {
-            return Err(anyhow!("FileNotFoundError: {}", model_path));
+        }
+        if let Some(path) = model_for("modelPath", "yolov8n.onnx") {
+            if path.exists() {
+                if let Ok(yolo) = YoloBallDetector::new(&path, 0.25) {
+                    return Ok((Detector::Yolo(yolo), "yolo".to_string()));
+                }
+            }
         }
     }
+    if choice == "dfine" {
+        let Some(path) = model_for("dfineModelPath", "dfine-s-ball-fp16.onnx") else {
+            return Err(anyhow!("FileNotFoundError: modelo D-FINE no encontrado"));
+        };
+        if !path.exists() {
+            return Err(anyhow!("FileNotFoundError: {}", path.display()));
+        }
+        let det = DfineDetector::new(&path, dconf)?;
+        return Ok((Detector::Dfine(det), "dfine".to_string()));
+    }
+    if choice == "yolo" {
+        let Some(path) = model_for("modelPath", "yolov8n.onnx") else {
+            return Err(anyhow!("FileNotFoundError: modelo YOLO no encontrado"));
+        };
+        if !path.exists() {
+            return Err(anyhow!("FileNotFoundError: {}", path.display()));
+        }
+        let yolo = YoloBallDetector::new(&path, 0.25)?;
+        return Ok((Detector::Yolo(yolo), "yolo".to_string()));
+    }
+    let _ = explicit;
     let roi = config.get("roi").and_then(|v| v.as_array()).and_then(|a| {
         if a.len() == 4 {
             Some([

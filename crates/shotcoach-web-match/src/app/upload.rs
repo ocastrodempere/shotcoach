@@ -249,6 +249,8 @@ pub(crate) fn submit_upload(s: AppState) {
         "stride": if camera_mode == "tracking" { s.stride.get_untracked() } else { 3 },
         "scanWidth": 960,
         "maxScanWidth": s.max_scan_width.get_untracked(),
+        "fallback2d": true,
+        "ballOnlyActions": true,
     });
     let config_text = config.to_string();
     s.busy.set(true);
@@ -703,7 +705,7 @@ pub(crate) fn upload_view(
                         "Detector de balón"
                         <select on:change=move |ev| s.detector.set(event_target_value(&ev))>
                             <option value="auto" selected=move || s.detector.get() == "auto">
-                                {move || if s.camera_mode.get() == "tracking" { "Automático (D-FINE si está instalado)" } else { "Automático (YOLO si está instalado)" }}
+                                "Automático (BallNet PTZ incluido, luego D-FINE/YOLO)"
                             </option>
                             <option value="ballnet" selected=move || s.detector.get() == "ballnet">"Balón PTZ (entrenado con esta cámara)"</option>
                             <option value="dfine" selected=move || s.detector.get() == "dfine">"D-FINE baloncesto (balón, aro y persona)"</option>
@@ -711,7 +713,7 @@ pub(crate) fn upload_view(
                             <option value="yolo" selected=move || s.detector.get() == "yolo">"YOLOv8n ONNX"</option>
                         </select>
                         <span class="hint">
-                            "El modelo PTZ necesita data/models/ballnet-ptz.onnx; D-FINE, data/models/dfine-s-ball-fp16.onnx; YOLO, data/models/yolov8n.onnx."
+                            "Los modelos BallNet PTZ, D-FINE y YOLO ya se incluyen en models/ y ONNX Runtime en runtime/; también se pueden sobrescribir con variables de entorno."
                         </span>
                     </label>
                     <label class="field">
