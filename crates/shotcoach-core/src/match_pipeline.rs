@@ -359,6 +359,21 @@ pub fn quarter_clock(t: f64, quarter_seconds: f64, quarters: i64) -> (i64, f64) 
     (q, clock.max(0.0))
 }
 
+/// Quarter and remaining clock for explicit quarter bounds `[(start, end), ...]`.
+pub fn quarter_at(t: f64, bounds: &[(f64, f64)], quarters: i64) -> (i64, f64) {
+    for (i, &(start, end)) in bounds.iter().enumerate() {
+        if t >= start && t < end {
+            return ((i as i64 + 1).min(quarters), (end - t).max(0.0));
+        }
+    }
+    if let Some(&(_start, end)) = bounds.last() {
+        if t >= end {
+            return ((bounds.len() as i64).min(quarters), 0.0);
+        }
+    }
+    quarter_clock(t, 1.0, quarters)
+}
+
 // ── Ball detection helpers ──────────────────────────────────────────────────
 
 fn orange_mask(frame: &Frame) -> Vec<u8> {
@@ -1234,7 +1249,12 @@ pub fn flight_windows(run: &[Point3], fps: f64, _width: usize, height: usize) ->
         let mut b = (apex + 2).min(n - 1);
         let mut fit = match fit_window(run, a, b, fps) {
             Some(f) if f.rms <= rms_limit => f,
-            _ => continue,
+            Some(_) => {
+                continue;
+            }
+            None => {
+                continue;
+            }
         };
         loop {
             let mut grew = false;
@@ -1442,7 +1462,12 @@ fn reconstruct_flight(
             }
         }
     }
-    let mut sol = best?.0;
+    let mut sol = match best {
+        Some(b) => b.0,
+        None => {
+            return None;
+        }
+    };
     for _ in 0..3 {
         let (y0, vy) = (sol[1], sol[4]);
         let disc = vy * vy - 2.0 * G * (RIM_HEIGHT - y0);
@@ -1493,19 +1518,24 @@ pub fn evaluate_window(
     dt_mid: f64,
     dt_max: f64,
 ) -> Option<Value> {
-    let (sol, t, xs, ys) = reconstruct_flight(run, a, b, fps, cam, dt_mid, dt_max)?;
+    let (sol, t, xs, ys) = match reconstruct_flight(run, a, b, fps, cam, dt_mid, dt_max) {
+        Some(v) => v,
+        None => {
+            return None;
+        }
+    };
     let (x0, y0, z0, vx, vy, vz, dt_rel) = (sol[0], sol[1], sol[2], sol[3], sol[4], sol[5], sol[6]);
+    let apex = y0 + vy * vy / (2.0 * G);
+    let dist = ((x0 - HOOP_X).powi(2) + (z0 - HOOP_Z).powi(2)).sqrt();
     if !(1.2..=3.2).contains(&y0) {
         return None;
     }
-    let apex = y0 + vy * vy / (2.0 * G);
     if !(2.6..=8.5).contains(&apex) {
         return None;
     }
     if x0.abs() > 8.5 || z0 < -1.5 || z0 > 15.0 {
         return None;
     }
-    let dist = ((x0 - HOOP_X).powi(2) + (z0 - HOOP_Z).powi(2)).sqrt();
     if !(0.4..=11.5).contains(&dist) {
         return None;
     }
@@ -1522,7 +1552,8 @@ pub fn evaluate_window(
     let d_rim = ((tx - HOOP_X).powi(2) + (tz - HOOP_Z).powi(2)).sqrt();
     let r = project_residuals(&sol, &t, &xs, &ys, &cam.p3);
     let rms = (r.iter().map(|v| v * v).sum::<f64>() / r.len() as f64).sqrt();
-    if rms > (4.5f64).max(0.024 * cam.height as f64) {
+    let rms_limit = (4.5f64).max(0.024 * cam.height as f64);
+    if rms > rms_limit {
         return None;
     }
     let t_floor = (vy + (vy * vy + 2.0 * G * (y0 - 0.12).max(0.0)).sqrt()) / G;
@@ -1577,6 +1608,7 @@ fn detect_shots_2d(
     rim_r: f64,
     work_w: usize,
     work_h: usize,
+    hoop: i64,
 ) -> Vec<Value> {
     let rim_x = rim.u * work_w as f64;
     let rim_y = rim.v * work_h as f64;
@@ -1609,7 +1641,9 @@ fn detect_shots_2d(
             let ys: Vec<f64> = slice.iter().map(|p| p.2).collect();
             let coef = match crate::pipeline::polyfit2(&ts, &ys) {
                 Some(c) => c,
-                None => continue,
+                None => {
+                    continue;
+                }
             };
             let (a2, b2, c2) = (coef[0], coef[1], coef[2]);
             if a2 <= 1e-4 {
@@ -1692,6 +1726,7 @@ fn detect_shots_2d(
                 "_fallback2d": true,
                 "_zone": zone,
                 "_shotType": shot_type,
+                "_hoop": hoop,
             });
             out.push(cand);
             last_t = t_ap;
@@ -1819,6 +1854,7 @@ fn build_events(
     switch_half: bool,
     duration: f64,
     height: usize,
+    q_bounds: Option<&[(f64, f64)]>,
 ) -> Vec<Value> {
     let mut events = Vec::new();
     for cand in kept {
@@ -1833,12 +1869,18 @@ fn build_events(
         let end_frame = cand["endFrame"].as_i64().unwrap_or(0);
         let t = round_n((start_frame as f64 / fps).max(0.0), 2);
         let t_end = round_n((end_frame as f64 / fps).max(t), 2);
-        let (q, clock) = quarter_clock(t, q_seconds, quarters);
-        let team = if switch_half && t >= duration / 2.0 {
+        let (q, clock) = match q_bounds {
+            Some(b) if !b.is_empty() => quarter_at(t, b, quarters),
+            _ => quarter_clock(t, q_seconds, quarters),
+        };
+        let mut team = if switch_half && t >= duration / 2.0 {
             if attacking == "home" { "away" } else { "home" }
         } else {
             attacking
         };
+        if cand.get("_hoop").and_then(|v| v.as_i64()) == Some(2) {
+            team = if team == "home" { "away" } else { "home" };
+        }
         let player = format!("{team}-unassigned");
         let tgt = (cand["target"][0].as_f64().unwrap_or(0.0), cand["target"][1].as_f64().unwrap_or(0.0));
         let apex_h = cand["apexHeight"].as_f64().unwrap_or(0.0);
@@ -2115,6 +2157,17 @@ pub fn process_match(
         _ => return Err(anyhow!("Falta la calibración: marca el aro y las 4 esquinas de la pintura")),
     };
 
+    let rim2_cfg = config.get("rim2").and_then(RimCfg::from_value);
+    let paint2: Vec<(f64, f64)> = config
+        .get("paint2")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|p| Some((p.get(0)?.as_f64()?, p.get(1)?.as_f64()?)))
+                .collect()
+        })
+        .unwrap_or_default();
+
     let info = probe(input_path)?;
     let fps = if info.fps > 0.0 { info.fps } else { 25.0 };
     let orig_w = info.width;
@@ -2157,8 +2210,25 @@ pub fn process_match(
             config.get("rimRadiusFrac").and_then(|v| v.as_f64()).unwrap_or(0.045) * work_w as f64
         };
         rim_r = rim_r.max(3.0);
+        let rim2_r = if let Some(r2) = &rim2_cfg {
+            if let Some(ru) = r2.radius_u {
+                ru * work_w as f64
+            } else if let Some(rp) = r2.radius_px {
+                rp * (work_w as f64 / orig_w as f64)
+            } else {
+                rim_r
+            }
+        } else {
+            rim_r
+        }
+        .max(3.0);
 
         let mut cam = Camera::new(&paint, work_w, work_h, Some(&rim_cfg))?;
+        let mut cam2: Option<Camera> = if let (Some(r2), true) = (&rim2_cfg, paint2.len() == 4) {
+            Some(Camera::new(&paint2, work_w, work_h, Some(r2))?)
+        } else {
+            None
+        };
         let dt_mid = 0.5 * stride as f64 / fps;
         let dt_max = stride as f64 / fps;
 
@@ -2198,6 +2268,18 @@ pub fn process_match(
         if q_seconds <= 0.0 {
             q_seconds = ((duration0.max(1.0)) / quarters as f64).ceil().max(1.0);
         }
+        let q_bounds: Option<Vec<(f64, f64)>> = config
+            .get("quarterBounds")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|p| {
+                        let a = p.as_array()?;
+                        Some((a.first()?.as_f64()?, a.get(1)?.as_f64()?))
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .filter(|b| !b.is_empty());
         let match_date = config
             .get("date")
             .and_then(|v| v.as_str())
@@ -2244,22 +2326,76 @@ pub fn process_match(
                     ],
                 )
             });
+            let track_stride = config
+                .get("trackStride")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(stride)
+                .max(stride);
+            let track_width = config
+                .get("trackWidth")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(640)
+                .clamp(160, 1280) as usize;
             let track = track_camera(
                 &work_path,
                 ref_frame,
-                stride,
+                track_stride,
                 work_w,
                 work_h,
-                640,
+                track_width,
                 court_poly.as_deref(),
                 Some(&mut |f| {
                     reporter.call("scan", scan_base + 0.22 * scan_span * f, "Siguiendo la cámara");
                 }),
             )?;
-            let mut fmap = HashMap::new();
-            for (fi, hm) in &track.homographies {
-                if let Some(inv) = invert_h(hm) {
-                    fmap.insert(*fi, inv);
+            let mut tracked_inv: Vec<(i64, Mat3)> = track
+                .homographies
+                .iter()
+                .filter_map(|(fi, hm)| invert_h(hm).map(|inv| (*fi, inv)))
+                .collect();
+            tracked_inv.sort_by_key(|(fi, _)| *fi);
+            let mut fmap: HashMap<i64, Mat3> = HashMap::new();
+            let lerp_mat = |a: &Mat3, b: &Mat3, f: f64| -> Mat3 {
+                let mut m = [[0.0f64; 3]; 3];
+                for r in 0..3 {
+                    for c in 0..3 {
+                        m[r][c] = a[r][c] + (b[r][c] - a[r][c]) * f;
+                    }
+                }
+                m
+            };
+            // Fill the whole sampling grid. Frames inside a tracked span are
+            // interpolated; short gaps are bridged by holding the nearest valid
+            // homography so the scan does not drop the ball while the camera
+            // briefly loses the floor. Holes longer than `max_hold_frames` are
+            // still dropped: extrapolating a pan is worse than losing frames.
+            let max_hold = config
+                .get("trackMaxHold")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(4)
+                .max(0)
+                * track_stride;
+            if !tracked_inv.is_empty() {
+                let total_f = orig_frames.max(1);
+                let mut cursor = 0usize;
+                let mut idx = 0i64;
+                while idx < total_f {
+                    while cursor + 1 < tracked_inv.len() && tracked_inv[cursor + 1].0 <= idx {
+                        cursor += 1;
+                    }
+                    let (i0, h0) = &tracked_inv[cursor];
+                    if *i0 == idx {
+                        fmap.insert(idx, *h0);
+                    } else if cursor + 1 < tracked_inv.len() && *i0 < idx {
+                        let (i1, h1) = &tracked_inv[cursor + 1];
+                        let span = (*i1 - *i0).max(1) as f64;
+                        fmap.insert(idx, lerp_mat(h0, h1, (idx - *i0) as f64 / span));
+                    } else if idx > *i0 && idx - *i0 <= max_hold {
+                        fmap.insert(idx, *h0);
+                    } else if idx < *i0 && *i0 - idx <= max_hold {
+                        fmap.insert(idx, *h0);
+                    }
+                    idx += stride;
                 }
             }
             frame_map = Some(fmap);
@@ -2280,7 +2416,12 @@ pub fn process_match(
             );
         }
 
-        let max_gap = stride * 9;
+        let gap_factor = config
+            .get("maxGapFactor")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(15)
+            .max(9);
+        let max_gap = stride * gap_factor;
         let mut runs_list: Vec<Vec<Point3>> = Vec::new();
         let mut windows_by_run: Vec<Option<Vec<(usize, usize)>>> = Vec::new();
         let mut windows_len_by_run: Vec<usize> = Vec::new();
@@ -2327,7 +2468,13 @@ pub fn process_match(
                         if cache.contains_key(&key) {
                             continue;
                         }
-                        let cand = evaluate_window(run, a, b, fps, &mut cam, dt_mid, dt_max);
+                        let cand = evaluate_window(run, a, b, fps, &mut cam, dt_mid, dt_max).or_else(|| {
+                            let c2 = cam2.as_mut()?;
+                            evaluate_window(run, a, b, fps, c2, dt_mid, dt_max).map(|mut c| {
+                                c["_hoop"] = json!(2);
+                                c
+                            })
+                        });
                         if let Some(mut c) = cand {
                             c["_order"] = json!(window_order);
                             cached_candidates.push(c.clone());
@@ -2342,9 +2489,13 @@ pub fn process_match(
                 let scan_frac = scan_base + scan_span * chunk_frac;
                 let mut kept = dedupe_candidates(&cached_candidates, fps);
                 if kept.is_empty() && config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
-                    kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h);
+                    kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h, 1);
+                    if let (Some(c2), Some(r2)) = (cam2.as_mut(), rim2_cfg.as_ref()) {
+                        kept.extend(detect_shots_2d(&runs_list, fps, c2, r2, rim2_r, work_w, work_h, 2));
+                        kept = dedupe_candidates(&kept, fps);
+                    }
                 }
-                let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration0, work_h);
+                let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration0, work_h, q_bounds.as_deref());
                 let (score, qs) = score_events(&mut events, q_seconds, quarters);
                 let partial = build_dataset(
                     config,
@@ -2455,7 +2606,13 @@ pub fn process_match(
             let cand = if let Some(c) = cache.get(&key) {
                 c.clone()
             } else {
-                let c = evaluate_window(run, *a, *b, fps, &mut cam, dt_mid, dt_max);
+                let c = evaluate_window(run, *a, *b, fps, &mut cam, dt_mid, dt_max).or_else(|| {
+                    let c2 = cam2.as_mut()?;
+                    evaluate_window(run, *a, *b, fps, c2, dt_mid, dt_max).map(|mut c| {
+                        c["_hoop"] = json!(2);
+                        c
+                    })
+                });
                 cache.insert(key, c.clone());
                 reporter.call("flights", (i + 1) as f64 / final_windows.len() as f64, "Evaluando vuelos");
                 c
@@ -2469,9 +2626,13 @@ pub fn process_match(
         reporter.call("shots", 0.0, "Clasificando tiros");
         let mut kept = dedupe_candidates(&final_candidates, fps);
         if kept.is_empty() && config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
-            kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h);
+            kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h, 1);
+            if let (Some(c2), Some(r2)) = (cam2.as_mut(), rim2_cfg.as_ref()) {
+                kept.extend(detect_shots_2d(&runs_list, fps, c2, r2, rim2_r, work_w, work_h, 2));
+                kept = dedupe_candidates(&kept, fps);
+            }
         }
-        let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration, work_h);
+        let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration, work_h, q_bounds.as_deref());
         reporter.call("shots", 1.0, &format!("{} tiros detectados", events.len()));
 
         let mut actions: Vec<Value> = Vec::new();
