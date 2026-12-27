@@ -6,3 +6,8 @@ data/
 .env
 .DS_Store
 .codegraph/
+out_*/
+frames/
+cfg_*.json
+patch_tmp.py
+diag_clip.txt
