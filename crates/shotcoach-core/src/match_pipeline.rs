@@ -1739,8 +1739,15 @@ fn detect_shots_2d(
             }
             let x_rim = vx * t_rim + x0;
             let dx = x_rim - rim_x;
+            crate::diag::sample("f2d:dx_over_r", dx.abs() / r);
+            if dx.abs() <= r * 1.05 {
+                crate::diag::sample("f2d:made_dx_r", dx.abs() / r);
+            }
+            // Never emit "made" from 2D: dx≈0 candidates still miss in depth
+            // (verified on footage: 3/3 made were false, one at dx/r=0.026).
             let (outcome, miss_type) = if dx.abs() <= r * 1.05 {
-                ("made", None)
+                crate::diag::bump("f2d:made_suppressed");
+                ("miss", Some(if dx < 0.0 { "left" } else { "right" }))
             } else if dx.abs() <= r * 3.0 {
                 ("miss", Some(if dx < 0.0 { "left" } else { "right" }))
             } else if dx.abs() <= r * 5.5 && y_apex < rim_y - 1.5 * r {
