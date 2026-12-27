@@ -47,7 +47,7 @@ pub const MATCH_STAGE_RANGES: [(&str, f64, f64); 5] = [
 ];
 
 const ORANGE_LO: [u8; 3] = [5, 70, 70];
-const ORANGE_HI: [u8; 3] = [24, 255, 255];
+const ORANGE_HI: [u8; 3] = [20, 255, 255];
 const G: f64 = 9.81;
 const HUBER_PX: f64 = 3.0;
 
@@ -366,12 +366,16 @@ fn orange_mask(frame: &Frame) -> Vec<u8> {
     morph_open(&mask, frame.width, frame.height, 3)
 }
 
-fn candidates_from_mask(mask: &[u8], w: usize, h: usize) -> Vec<(f64, f64, f64, f64)> {
+fn candidates_from_mask(mask: &[u8], w: usize, h: usize, enhanced: bool) -> Vec<(f64, f64, f64, f64)> {
     let comps = connected_components(mask, w, h);
     let mut out = Vec::new();
     for c in comps {
         let area = c.area as f64;
-        if area < 10.0 || area > 0.02 * (w * h) as f64 {
+        // At scan widths around 960px a distant ball is only a few pixels
+        // across, so allow small blobs and relax roundness slightly.
+        let min_area = if enhanced { 4.0 } else { 10.0 };
+        let min_round = if enhanced { 0.45 } else { 0.28 };
+        if area < min_area || area > 0.02 * (w * h) as f64 {
             continue;
         }
         let (cx, cy, r) = min_enclosing_circle(&c.boundary);
@@ -379,7 +383,7 @@ fn candidates_from_mask(mask: &[u8], w: usize, h: usize) -> Vec<(f64, f64, f64, 
             continue;
         }
         let roundness = area / (std::f64::consts::PI * r * r);
-        if roundness < 0.28 {
+        if roundness < min_round {
             continue;
         }
         out.push((cx, cy, area, roundness));
@@ -393,14 +397,28 @@ pub struct HsvTracker {
     vx: f64,
     vy: f64,
     bg: Option<Vec<f32>>,
+    roi: Option<[f64; 4]>,
+    exclude: Option<(f64, f64, f64)>,
+    missing: usize,
+    enhanced: bool,
 }
 
 impl HsvTracker {
     pub fn new(width: usize) -> Self {
-        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None }
+        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi: None, exclude: None, missing: 0, enhanced: false }
+    }
+
+    pub fn with_roi(width: usize, roi: Option<[f64; 4]>) -> Self {
+        HsvTracker { width, last: None, vx: 0.0, vy: 0.0, bg: None, roi, exclude: None, missing: 0, enhanced: roi.is_some() }
+    }
+
+    pub fn with_exclude(mut self, u: f64, v: f64, radius_px: f64) -> Self {
+        self.exclude = Some((u, v, radius_px));
+        self
     }
 
     fn update(&mut self, frame_idx: i64, x: f64, y: f64, fps: f64) {
+        self.missing = 0;
         if let Some((lf, lx, ly)) = self.last {
             let dt = (frame_idx - lf) as f64 / fps;
             if dt > 0.0 && dt <= 0.8 {
@@ -411,52 +429,70 @@ impl HsvTracker {
         self.last = Some((frame_idx, x, y));
     }
 
-    pub fn apply_bg(&mut self, mask: &[u8]) -> Vec<u8> {
-        let total = mask.len();
-        let cur: Vec<f32> = mask.iter().map(|&v| v as f32 / 255.0).collect();
-        match self.bg.as_mut() {
-            Some(bg) if bg.len() == total => {
-                for i in 0..total {
-                    bg[i] = bg[i] * 0.96 + cur[i] * 0.04;
-                }
-            }
-            _ => {
-                self.bg = Some(cur);
-            }
-        }
-        let bg = self.bg.as_ref().unwrap();
-        let mut moving = vec![0u8; total];
-        for i in 0..total {
-            if bg[i] <= 0.5 {
-                moving[i] = mask[i];
-            }
-        }
-        moving
-    }
-
     pub fn select(&mut self, cands: &[(f64, f64, f64, f64)], frame_idx: i64, fps: f64) -> Option<(f64, f64)> {
         if cands.is_empty() {
             return None;
         }
+        if !self.enhanced {
+            if let Some((lf, lx, ly)) = self.last {
+                let gap = (frame_idx - lf) as f64 / fps;
+                if gap <= 0.8 {
+                    let px = lx + self.vx * gap;
+                    let py = ly + self.vy * gap;
+                    let gate = (0.06 * self.width as f64).max(24.0)
+                        + (self.vx * self.vx + self.vy * self.vy).sqrt() * gap * 0.6;
+                    let mut best: Option<(f64, f64)> = None;
+                    let mut best_d = gate;
+                    for &(cx, cy, _area, _round) in cands {
+                        let d = ((cx - px).powi(2) + (cy - py).powi(2)).sqrt();
+                        if d < best_d {
+                            best_d = d;
+                            best = Some((cx, cy));
+                        }
+                    }
+                    if let Some(b) = best {
+                        self.update(frame_idx, b.0, b.1, fps);
+                        return Some(b);
+                    }
+                }
+            }
+            let best = cands
+                .iter()
+                .max_by(|a, b| (a.2 * a.3).partial_cmp(&(b.2 * b.3)).unwrap_or(std::cmp::Ordering::Equal))
+                .copied()
+                .unwrap();
+            self.update(frame_idx, best.0, best.1, fps);
+            return Some((best.0, best.1));
+        }
         if let Some((lf, lx, ly)) = self.last {
             let gap = (frame_idx - lf) as f64 / fps;
-            if gap <= 0.8 {
+            if gap <= 2.0 {
                 let px = lx + self.vx * gap;
                 let py = ly + self.vy * gap;
-                let gate = (0.06 * self.width as f64).max(24.0)
+                let gate = (0.07 * self.width as f64).max(26.0)
                     + (self.vx * self.vx + self.vy * self.vy).sqrt() * gap * 0.6;
                 let mut best: Option<(f64, f64)> = None;
-                let mut best_d = gate;
-                for &(cx, cy, _area, _round) in cands {
+                let mut best_score = f64::NEG_INFINITY;
+                for &(cx, cy, area, round) in cands {
                     let d = ((cx - px).powi(2) + (cy - py).powi(2)).sqrt();
-                    if d < best_d {
-                        best_d = d;
+                    if d > gate {
+                        continue;
+                    }
+                    let score = (area * round) / (1.0 + 3.0 * d / gate);
+                    if score > best_score {
+                        best_score = score;
                         best = Some((cx, cy));
                     }
                 }
                 if let Some(b) = best {
                     self.update(frame_idx, b.0, b.1, fps);
                     return Some(b);
+                }
+                // Keep the prediction alive across brief occlusions (rim, net,
+                // players) instead of jumping to an unrelated blob.
+                self.missing += 1;
+                if self.missing <= 16 {
+                    return None;
                 }
             }
         }
@@ -469,10 +505,118 @@ impl HsvTracker {
         Some((best.0, best.1))
     }
 
+    fn apply_bg_legacy(&mut self, mask: &[u8]) -> Vec<u8> {
+        let total = mask.len();
+        let cur: Vec<f32> = mask.iter().map(|&v| v as f32 / 255.0).collect();
+        match self.bg.as_mut() {
+            Some(bg) if bg.len() == total => {
+                for i in 0..total {
+                    bg[i] = bg[i] * 0.96 + cur[i] * 0.04;
+                }
+            }
+            _ => self.bg = Some(cur),
+        }
+        let bg = self.bg.as_ref().unwrap();
+        let mut moving = vec![0u8; total];
+        for i in 0..total {
+            if bg[i] <= 0.5 {
+                moving[i] = mask[i];
+            }
+        }
+        moving
+    }
+
     pub fn call(&mut self, frame: &Frame, frame_idx: i64, fps: f64) -> Option<(f64, f64)> {
-        let mask = orange_mask(frame);
-        let moving = self.apply_bg(&mask);
-        let cands = candidates_from_mask(&moving, frame.width, frame.height);
+        if !self.enhanced {
+            let mask = orange_mask(frame);
+            let moving = self.apply_bg_legacy(&mask);
+            let cands = candidates_from_mask(&moving, frame.width, frame.height, false);
+            return self.select(&cands, frame_idx, fps);
+        }
+        let w = frame.width;
+        let h = frame.height;
+        let roi = self.roi.unwrap_or([0.0, 0.0, 1.0, 1.0]);
+        let x0 = ((roi[0] * w as f64).floor() as isize).clamp(0, w as isize) as usize;
+        let y0 = ((roi[1] * h as f64).floor() as isize).clamp(0, h as isize) as usize;
+        let x1 = ((roi[2] * w as f64).ceil() as isize).clamp(x0 as isize, w as isize) as usize;
+        let y1 = ((roi[3] * h as f64).ceil() as isize).clamp(y0 as isize, h as isize) as usize;
+        let rw = x1.saturating_sub(x0);
+        let rh = y1.saturating_sub(y0);
+        if rw < 4 || rh < 4 {
+            return None;
+        }
+        let need = rw * rh * 3;
+        let mut fresh = false;
+        if self.bg.as_ref().map(|b| b.len()).unwrap_or(0) != need {
+            self.bg = Some(vec![0.0; need]);
+            fresh = true;
+        }
+        let bg = self.bg.as_mut().unwrap();
+        let data = &frame.data;
+        let fw = w;
+        let mut mask = vec![0u8; rw * rh];
+        for y in 0..rh {
+            let sy = y0 + y;
+            let row = sy * fw;
+            for x in 0..rw {
+                let sx = x0 + x;
+                let p = (row + sx) * 3;
+                let r = data[p] as f32;
+                let g = data[p + 1] as f32;
+                let b = data[p + 2] as f32;
+                let i = y * rw + x;
+                let q = i * 3;
+                if fresh {
+                    bg[q] = r;
+                    bg[q + 1] = g;
+                    bg[q + 2] = b;
+                    continue;
+                }
+                let diff = (r - bg[q]).abs() + (g - bg[q + 1]).abs() + (b - bg[q + 2]).abs();
+                if diff > 55.0 {
+                    let ri = r as i32;
+                    let gi = g as i32;
+                    let bi = b as i32;
+                    let max = ri.max(gi).max(bi);
+                    if max >= 70 && max == ri {
+                        let min = ri.min(gi).min(bi);
+                        let delta = max - min;
+                        let gb = gi - bi;
+                        if delta > 0 && gb >= 0 {
+                            let sat = 510 * delta >= (2 * 70 - 1) * max;
+                            let num = 60 * gb;
+                            let hue = num >= (2 * ORANGE_LO[0] as i32 - 1) * delta
+                                && num < (2 * ORANGE_HI[0] as i32 + 1) * delta;
+                            if sat && hue {
+                                mask[i] = 255;
+                            }
+                        }
+                    }
+                }
+                bg[q] += 0.04 * (r - bg[q]);
+                bg[q + 1] += 0.04 * (g - bg[q + 1]);
+                bg[q + 2] += 0.04 * (b - bg[q + 2]);
+            }
+        }
+        if fresh {
+            return None;
+        }
+        let mask = morph_open(&mask, rw, rh, 3);
+        let mut cands = candidates_from_mask(&mask, rw, rh, true);
+        let wf = w as f64;
+        let hf = h as f64;
+        for (cx, cy, _, _) in cands.iter_mut() {
+            *cx += x0 as f64;
+            *cy += y0 as f64;
+        }
+        cands.retain(|&(cx, cy, _, _)| {
+            cx / wf >= 0.015 && cx / wf <= 0.985 && cy / hf >= 0.015 && cy / hf <= 0.985
+        });
+        if let Some((u, v, r)) = self.exclude {
+            let ex = u * wf;
+            let ey = v * hf;
+            cands.retain(|&(cx, cy, _, _)| ((cx - ex).powi(2) + (cy - ey).powi(2)).sqrt() > r);
+        }
         self.select(&cands, frame_idx, fps)
     }
 }
@@ -706,7 +850,37 @@ pub fn make_detector(config: &Value, width: usize, prefer_dfine: bool) -> Result
             return Err(anyhow!("FileNotFoundError: {}", model_path));
         }
     }
-    Ok((Detector::Hsv(HsvTracker::new(width)), "hsv".to_string()))
+    let roi = config.get("roi").and_then(|v| v.as_array()).and_then(|a| {
+        if a.len() == 4 {
+            Some([
+                a[0].as_f64()?,
+                a[1].as_f64()?,
+                a[2].as_f64()?,
+                a[3].as_f64()?,
+            ])
+        } else {
+            None
+        }
+    });
+    let rim = config.get("rim").and_then(|r| {
+        let u = r.get("u")?.as_f64()?;
+        let v = r.get("v")?.as_f64()?;
+        let ru = r.get("radiusU").and_then(|x| x.as_f64()).unwrap_or(0.012);
+        Some((u, v, (ru * width as f64 * 2.2).max(10.0)))
+    });
+    let enhanced = roi.is_some()
+        || config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false);
+    let mut hsv = if enhanced {
+        HsvTracker::with_roi(width, roi)
+    } else {
+        HsvTracker::new(width)
+    };
+    if enhanced {
+        if let Some((u, v, r)) = rim {
+            hsv = hsv.with_exclude(u, v, r);
+        }
+    }
+    Ok((Detector::Hsv(hsv), "hsv".to_string()))
 }
 
 // ── Chunked scan ────────────────────────────────────────────────────────────
@@ -740,7 +914,6 @@ pub fn scan_chunks(
     mut details_sink: Option<&mut Vec<(i64, Vec<RawPersonObs>)>>,
     mut on_chunk: impl FnMut(usize, Vec<Point3>, i64, bool),
 ) -> Result<()> {
-    use rayon::prelude::*;
     let mut sampler = VideoSampler::open(input_path, stride, scan_w, scan_h, hwaccel)?;
     let tracking = frame_map.is_some();
     let scale = work_w as f64 / scan_w as f64;
@@ -789,22 +962,10 @@ pub fn scan_chunks(
             if batch.is_empty() {
                 break;
             }
-            let hits: Vec<Option<DetectOut>> = match &mut *detector {
-                Detector::Hsv(tracker) => {
-                    let masks: Vec<Vec<u8>> = batch.par_iter().map(|(_, f)| orange_mask(f)).collect();
-                    let moving: Vec<Vec<u8>> = masks.into_iter().map(|m| tracker.apply_bg(&m)).collect();
-                    let cands: Vec<Vec<(f64, f64, f64, f64)>> = moving
-                        .par_iter()
-                        .map(|m| candidates_from_mask(m, scan_w, scan_h))
-                        .collect();
-                    let mut out = Vec::with_capacity(batch.len());
-                    for ((idx, _), c) in batch.iter().zip(cands.iter()) {
-                        out.push(tracker.select(c, *idx, fps).map(|(x, y)| DetectOut::Point(x, y)));
-                    }
-                    out
-                }
-                other => batch.iter().map(|(idx, f)| other.call(f, *idx, fps)).collect(),
-            };
+            let hits: Vec<Option<DetectOut>> = batch
+                .iter()
+                .map(|(idx, f)| detector.call(f, *idx, fps))
+                .collect();
             for ((idx, small), hit) in batch.iter().zip(hits.into_iter()) {
                 let Some(hit) = hit else { continue };
                 if tracking {
@@ -1367,6 +1528,135 @@ pub fn evaluate_window(
         "startFrame": (run[a].0 as f64 - dt_rel * fps).round() as i64,
         "endFrame": (run[a].0 as f64 + (t_rim - dt_rel) * fps).round() as i64,
     }))
+}
+
+
+/// 2D fallback used when the 3D camera model cannot reconstruct flights
+/// (rough calibration or distant ball). Fits the arc around each local apex
+/// and classifies the shot against the calibrated rim position.
+fn detect_shots_2d(
+    runs: &[Vec<Point3>],
+    fps: f64,
+    cam: &mut Camera,
+    rim: &RimCfg,
+    rim_r: f64,
+    work_w: usize,
+    work_h: usize,
+) -> Vec<Value> {
+    let rim_x = rim.u * work_w as f64;
+    let rim_y = rim.v * work_h as f64;
+    let r = rim_r.max(4.0);
+    let mut out: Vec<Value> = Vec::new();
+    let mut last_t = -1e9f64;
+    for run in runs {
+        if run.len() < 5 {
+            continue;
+        }
+        for i in 1..run.len() - 1 {
+            if !(run[i].2 <= run[i - 1].2 && run[i].2 <= run[i + 1].2) {
+                continue;
+            }
+            let t_ap = run[i].0 as f64 / fps;
+            let lo = run.partition_point(|p| (p.0 as f64 / fps) < t_ap - 0.65);
+            let hi = run.partition_point(|p| (p.0 as f64 / fps) <= t_ap + 0.65);
+            if hi - lo < 4 {
+                continue;
+            }
+            let slice = &run[lo..hi];
+            let ts: Vec<f64> = slice.iter().map(|p| p.0 as f64 / fps).collect();
+            let xs: Vec<f64> = slice.iter().map(|p| p.1).collect();
+            let ys: Vec<f64> = slice.iter().map(|p| p.2).collect();
+            let coef = match crate::pipeline::polyfit2(&ts, &ys) {
+                Some(c) => c,
+                None => continue,
+            };
+            let (a2, b2, c2) = (coef[0], coef[1], coef[2]);
+            if a2 <= 1e-4 {
+                continue;
+            }
+            let t_apex = -b2 / (2.0 * a2);
+            let y_apex = a2 * t_apex * t_apex + b2 * t_apex + c2;
+            if y_apex > rim_y - 0.8 * r {
+                continue;
+            }
+            let n = ts.len() as f64;
+            let mt = ts.iter().sum::<f64>() / n;
+            let mx = xs.iter().sum::<f64>() / n;
+            let mut cov = 0.0;
+            let mut var = 0.0;
+            for j in 0..ts.len() {
+                cov += (ts[j] - mt) * (xs[j] - mx);
+                var += (ts[j] - mt) * (ts[j] - mt);
+            }
+            if var <= 0.0 {
+                continue;
+            }
+            let vx = cov / var;
+            let x0 = mx - vx * mt;
+            let disc = b2 * b2 - 4.0 * a2 * (c2 - rim_y);
+            if disc < 0.0 {
+                continue;
+            }
+            let sq = disc.sqrt();
+            let r1 = (-b2 - sq) / (2.0 * a2);
+            let r2 = (-b2 + sq) / (2.0 * a2);
+            let t_rim = r1.max(r2);
+            if t_rim <= t_apex + 0.02 || t_rim - t_ap > 2.5 {
+                continue;
+            }
+            if t_ap - last_t < 0.6 {
+                continue;
+            }
+            let x_rim = vx * t_rim + x0;
+            let dx = x_rim - rim_x;
+            let (outcome, miss_type) = if dx.abs() <= r * 1.05 {
+                ("made", None)
+            } else if dx.abs() <= r * 3.0 {
+                ("miss", Some(if dx < 0.0 { "left" } else { "right" }))
+            } else if dx.abs() <= r * 5.5 && y_apex < rim_y - 1.5 * r {
+                ("miss", Some("airball"))
+            } else {
+                continue;
+            };
+            let (ux, uz) = cam.court_at(slice[0].1, slice[0].2, 2.0);
+            let (ux, uz) = if ux.is_finite() && uz.is_finite() {
+                (ux, uz)
+            } else {
+                (0.0, 4.0)
+            };
+            let dist = ((ux - HOOP_X).powi(2) + (uz - HOOP_Z).powi(2)).sqrt();
+            let zone = zone_for(ux, uz, "2P");
+            let shot_type = shot_type_for(zone);
+            let scale = cam.vertical_scale(ux, uz, 2.0).max(1.0);
+            let rise_m = ((slice[0].2 - y_apex) / scale).clamp(0.2, 5.0);
+            let t_rel = slice[0].0 as f64 / fps;
+            let t_end = t_rim;
+            let cand = json!({
+                "outcome": outcome,
+                "missType": miss_type,
+                "release": [ux, 2.1, uz],
+                "velocity": [0.0, 4.5, 0.0],
+                "dtRel": 0.0,
+                "apexHeight": 2.1 + rise_m,
+                "apexDistance": rise_m * 0.8,
+                "tRim": (t_end - t_rel).max(0.2),
+                "entryAngle": 48.0,
+                "releaseAngle": 48.0,
+                "target": [HOOP_X, HOOP_Z],
+                "distance": dist,
+                "rms": 1.0,
+                "startFrame": (t_rel * fps).round() as i64,
+                "endFrame": (t_end * fps).round() as i64,
+                "_order": out.len() as i64,
+                "_fallback2d": true,
+                "_zone": zone,
+                "_shotType": shot_type,
+            });
+            out.push(cand);
+            last_t = t_ap;
+        }
+    }
+    out
 }
 
 // ── Teams / roster ──────────────────────────────────────────────────────────
@@ -2009,7 +2299,10 @@ pub fn process_match(
                 }
                 let chunk_frac = if eof { 1.0 } else { (k + 1) as f64 / num_chunks as f64 };
                 let scan_frac = scan_base + scan_span * chunk_frac;
-                let kept = dedupe_candidates(&cached_candidates, fps);
+                let mut kept = dedupe_candidates(&cached_candidates, fps);
+                if kept.is_empty() && config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
+                    kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h);
+                }
                 let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration0, work_h);
                 let (score, qs) = score_events(&mut events, q_seconds, quarters);
                 let partial = build_dataset(
@@ -2133,12 +2426,19 @@ pub fn process_match(
         }
         reporter.call("flights", 1.0, &format!("{} vuelos hacia el aro", final_candidates.len()));
         reporter.call("shots", 0.0, "Clasificando tiros");
-        let kept = dedupe_candidates(&final_candidates, fps);
+        let mut kept = dedupe_candidates(&final_candidates, fps);
+        if kept.is_empty() && config.get("fallback2d").and_then(|v| v.as_bool()).unwrap_or(false) {
+            kept = detect_shots_2d(&runs_list, fps, &mut cam, &rim_cfg, rim_r, work_w, work_h);
+        }
         let mut events = build_events(&kept, fps, q_seconds, quarters, &attacking, switch_half, duration, work_h);
         reporter.call("shots", 1.0, &format!("{} tiros detectados", events.len()));
 
         let mut actions: Vec<Value> = Vec::new();
-        if tracking || !details_sink.is_empty() {
+        let include_ball_actions = config
+            .get("ballOnlyActions")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        if tracking || !details_sink.is_empty() || include_ball_actions {
             reporter.call("metrics", 0.0, "Detectando acciones");
             let all_points: Vec<Point3> = runs_list.iter().flatten().copied().collect();
             actions = detect_actions(
