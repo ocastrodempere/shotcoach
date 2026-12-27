@@ -1882,12 +1882,13 @@ fn dedupe_candidates(candidates: &[Value], fps: f64) -> Vec<Value> {
         })
     });
     let mut kept: Vec<Value> = Vec::new();
-    let min_gap = (0.6 * fps) as i64;
+    let min_gap = (2.0 * fps) as i64;
     for cand in ordered {
         let sf = cand["startFrame"].as_i64().unwrap_or(0);
         if let Some(prev) = kept.last() {
             let psf = prev["startFrame"].as_i64().unwrap_or(0);
-            if sf - psf < min_gap {
+            let pend = prev["endFrame"].as_i64().unwrap_or(psf);
+            if sf - psf < min_gap || sf < pend {
                 let clen = cand["endFrame"].as_i64().unwrap_or(0) - sf;
                 let plen = prev["endFrame"].as_i64().unwrap_or(0) - psf;
                 if clen > plen {
