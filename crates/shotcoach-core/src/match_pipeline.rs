@@ -1250,9 +1250,11 @@ pub fn flight_windows(run: &[Point3], fps: f64, _width: usize, height: usize) ->
         let mut fit = match fit_window(run, a, b, fps) {
             Some(f) if f.rms <= rms_limit => f,
             Some(_) => {
+                crate::diag::bump("win:apex_fit_rms");
                 continue;
             }
             None => {
+                crate::diag::bump("win:apex_fit_none");
                 continue;
             }
         };
@@ -1281,12 +1283,15 @@ pub fn flight_windows(run: &[Point3], fps: f64, _width: usize, height: usize) ->
             }
         }
         if b - a + 1 < 5 {
+            crate::diag::bump("win:too_short");
             continue;
         }
         let rise = fit.y0 - fit.y_apex;
         if rise < (5.0f64).max(0.02 * height as f64) {
+            crate::diag::bump("win:rise_too_small");
             continue;
         }
+        crate::diag::bump("win:accepted");
         windows.push((a, b));
         for u in used.iter_mut().take(b + 1).skip(a) {
             *u = true;
@@ -1447,6 +1452,7 @@ fn reconstruct_flight(
     let (rx, rz) = cam.court_at(xs[0], ys[0], 2.1);
     let dist = ((rx - HOOP_X).powi(2) + (rz - HOOP_Z).powi(2)).sqrt();
     if dist < 0.3 {
+        crate::diag::bump("rec:under_rim");
         return None;
     }
     let ux = (HOOP_X - rx) / dist;
@@ -1465,6 +1471,7 @@ fn reconstruct_flight(
     let mut sol = match best {
         Some(b) => b.0,
         None => {
+            crate::diag::bump("rec:no_fit");
             return None;
         }
     };
@@ -1521,30 +1528,49 @@ pub fn evaluate_window(
     let (sol, t, xs, ys) = match reconstruct_flight(run, a, b, fps, cam, dt_mid, dt_max) {
         Some(v) => v,
         None => {
+            crate::diag::bump("ev:reconstruct_fail");
             return None;
         }
     };
     let (x0, y0, z0, vx, vy, vz, dt_rel) = (sol[0], sol[1], sol[2], sol[3], sol[4], sol[5], sol[6]);
     let apex = y0 + vy * vy / (2.0 * G);
     let dist = ((x0 - HOOP_X).powi(2) + (z0 - HOOP_Z).powi(2)).sqrt();
+    crate::diag::sample("ev:x0", x0);
+    crate::diag::sample("ev:y0", y0);
+    crate::diag::sample("ev:z0", z0);
+    crate::diag::sample("ev:apex", apex);
+    crate::diag::sample("ev:dist", dist);
+    crate::diag::sample("ev:vy", vy);
+    crate::diag::sample("ev:t_len", t.len() as f64);
     if !(1.2..=3.2).contains(&y0) {
+        crate::diag::bump("ev:release_height");
+        crate::diag::sample("bad_y0", y0);
         return None;
     }
     if !(2.6..=8.5).contains(&apex) {
+        crate::diag::bump("ev:apex_height");
+        crate::diag::sample("bad_apex", apex);
         return None;
     }
     if x0.abs() > 8.5 || z0 < -1.5 || z0 > 15.0 {
+        crate::diag::bump("ev:release_off_court");
+        crate::diag::sample("off_x0", x0);
+        crate::diag::sample("off_z0", z0);
         return None;
     }
     if !(0.4..=11.5).contains(&dist) {
+        crate::diag::bump("ev:distance");
+        crate::diag::sample("bad_dist", dist);
         return None;
     }
     let disc = vy * vy - 2.0 * G * (RIM_HEIGHT - y0);
     if disc < 0.0 {
+        crate::diag::bump("ev:rim_unreachable");
         return None;
     }
     let t_rim = (vy + disc.sqrt()) / G;
     if !(0.25..=4.0).contains(&t_rim) {
+        crate::diag::bump("ev:rim_time");
         return None;
     }
     let tx = x0 + vx * t_rim;
@@ -1552,8 +1578,11 @@ pub fn evaluate_window(
     let d_rim = ((tx - HOOP_X).powi(2) + (tz - HOOP_Z).powi(2)).sqrt();
     let r = project_residuals(&sol, &t, &xs, &ys, &cam.p3);
     let rms = (r.iter().map(|v| v * v).sum::<f64>() / r.len() as f64).sqrt();
+    crate::diag::sample("ev:rms", rms);
     let rms_limit = (4.5f64).max(0.024 * cam.height as f64);
     if rms > rms_limit {
+        crate::diag::bump("ev:rms");
+        crate::diag::sample("bad_rms", rms);
         return None;
     }
     let t_floor = (vy + (vy * vy + 2.0 * G * (y0 - 0.12).max(0.0)).sqrt()) / G;
@@ -1569,8 +1598,10 @@ pub fn evaluate_window(
     } else if d_rim <= 2.6 && apex >= 3.5 && d_floor <= 3.0 {
         ("miss", Some("airball"), (tx, tz))
     } else {
+        crate::diag::bump("ev:rim_distance");
         return None;
     };
+    crate::diag::bump("ev:accepted");
     let vh = (vx * vx + vz * vz).sqrt();
     let vy_rim = vy - G * t_rim;
     let entry = (-vy_rim).max(0.05).atan2(vh.max(0.05)).to_degrees();
@@ -1642,11 +1673,13 @@ fn detect_shots_2d(
             let coef = match crate::pipeline::polyfit2(&ts, &ys) {
                 Some(c) => c,
                 None => {
+                    crate::diag::bump("f2d:polyfit");
                     continue;
                 }
             };
             let (a2, b2, c2) = (coef[0], coef[1], coef[2]);
             if a2 <= 1e-4 {
+                crate::diag::bump("f2d:not_opening");
                 continue;
             }
             let t_apex = -b2 / (2.0 * a2);
@@ -1677,9 +1710,11 @@ fn detect_shots_2d(
             let r2 = (-b2 + sq) / (2.0 * a2);
             let t_rim = r1.max(r2);
             if t_rim <= t_apex + 0.02 || t_rim - t_ap > 2.5 {
+                crate::diag::bump("f2d:rim_time");
                 continue;
             }
             if t_ap - last_t < 1.5 {
+                crate::diag::bump("f2d:too_close");
                 continue;
             }
             let x_rim = vx * t_rim + x0;
@@ -1691,8 +1726,10 @@ fn detect_shots_2d(
             } else if dx.abs() <= r * 5.5 && y_apex < rim_y - 1.5 * r {
                 ("miss", Some("airball"))
             } else {
+                crate::diag::bump("f2d:rim_offset");
                 continue;
             };
+            crate::diag::bump("f2d:accepted");
             let (ux, uz) = cam.court_at(slice[0].1, slice[0].2, 2.0);
             let (ux, uz) = if ux.is_finite() && uz.is_finite() {
                 (ux, uz)
@@ -2422,6 +2459,7 @@ pub fn process_match(
             .unwrap_or(15)
             .max(9);
         let max_gap = stride * gap_factor;
+        crate::diag::reset();
         let mut runs_list: Vec<Vec<Point3>> = Vec::new();
         let mut windows_by_run: Vec<Option<Vec<(usize, usize)>>> = Vec::new();
         let mut windows_len_by_run: Vec<usize> = Vec::new();
@@ -2695,6 +2733,7 @@ pub fn process_match(
         );
         atomic_write_json(&out_dir.join("match.json"), &final_ds)?;
         reporter.call("write", 1.0, "match.json listo");
+        crate::diag::dump("filters");
         Ok(final_ds)
     })();
 

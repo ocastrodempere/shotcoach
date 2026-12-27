@@ -1,6 +1,7 @@
 pub mod actions;
 pub mod camera_track;
 pub mod detect;
+pub mod diag;
 pub mod img;
 pub mod match_pipeline;
 pub mod pipeline;
