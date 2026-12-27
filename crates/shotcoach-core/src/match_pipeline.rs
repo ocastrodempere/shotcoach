@@ -1245,16 +1245,35 @@ pub fn flight_windows(run: &[Point3], fps: f64, _width: usize, height: usize) ->
         if used[apex] {
             continue;
         }
-        let mut a = apex.saturating_sub(2);
-        let mut b = (apex + 2).min(n - 1);
-        let mut fit = match fit_window(run, a, b, fps) {
-            Some(f) if f.rms <= rms_limit => f,
-            Some(_) => {
-                crate::diag::bump("win:apex_fit_rms");
+        // Retry wider seeds: a jittered apex neighbourhood can poison the
+        // 5-point fit while a wider window still captures the parabola.
+        let mut seed: Option<(usize, usize, Fit)> = None;
+        let mut last_rms_fail = false;
+        for half in [2usize, 3, 4, 6, 8] {
+            let (sa, sb) = (apex.saturating_sub(half), (apex + half).min(n - 1));
+            if sb - sa + 1 < 4 {
                 continue;
             }
+            match fit_window(run, sa, sb, fps) {
+                Some(f) if f.rms <= rms_limit => {
+                    if half > 2 {
+                        crate::diag::bump("win:seed_widened");
+                    }
+                    seed = Some((sa, sb, f));
+                    break;
+                }
+                Some(_) => last_rms_fail = true,
+                None => {}
+            }
+        }
+        let (mut a, mut b, mut fit) = match seed {
+            Some(v) => v,
             None => {
-                crate::diag::bump("win:apex_fit_none");
+                if last_rms_fail {
+                    crate::diag::bump("win:apex_fit_rms");
+                } else {
+                    crate::diag::bump("win:apex_fit_none");
+                }
                 continue;
             }
         };
@@ -1287,6 +1306,7 @@ pub fn flight_windows(run: &[Point3], fps: f64, _width: usize, height: usize) ->
             continue;
         }
         let rise = fit.y0 - fit.y_apex;
+        crate::diag::sample("win:rise", rise);
         if rise < (5.0f64).max(0.02 * height as f64) {
             crate::diag::bump("win:rise_too_small");
             continue;
@@ -2507,6 +2527,7 @@ pub fn process_match(
                             continue;
                         }
                         let cand = evaluate_window(run, a, b, fps, &mut cam, dt_mid, dt_max).or_else(|| {
+                            crate::diag::bump("ev:cam2_tried");
                             let c2 = cam2.as_mut()?;
                             evaluate_window(run, a, b, fps, c2, dt_mid, dt_max).map(|mut c| {
                                 c["_hoop"] = json!(2);
@@ -2645,6 +2666,7 @@ pub fn process_match(
                 c.clone()
             } else {
                 let c = evaluate_window(run, *a, *b, fps, &mut cam, dt_mid, dt_max).or_else(|| {
+                    crate::diag::bump("ev:cam2_tried");
                     let c2 = cam2.as_mut()?;
                     evaluate_window(run, *a, *b, fps, c2, dt_mid, dt_max).map(|mut c| {
                         c["_hoop"] = json!(2);
