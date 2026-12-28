@@ -1,8 +1,11 @@
-/target/
-/tools/
-/dist/
+.venv/
+__pycache__/
+.pytest_cache/
 data/
 *.mp4
 .env
 .DS_Store
 .codegraph/
+node_modules/
+dist/
+src/*.egg-info/

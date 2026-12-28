@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ShotCoach × Andromeda — propuestas de logo e identidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Montserrat', system-ui, sans-serif; background: #060814; color: #f5f7ff; padding: 40px 48px 56px; }
+  h1 { font-size: 30px; letter-spacing: .02em; }
+  h1 .x { color: #5cd6ff; }
+  .sub { color: #a9b4d0; font-size: 14px; line-height: 1.55; margin-top: 10px; max-width: 1080px; }
+  .sub b { color: #e9e2ff; }
+  h2 { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #b79bff; margin: 44px 0 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border: 1px solid #232c4a; border-radius: 24px; overflow: hidden; background: #0d1226; }
+  .stage { background: radial-gradient(120% 120% at 30% 20%, #21256e 0%, #11163e 55%, #090c22 100%); display: flex; align-items: center; justify-content: center; gap: 22px; padding: 30px 18px 24px; }
+  .stage img.app { width: 132px; height: 132px; }
+  .stage img.sym { width: 104px; height: 104px; }
+  .body { padding: 18px 20px 20px; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .22em; padding: 5px 10px; border-radius: 999px; background: #6535e0; color: #fff; }
+  .tag.rec { background: #ffc247; color: #160f33; }
+  .name { font-size: 20px; font-weight: 800; margin-top: 10px; }
+  .desc { font-size: 13px; line-height: 1.6; color: #a9b4d0; margin-top: 8px; min-height: 62px; }
+  .pros { font-size: 12px; line-height: 1.65; color: #9aa6c4; border-top: 1px solid #232c4a; padding-top: 12px; margin-top: 6px; }
+  .pros b { color: #5cd6ff; font-weight: 700; }
+  .pros .bad b { color: #e066ff; }
+  .lockups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .lock { border-radius: 20px; padding: 26px 10px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .lock.dark { background: #0d1226; border: 1px solid #232c4a; }
+  .lock.light { background: #f5f7ff; }
+  .lockrow { display: flex; align-items: center; gap: 14px; }
+  .lockrow img { width: 44px; height: 44px; }
+  .wordmark { font-size: 21px; font-weight: 800; letter-spacing: .16em; }
+  .wordmark .coach { color: #6535e0; }
+  .lock.dark .wordmark .coach { color: #5cd6ff; }
+  .lock.light .wordmark { color: #0b1023; }
+  .seal { font-size: 9px; font-weight: 600; letter-spacing: .34em; margin-top: 3px; }
+  .lock.dark .seal { color: #5cd6ff; } .lock.light .seal { color: #5426c2; }
+  .sizes { display: flex; align-items: flex-end; gap: 44px; background: #0d1226; border: 1px solid #232c4a; border-radius: 20px; padding: 26px 32px; }
+  .sizes figure { text-align: center; }
+  .sizes figcaption { font-size: 10px; letter-spacing: .18em; color: #9aa6c4; margin-top: 10px; }
+  .sizes .lbl { font-size: 12px; color: #a9b4d0; line-height: 1.6; max-width: 420px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #9aa6c4; padding: 10px 12px; border-bottom: 1px solid #232c4a; }
+  td { padding: 10px 12px; border-bottom: 1px solid #171f3d; color: #c9d2ee; }
+  .sw { display: inline-block; width: 18px; height: 18px; border-radius: 6px; vertical-align: -4px; margin-right: 8px; border: 1px solid rgb(255 255 255 / .18); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #e9e2ff; }
+  .ramp { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ramp .chip { width: 118px; border-radius: 14px; padding: 12px; font-size: 11px; line-height: 1.5; }
+  .mocks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mock { border-radius: 20px; padding: 22px; border: 1px solid #232c4a; background: #0d1226; }
+  .mock.light { background: #f4f1ff; }
+  .capsule { display: flex; align-items: center; gap: 10px; border: 1px solid #e7e2f8; background: rgb(255 255 255 / .95); border-radius: 999px; padding: 8px 14px 8px 8px; box-shadow: 0 1px 2px rgb(22 15 51 / .08); }
+  .capsule img { width: 32px; height: 32px; }
+  .capsule .t1 { font-size: 13px; font-weight: 700; color: #171717; line-height: 1.25; }
+  .capsule .t2 { font-size: 10px; color: #737373; line-height: 1.25; }
+  .capsule .badge { margin-left: auto; font-size: 10px; font-weight: 600; color: #5426c2; background: #f4f1ff; border-radius: 999px; padding: 5px 10px; }
+  .hudmock { margin-top: 14px; border-radius: 16px; background: rgb(6 8 20 / .68); backdrop-filter: blur(6px); color: #fff; display: flex; align-items: center; gap: 14px; padding: 12px 16px; font-size: 12px; }
+  .hudmock .dot { width: 10px; height: 10px; border-radius: 50%; background: #dc2626; }
+  .hudmock .score { margin-left: auto; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hudmock .pct { color: #5cd6ff; font-weight: 800; }
+  .note { font-size: 12px; color: #9aa6c4; line-height: 1.65; margin-top: 12px; }
+  footer { margin-top: 40px; font-size: 11px; color: #9aa6c4; border-top: 1px solid #232c4a; padding-top: 16px; }
+</style>
+</head>
+<body>
+  <h1>ShotCoach <span class="x">×</span> Andromeda — propuestas de logo</h1>
+  <p class="sub">Partimos de cero: el balón naranja actual era temporal y <b>no se conserva</b>. Las tres rutas funden el símbolo oficial de Andromeda LAB v3 (galaxia inclinada −20°, órbita fina + anillo grueso, núcleo cálido y chispa de 4 puntas) con el gesto propio de ShotCoach: <b>la parábola del tiro</b>. Paleta y geometría calcadas de <code>CB Prat Lab React</code> (<code>andromeda-lab.css</code> / <code>andromeda.ts</code> / <code>andromeda-lab-symbol.svg</code>).</p>
+
+  <h2>01 · El símbolo (fondo oscuro = superficie de cámara de la app)</h2>
+  <div class="grid3">
+    <article class="card">
+      <div class="stage"><img class="app" src="app-icons/shotcoach-a-orbita-app-icon.svg" alt="App icon A"><img class="sym" src="symbols/shotcoach-a-orbita-symbol.svg" alt="Símbolo A"></div>
+      <div class="body"><span class="tag rec">A · RECOMENDADA</span><div class="name">La órbita del tiro</div>
+        <p class="desc">La galaxia Andromeda intacta; el balón (punto dorado Core Gold, único acento cálido) viaja sobre la órbita exterior y queda congelado en el ápice de la parábola, con su estela de puntos.</p>
+        <p class="pros"><b>+</b> Máxima continuidad con Andromeda: se reconoce como de la casa a 16 px. El núcleo horizontal blanco ya sugiere el aro.<br><span class="bad"><b>−</b></span> La lectura «baloncesto» es sutil: sin el wordmark, puede leerse solo como galaxia.</p></div>
+    </article>
+    <article class="card">
+      <div class="stage"><img class="app" src="app-icons/shotcoach-b-aros-app-icon.svg" alt="App icon B"><img class="sym" src="symbols/shotcoach-b-aros-symbol.svg" alt="Símbolo B"></div>
+      <div class="body"><span class="tag">B</span><div class="name">Entrada al aro</div>
+        <p class="desc">El balón es el disco de la galaxia (mismo degradado rosa→violeta→índigo, con las costuras del balón) entrando en la elipse del aro, que hereda la perspectiva de la órbita Andromeda. La trayectoria llega punteada.</p>
+        <p class="pros"><b>+</b> La más literal y legible sin texto: balón + aro + arco se entienden al instante.<br><span class="bad"><b>−</b></span> Es la más «app de deporte» genérica; la firma Andromeda queda solo en la chispa y el degradado.</p></div>
+    </article>
+    <article class="card">
+      <div class="stage"><img class="app" src="app-icons/shotcoach-c-parabola-app-icon.svg" alt="App icon C"><img class="sym" src="symbols/shotcoach-c-parabola-symbol.svg" alt="Símbolo C"></div>
+      <div class="body"><span class="tag">C</span><div class="name">Parábola de datos</div>
+        <p class="desc">La trayectoria del tiro como puntos de tracking (lo que la app mide de verdad) descendiendo al aro; el balón dorado marca el ápice y una órbita fantasma −20° ata el conjunto a Andromeda.</p>
+        <p class="pros"><b>+</b> La más propia y técnica: es el rastro que pinta el overlay de la app. Muy distintiva.<br><span class="bad"><b>−</b></span> A 16 px los puntos se funden en una línea; necesita versión simplificada de favicon.</p></div>
+    </article>
+  </div>
+
+  <h2>02 · Wordmark y lockups — SHOTCOACH + sello ANDROMEDA LAB</h2>
+  <p class="sub" style="margin:0 0 16px">Regla de la casa (Andromeda): nombre en Montserrat muy espaciado y sello <b>ANDROMEDA LAB</b> sin cápsula, en el acento de la galaxia (cian sobre oscuro, violeta sobre claro). «COACH» lleva el acento; «SHOT» la tinta del fondo.</p>
+  <div class="lockups">
+    <div class="lock dark"><div class="lockrow"><img src="symbols/shotcoach-a-orbita-symbol.svg" alt=""><div><div class="wordmark">SHOT<span class="coach">COACH</span></div><div class="seal">ANDROMEDA LAB</div></div></div></div>
+    <div class="lock light"><div class="lockrow"><img src="symbols/shotcoach-a-orbita-symbol.svg" alt=""><div><div class="wordmark">SHOT<span class="coach">COACH</span></div><div class="seal">ANDROMEDA LAB</div></div></div></div>
+    <div class="lock dark"><div class="lockrow"><img src="symbols/shotcoach-b-aros-symbol.svg" alt=""><div><div class="wordmark">SHOT<span class="coach">COACH</span></div><div class="seal">ANDROMEDA LAB</div></div></div></div>
+  </div>
+
+  <h2>03 · Tamaños — prueba de legibilidad (símbolo A)</h2>
+  <div class="sizes">
+    <figure><img src="symbols/shotcoach-a-orbita-symbol.svg" width="96" height="96" alt=""><figcaption>96 PX</figcaption></figure>
+    <figure><img src="symbols/shotcoach-a-orbita-symbol.svg" width="64" height="64" alt=""><figcaption>64 PX</figcaption></figure>
+    <figure><img src="symbols/shotcoach-a-orbita-symbol.svg" width="32" height="32" alt=""><figcaption>32 PX · HEADER</figcaption></figure>
+    <figure><img src="symbols/shotcoach-a-orbita-symbol.svg" width="16" height="16" alt=""><figcaption>16 PX · FAVICON</figcaption></figure>
+    <p class="lbl">A 16 px la galaxia sigue leyéndose; el balón dorado y la estela desaparecen. Para favicon se entrega corte simplificado (galaxia + chispa, sin estela), como ya hace Andromeda LAB con su <code>favicon.svg</code>.</p>
+  </div>
+
+  <h2>04 · Paleta adaptada — del azul de club CB Prat a Andromeda v3</h2>
+  <div class="ramp">
+    <div class="chip" style="background:#f4f1ff;color:#43199b">brand-50<br><b>#F4F1FF</b></div>
+    <div class="chip" style="background:#e9e2ff;color:#43199b">brand-100<br><b>#E9E2FF</b></div>
+    <div class="chip" style="background:#d5c6ff;color:#43199b">brand-200<br><b>#D5C6FF</b></div>
+    <div class="chip" style="background:#b79bff;color:#160f33">brand-300<br><b>#B79BFF</b></div>
+    <div class="chip" style="background:#946bff;color:#fff">brand-400<br><b>#946BFF</b></div>
+    <div class="chip" style="background:#7c4dff;color:#fff">brand-500<br><b>#7C4DFF</b></div>
+    <div class="chip" style="background:#6535e0;color:#fff">brand-600 · Nebula<br><b>#6535E0</b></div>
+    <div class="chip" style="background:#5426c2;color:#fff">brand-700<br><b>#5426C2</b></div>
+    <div class="chip" style="background:#43199b;color:#fff">brand-800<br><b>#43199B</b></div>
+    <div class="chip" style="background:#160f33;color:#e9e2ff">brand-900 · Dust<br><b>#160F33</b></div>
+    <div class="chip" style="background:#060814;color:#e9e2ff;border:1px solid #35406a">brand-950 · Cosmic Void<br><b>#060814</b></div>
+  </div>
+  <div class="ramp" style="margin-top:10px">
+    <div class="chip" style="background:#2b59ff;color:#fff">Astral Cobalt<br><b>#2B59FF</b></div>
+    <div class="chip" style="background:#5cd6ff;color:#160f33">Ion Cyan<br><b>#5CD6FF</b></div>
+    <div class="chip" style="background:#e066ff;color:#160f33">Orchid Pulse<br><b>#E066FF</b></div>
+    <div class="chip" style="background:#ffc247;color:#160f33">Core Gold (solo balón/récords)<br><b>#FFC247</b></div>
+  </div>
+  <table style="margin-top:18px">
+    <tr><th>Uso en ShotCoach hoy</th><th>Club CB Prat (actual)</th><th>Andromeda LAB (propuesto)</th></tr>
+    <tr><td>Botón primario / acento de marca</td><td><code>brand-600 #0054A6</code></td><td><code>#6535E0</code> Nebula Primary (blanco 6,3:1)</td></tr>
+    <tr><td>Chrome sólido / cabecera</td><td><code>#0054A6</code></td><td><code>#060814</code> Cosmic Void</td></tr>
+    <tr><td>Foco visible</td><td><code>brand-500 #0B63B6</code></td><td><code>#7C4DFF</code> (oscuro: <code>#B79BFF</code>)</td></tr>
+    <tr><td>Chip de marca «Andromeda LAB»</td><td><code>brand-50 / brand-700</code> azul</td><td><code>#F4F1FF / #5426C2</code> (oscuro <code>#B79BFF</code> sobre <code>#160F33</code>)</td></tr>
+    <tr><td>Canvas oscuro / overlays de vídeo</td><td><code>#05080F</code> / <code>#09090B</code></td><td><code>#060814</code> Cosmic Void · superficie <code>#0D1226</code></td></tr>
+    <tr><td>Estela del balón en directo</td><td>Naranja cálido de detección</td><td>Gradiente Ion Cyan → Nebula con núcleo blanco (a validar sobre parquet)</td></tr>
+    <tr><td>Canvas claro</td><td>Neutro <code>#FAFAFA</code></td><td>Lavanda LAB: tinte brand-500 18% sobre blanco · tinta <code>#0B1023</code></td></tr>
+    <tr><td>Semántica (encistellat / fallat, zonas)</td><td>Verde / ámbar / rojo</td><td><b>Sin cambio</b>: es significado, no marca. El mapa de zonas conserva su escala.</td></tr>
+  </table>
+  <p class="note">Tipografía: Montserrat continúa como voz de marca (wordmark y titulares 600–700 con tracking −0,015em, como en <code>andromeda-lab.css</code>), pero servida <b>self-hosted</b> desde <code>/fonts</code> en vez de Google Fonts. Barlow se queda en el PDF/match (impresión), no en la identidad de app.</p>
+
+  <h2>05 · En contexto — así quedaría la UI actual con la propuesta A</h2>
+  <div class="mocks">
+    <div class="mock light">
+      <div class="capsule"><img src="symbols/shotcoach-a-orbita-light-symbol.svg" alt=""><div><div class="t1">ShotCoach</div><div class="t2">Sessió de tir</div></div><span class="badge">Andromeda LAB</span></div>
+      <p class="note" style="color:#5a5779">La cápsula flotante actual no cambia de estructura: cambian símbolo, badge y focos a la rampa violeta. El lavado radial del fondo pasa de azul de club a tinte Nebula.</p>
+    </div>
+    <div class="mock">
+      <div style="font-size:13px;font-weight:700">Pantalla de grabación (HUD)</div>
+      <div class="hudmock"><span class="dot"></span><span>04:12</span><span style="color:#a9b4d0">Tirs <b style="color:#fff">23</b></span><span class="pct">57%</span><span class="score">13</span></div>
+      <p class="note">Los overlays ya son casi Cosmic Void (<code>#05080F</code> al 68%): con Andromeda pasan a <code>#060814</code> sin tocar layout. El % deja el azul club y toma Ion Cyan.</p>
+    </div>
+  </div>
+
+  <h2>06 · Versión modo claro — misma silueta, dos tintas</h2>
+  <p class="sub" style="margin:0 0 16px">La variante clara sigue la receta oficial <code>andromeda-lab-symbol-light.svg</code>: disco sin centro blanco/rosa, núcleo sólido <code>#5426C2</code>, anillo a Cobalt Deep <code>#1E40D6</code> y chispa violeta→Ion Deep. Sin matices nuevos: el balón dorado y los puntos de estela solo profundizan un paso. Cada superficie usa la suya (sesión: <code>dark:</code>; match: <code>[data-theme]</code>).</p>
+  <div class="lockups">
+    <div class="lock dark"><img src="symbols/shotcoach-a-orbita-symbol.svg" width="72" height="72" alt=""><div style="font-size:10px;letter-spacing:.24em;color:#9aa6c4">SOBRE COSMIC VOID · OSCURA</div></div>
+    <div class="lock" style="background:#f2edff"><img src="symbols/shotcoach-a-orbita-light-symbol.svg" width="72" height="72" alt=""><div style="font-size:10px;letter-spacing:.24em;color:#5a5779">SOBRE LAVANDA LAB · CLARA</div></div>
+    <div class="lock" style="background:#ffffff"><img src="symbols/shotcoach-a-orbita-light-symbol.svg" width="72" height="72" alt=""><div style="font-size:10px;letter-spacing:.24em;color:#5a5779">SOBRE BLANCO · CLARA</div></div>
+  </div>
+
+  <footer><b>Resolución:</b> elegida y aplicada la <b>A · La órbita del tiro</b> en versión oscura y clara. Símbolo y app-icon en <code>public/brand/</code>, PNG PWA en <code>public/icons/</code>, rampa en <code>styles.css</code> + <code>tokens.css</code>, match/PDF a la misma rampa y PDF con el nuevo logo incrustado. Las rutas B y C quedan como alternativas en <code>symbols/</code>.</footer>
+</body>
+</html>

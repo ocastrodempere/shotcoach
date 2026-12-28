@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ShotCoach proposal b-aros">
+  <defs>
+    <linearGradient id="b-arc" gradientUnits="userSpaceOnUse" x1="10" y1="34" x2="40" y2="10">
+      <stop offset="0" stop-color="#5CD6FF"/><stop offset=".55" stop-color="#7C4DFF"/><stop offset="1" stop-color="#B79BFF"/>
+    </linearGradient>
+    <linearGradient id="b-rim" gradientUnits="userSpaceOnUse" x1="18" y1="44" x2="48" y2="44">
+      <stop offset="0" stop-color="#7C4DFF"/><stop offset=".55" stop-color="#2B59FF"/><stop offset="1" stop-color="#5CD6FF"/>
+    </linearGradient>
+    <radialGradient id="b-ball" cx=".38" cy=".3" r=".9">
+      <stop offset="0" stop-color="#FFF6E9"/><stop offset=".22" stop-color="#F5D3E8"/><stop offset=".42" stop-color="#B576DE"/><stop offset=".65" stop-color="#5F3FC0"/><stop offset="1" stop-color="#252878"/>
+    </radialGradient>
+    <linearGradient id="b-star" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#DFF9FF"/><stop offset=".55" stop-color="#AEEBFF"/><stop offset="1" stop-color="#6FD8FF"/>
+    </linearGradient>
+    <clipPath id="b-clip"><circle cx="33" cy="26" r="12"/></clipPath>
+  </defs>
+  <path d="M9 36C13 16 24 9 34 13" fill="none" stroke="url(#b-arc)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0.1 6.8"/>
+  <ellipse cx="33" cy="44" rx="15" ry="5" fill="#060814" fill-opacity=".38"/>
+  <circle cx="33" cy="26" r="12" fill="url(#b-ball)"/>
+  <g clip-path="url(#b-clip)" fill="none" stroke="#FFFFFF" stroke-opacity=".88" stroke-width="2">
+    <path d="M33 12V40"/>
+    <path d="M21 26H45"/>
+    <ellipse cx="33" cy="26" rx="5.5" ry="12"/>
+    <path d="M23.5 16.5C28 21 28 31 23.5 35.5"/>
+    <path d="M42.5 16.5C38 21 38 31 42.5 35.5"/>
+  </g>
+  <ellipse cx="33" cy="44" rx="15" ry="5" fill="none" stroke="url(#b-rim)" stroke-width="3.4"/>
+  <path d="M26 47.5L24.5 53M33 49V54.5M40 47.5L41.5 53" stroke="#2B59FF" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M49.85 7.05Q50.19 11.51 54.35 11.85Q50.19 12.19 49.85 16.65Q49.51 12.19 45.35 11.85Q49.51 11.51 49.85 7.05Z" fill="url(#b-star)" transform="translate(2 -1) scale(.82)" transform-origin="49.85 11.85"/>
+</svg>

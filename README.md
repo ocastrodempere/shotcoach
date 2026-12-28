@@ -1,153 +1,115 @@
 # ShotCoach
 
-Basketball shot analysis for coaches and players: shot mechanics, trajectory arc,
-per-shot review and full-match analytics from a single camera. The whole stack —
-video pipeline, HTTP server and both web apps — is written in Rust.
+Shooting-technique measurement for basketball coaches: shot mechanics, trajectory arc, and per-shot review from a single camera.
 
-## Architecture
+## Product goal
 
-Cargo workspace with five crates:
+A player arrives at the gym, taps their phone on an NFC tag, and the ShotCoach
+web app opens with their session ready to start. Starting the session starts
+the venue camera recording; the local computer processes each shot as it
+happens. On their phone the player can follow their progression live, see
+their shot map, review the clip of every shot, and export clips and metrics
+to their device.
 
-| Crate | What it does |
-| --- | --- |
-| `crates/shotcoach-version` | Single source of truth for the app version, git SHA, build date and dataset schema ids (`shotcoach.match.v1`, `shotcoach.session.v1`). |
-| `crates/shotcoach-core` | Video decoding (FFmpeg CLI), ball detection (BallNet PTZ / D-FINE / YOLOv8n ONNX or HSV colour), flight tracking, 3D reconstruction, match pipeline (shots, zones, parabola metrics, xFG, streaks, actions, clips) and session pipeline (makes/misses, annotated clips). |
-| `crates/shotcoach-server` | Axum HTTP server: match analysis (`/`, `/match`, `/api/match/*`), session demo (`/session`, `/upload`, `/results/{id}`), static frontend hosting and `/api/version`. |
-| `crates/shotcoach-web-session` | Leptos/WebAssembly session app (Catalan UI): device camera recording, live shot detection, session modes, records, audio alerts, shot map and PNG/JSON export. |
-| `crates/shotcoach-web-match` | Leptos/WebAssembly match app (Spanish UI): upload + calibration, live progress with partial results, replay with 3D court, 2D shot map, percentages, streaks, plays, review editor, JSON/CSV/PDF exports (full match report and filtered actions) and clip ZIP. |
+Later analytics, to be defined: streak detection, hot/cold stretches, and
+shooting-mechanics trends over time.
 
-Static assets (CSS, fonts, icons, brand, sample match) live in `public/` and
-`web/`; `scripts/build-web.sh` compiles both WebAssembly frontends with
-`wasm-bindgen` and assembles `dist/`.
+## What it will do
 
-## Requirements
+- Measure the shot arc (parabola) and entry angle from tracked ball flight
+- Detect the shooter and quantify mechanics at release (elbow, knee, torso angles)
+- Draw the arc over the video and let coaches review every shot
+- Browse shots one by one, separated into makes and misses, with percentages
+- Export shooting sessions and build shot maps per player
 
-- Rust (stable, 2021 edition) and the `wasm32-unknown-unknown` target
-- `wasm-bindgen-cli` matching the `wasm-bindgen` crate version
-- `ffmpeg` and `ffprobe` in `tools/` (gitignored) or on `PATH`
-- Bundled ONNX models in `models/` (nothing to download):
-  - `ballnet-ptz.onnx` — camera-specific PTZ ball model (`ballnet`/`ptz`; default `auto`)
-  - `dfine-s-ball-fp16.onnx` — D-FINE basketball: ball, hoop and person
-  - `yolov8n.onnx` — YOLOv8n ball detector
-- Bundled ONNX Runtime in `runtime/` (`onnxruntime.dll` on Windows). It is
-  loaded automatically; `ORT_DYLIB_PATH` can still override it. Models can also
-  be overridden with `ballnetModelPath`, `dfineModelPath` or `modelPath`, and
-  `models/` or `data/models/` are searched automatically.
+Competitive features for coaches — shared challenges and leaderboards across sessions — are planned for a later stage.
 
-## Build and run
+## Demo: record a session, upload it, review makes and misses
 
-```sh
-# Server + web frontends into dist/
-bash scripts/build.sh
+Session mode: upload one whole shooting-session recording to the local demo
+server. The computer scans it for ball flights, cuts one annotated clip per
+shot (tracked trajectory plus fitted parabola), classifies each shot against
+the configured rim position, and the result page lists makes and misses in
+separate sections, each with its clip and metrics. Processing is
+asynchronous, not real-time.
 
-# Run the server (defaults: HOST=0.0.0.0 PORT=8000 SHOTCOACH_DATA=data SHOTCOACH_DIST=dist)
-./target/release/shotcoach
-```
-
-Open:
-
-- `http://localhost:8000/` — redirects to the match analysis app
-- `http://localhost:8000/match` — match analysis app (upload a full match video)
-- `http://localhost:8000/session` — session app (record or upload a shooting session)
-- `http://localhost:8000/api/version` — version and build info
-
-Environment variables:
-
-- `SHOTCOACH_DATA` — data directory (default `data`)
-- `SHOTCOACH_DIST` — frontend bundle directory (default `dist`)
-- `SHOTCOACH_RIM` — rim calibration for the session demo (`x,y` fractions, several separated by `;`)
-- `SHOTCOACH_MODEL` — path to the YOLO ONNX model
-- `HOST` / `PORT` — listen address (default `0.0.0.0:8000`)
-
-For access from a phone on mobile data, put the server behind Tailscale Serve
-(`tailscale serve --bg 8000`) instead of exposing it publicly: the demo has no
-authentication.
-
-## Match analysis app
-
-1. Upload a match video (fixed camera or PTZ tracking camera).
-2. Mark the hoop (centre and edge) and the four paint corners on a frame.
-3. Fill in match metadata, teams, rosters and analysis quality.
-4. Follow processing progress; partial results open automatically as soon as the
-   first shots are detected.
-5. Explore the tabs: **Partido** (replay with scoreboard, 3D court with camera
-   presets and orbit/zoom, timeline, shot detail and 3D parabola), **Mapa de
-   tiro** (zones, heat map, shot dots, zone table, shot profile, 3D shot view),
-   **Porcentajes** (team comparison, quarters, box score, play types), **Rachas**
-   (momentum chart, runs, player streaks, droughts), **Jugadas** (filterable
-   play-by-play, clip preview, PDF/CSV/JSON export, clips ZIP) and **Datos**
-   (full match report PDF, full JSON export, shots CSV, play-by-play CSV, box
-   score CSV).
-6. **Revisar jugadas** lets you assign team, player, shot type, outcome and play
-   type; saving recomputes score, quarters, percentages, xFG and exports. The
-   PDF report includes cover, scoreboard, quarter splits, team comparison, shot
-   map with zones and profile, box score, full shot list and notes; filtered
-   actions PDFs paginate play-by-play by quarter.
-
-## Session app
-
-Record a shooting session from the device camera (or upload a recording to the
-demo page). The app guides camera placement, detects the hoop and the ball
-trail, counts makes and misses automatically, supports session modes (free,
-fixed attempts, target makes, streak, timed, buzzer, points target, zone
-circuit, duel), keeps personal records in local storage, plays synthesised
-audio alerts and spoken tallies, and shows a shot map with PNG and JSON export.
-
-## Versioning
-
-- The version lives once in the workspace `Cargo.toml` (`[workspace.package]
-  version`) and is inherited by every crate.
-- `shotcoach-version` embeds the version, short git SHA and UTC build date at
-  compile time (`build.rs`) and exposes `info()`, `version_string()`, `short()`
-  and `info_json()`.
-- The server exposes `GET /api/version`:
-  `{"name":"ShotCoach","version":"0.1.0","schema":"shotcoach.match.v1","gitSha":"…","buildDate":"…"}`.
-- Both web apps show the version in their UI; the match JSON export includes
-  `schema` and `app: {name, version}`; the session JSON export includes
-  `schema` and `app`.
-- `scripts/version.sh` prints the current version with git info.
-- `scripts/bump-version.sh <x.y.z>` bumps the workspace version, opens a new
-  `CHANGELOG.md` section and updates the compare links.
-- Changes are documented in [CHANGELOG.md](CHANGELOG.md) (Keep a Changelog,
-  Semantic Versioning).
-
-## Tests
+On the computer:
 
 ```sh
-cargo test --workspace --release
+uv venv --python 3.12 .venv
+uv pip install -p .venv -e ".[dev]"
+SHOTCOACH_RIM="0.553,0.396;0.166,0.525" .venv/bin/shotcoach   # rim x,y fractions, optional
 ```
 
-- `shotcoach-core`: image ops, actions, camera tracking, match pipeline,
-  session pipeline (synthetic clips generated on the fly).
-- `shotcoach-server`: session upload/results, match upload/dataset, frame
-  extraction, clips and ZIP export, validation and version endpoint.
-- `shotcoach-web-match`: match analytics, court geometry (2D and 3D), export
-  builders (JSON/CSV/PDF), PDF layout and asset tests.
-- `shotcoach-web-session`: session logic, modes, records, guidance, ball
-  detection, trail, shot map, overlay, audio and analysis helpers.
-- `shotcoach-version`: version metadata consistency.
+`SHOTCOACH_RIM` calibrates the hoops visible in the recording (one hoop as
+`x,y`, or several separated by `;`). Without it, shots are listed as
+unclassified. The ball detector is a YOLOv8n ONNX model: place it at
+`data/models/yolov8n.onnx` (or set `SHOTCOACH_MODEL`) to enable it, e.g.
+`curl -L -o data/models/yolov8n.onnx https://huggingface.co/salim4n/yolov8n-detect-onnx/resolve/main/yolov8n-onnx-web/yolov8n.onnx`.
+Without the file, a colour-based HSV detector is used — not reliable on
+wooden courts, where floor and ball share hue.
 
-## Performance
+For access from anywhere (phone on mobile data or any Wi-Fi), install
+Tailscale on the computer and on the phone under the same account, then:
 
-The Rust pipeline replaces the previous Python implementation. Measured on the
-same machine (32 cores, RTX 3070 Ti, release builds):
+```sh
+tailscale serve --bg 8000
+```
 
-| Workload | Python | Rust | Speed-up |
-| --- | --- | --- | --- |
-| Match analysis, 60 s 1080p clip | 36.6 s | 3.0 s | ~12× |
-| Session analysis, 30 s 960×540 clip | 2.6 s | 1.6 s | ~1.6× |
-| Full 528 s 1080p match (estimated from 60 s clip) | ~322 s | ~26.5 s | ~12× |
+Tailscale prints a private `https://<machine>.<tailnet>.ts.net` URL. Open it
+on the phone, record a session with the normal camera app, and upload the
+file. Processing runs on the computer; the result page refreshes itself.
 
-Decoding is the floor: reading the 60 s clip costs ~2.9 s of CPU (or ~2.6 s
-with CUDA decode), so further gains depend on decode throughput rather than the
-analysis code. The match pipeline in fixed-camera mode scans the original video
-directly (no intermediate `work.mp4` transcode).
+Never expose this demo directly to the public internet (no port forwarding):
+it has no authentication. Tailscale Serve keeps it inside your tailnet.
 
-## Known limitations
+```sh
+.venv/bin/pytest   # synthetic tests: pipeline, session split make/miss, server page
+```
 
-- Shots are inferred from ball flight and geometry relative to the calibrated
-  hoop; team, player, play type and free throws are assigned in the review
-  editor. Rebounds, fouls and turnovers are not invented.
-- Camera access requires a secure context (`localhost` or HTTPS).
-- The session app's automatic hoop check is a colour/shape heuristic; manual
-  rim calibration is available when it misses.
+Known limitations of the demo: shots are detected from ball flight only (no
+pose/mechanics yet), make/miss needs rim fractions for the specific recording
+setup, and long 4K sessions take minutes to scan because decoding dominates.
+
+## Local web app (v0)
+
+React + Vite + TypeScript app for recording a shooting session from the device camera.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (default `http://localhost:5173`) and allow camera access. Flow: choose the device camera → follow the on-screen placement guide until the camera is steady and the hoop is detected → record while the app counts `Encistellat` / `Fallat` shots automatically (manual buttons stay available as fallback/correction) → download the video and the session JSON (shot events with timestamps) on the same device. Entering camera setup requests fullscreen with landscape orientation lock where the browser supports it (Android Chrome); outside that support the setup screen keeps its portrait warning as a fallback.
+
+Notes:
+
+- The app ships a web app manifest, icons and a minimal service worker: on iPhone use Safari → Share → Add to Home Screen to launch it standalone without Safari's top bar; on desktop Chrome/Edge install it from the browser menu. It is not offline-capable yet; the server must stay reachable.
+- The setup screen renders as a full-viewport camera view (preview filling the screen, guide and compact status overlaid, app header hidden) and requests browser fullscreen on entry. It samples the live preview ~10x/s and unlocks `Començar` only when the camera has stayed steady for 2 s and a hoop candidate has been tracked in the `Arc i cèrcol` zone. The full checklist and camera restart live behind the help button. The automatic hoop check is a colour/shape heuristic, so it can miss small or washed-out rims on real footage; `Ajustar aro` lets the user tap the rim centre and then the rim edge on the preview to calibrate the rim ellipse manually (16:9 side-view proportions), and `Continuar igual` is always offered as a manual override so a false negative never blocks a session.
+- The pavilion camera option is shown as **Próximamente** (coming soon, centre court only) and is not active in v0.
+- Automatic shot detection runs during recording when the setup screen confirmed the hoop (automatically or manually with `Ajustar aro`). Setup calibrates the rim ellipse; recording samples the preview at ~30 Hz on a 640 px-wide canvas and runs an on-device pipeline tuned on phone footage: proportional warm-orange colour gate over connected components + per-component motion fraction against an adapting background (rejects brick walls, parquet and skin) and an area cap (rejects a close foreground person) → multi-track constant-velocity association with short gap expiry → rim-geometry classifier that scans local apexes above the rim, walks back to the release, follows the descent to the first sample below the rim and decides made (`|x − cx| ≤ 0.85·rx` at the rim row) or miss; a ball lost while descending at the rim counts as made when the track ends (lost in the net), and a 1.2 s refractory cooldown stops double counts. Each flight adds a `made` or `miss` event with its normalised release point, updates the live tally and shows `Tir detectat: encistellat!` or `Tir detectat: fallat!`. It only reads the preview, so the `MediaRecorder` recording is unaffected. Manual `Encistellat` / `Fallat` / `Desfer l'últim` stay for fallback and correction; `Continuar igual` without a rim runs the session manual-only. Limits: the camera must stay fixed, automatic hoop detection may need the manual `Ajustar aro` calibration on small rims, and severe occlusion or unusual lighting can cause misses or false events; `BallDetector` is the isolated swap-in point for a trained single-class ball model.
+- Session modes (chosen on the start screen): **Lliure** (open-ended), **Intentos fixes** (ends after N shots), **Objectiu d'encerts** (ends after N makes), **Ratxa** (N consecutive makes; a miss resets), **Per temps** (ends when the timer runs out), **Fins a fallar** (ends at the first miss), **Contrarellotge** (N makes against the clock), **Objectiu de punts** (2 points inside the arc, 3 beyond it, estimated from the shot-map projection), **Circuit de zones** (made shots in N different zones) and **Duel A contra B** (turn-based, first to N makes). The chosen mode shows its progress in the recording HUD and finishes the session automatically when its goal ends; the summary states the verdict per mode. Personal records per mode are kept in the browser's local storage and shown on the start screen and in the summary. The live preview also paints the ball trajectory as a diffuse Ion Cyan-to-Nebula trail that stays and fades for 2 s after each classified shot (preview only — the downloaded video stays clean).
+- Audio alerts are configured in camera setup (speaker button): an optional synthesised sound per shot (separate preset for makes and misses, with previews) and an optional spoken tally report every N shots (defaults: sound on with swish/thud, report every 50). All audio is generated on-device with WebAudio + the system voices, so it is free and needs no audio assets. During recording, **Aturar àudio** cancels any spoken report and silences alerts for the rest of the session.
+- After the session, `Resum` shows an interactive **Mapa de tirs** on the CB Prat Lab half-court template (`/mitjaPistaNoLogo.webp`) with the club's 11 shooting zones, colour scale (< 50% red, 50–70% amber, > 70% green) and percentage + made/attempts per zone. Tapping or hovering a zone or shot dot shows its detail; shot dots can be dragged to correct their court position. For distances, the user selects a detected shot as the **reference** and its known distance (free throw 4.6 m, three-point line 6.75 m, half court 12.4 m or a custom value); the remaining shots are projected from the vector between the rim and that reference shot (inside the 6.75 m three-point line, points scale from rim to the drawn arc; longer shots extend from the arc toward the half-court line). Without a reference the rim size gives an orientative scale (all shots on the central axis). Manual button shots have no position and are excluded from the map (a note says how many). `Descarregar PNG` exports a 1448×1086 shot map with the zones, shot dots, percentages and totals. The projection assumes a fixed side/oblique camera; lateral placement is approximate, which is why the dots can be dragged.
+- Browsers only allow camera access from secure contexts such as `localhost`. Testing from a phone over the LAN IP address over plain HTTP will be blocked until a local HTTPS setup is added.
+
+Checks: `npm test`, `npm run typecheck`, `npm run build`.
+
+### Reference phone video (IMG_1821.MOV)
+
+The detection pipeline was tuned and validated on `data/videos/IMG_1821.MOV` (3840×2160 phone side view, 430 s): it finds **46 shots — 24 made, 22 missed (52%)** and ignores a person walking close to the camera (area cap). The regression test `src/lib/phoneFootage.test.ts` replays the candidates extracted from that video at 640×360 / 30 Hz through the TypeScript `LiveShotTracker` and asserts the 46 / 24 / 22 result. The annotated MP4 with the web-app HUD (`tirs / encistellats`, percentage, `Tir detectat: encistellat!` / `fallat!` notices) is rendered locally to `data/output/IMG_1821_overlay.mp4` (gitignored, like the source video), 1280×720 @ 30 fps H.264 + AAC.
+
+## Status
+
+Early development. This is a clean-room implementation built from published
+research and permissively licensed components only; no code is copied from
+unlicensed repositories (the GitHub `shot-tracker` project informed the
+architecture and metric set, but has no licence, so its code is not reused).
+The shot map reuses the CB Prat Lab half-court template, zone geometry and
+colour scale from the club's own repository.
+
+## Working footage
+
+Best results come from a fixed side view close to the shooter: phone on a
+tripod, landscape, shooter and full arc in frame, 60 fps when available.
+Whole-court wide shots make the ball small and detection unreliable.
