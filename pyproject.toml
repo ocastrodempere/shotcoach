@@ -33,7 +33,6 @@ where = ["src"]
 constraint-dependencies = [
     "numpy>=2",
     "opencv-python-headless>=5",
-    "pytest<9",
     "fastapi<0.169",
     "uvicorn<0.58",
     "onnxruntime<1.32",
