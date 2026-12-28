@@ -25,6 +25,22 @@ shotcoach = "shotcoach.server:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.uv]
+# Baseline caps for the pinned lockfile: each later dependency PR relaxes
+# exactly one cap (groups C/D of the 2026-12-28 dependency audit).
+# numpy/opencv stay at the green combo: opencv<5 fails the synthetic match
+# tests (4.11 and 4.12, any numpy) and opencv>=5 requires numpy>=2.
+constraint-dependencies = [
+    "numpy>=2",
+    "opencv-python-headless>=5",
+    "pytest<9",
+    "fastapi<0.169",
+    "uvicorn<0.58",
+    "onnxruntime<1.32",
+    "httpx<0.29",
+    "python-multipart<0.0.37",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
