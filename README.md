@@ -33,12 +33,25 @@ the configured rim position, and the result page lists makes and misses in
 separate sections, each with its clip and metrics. Processing is
 asynchronous, not real-time.
 
-On the computer:
+On the computer, create the environment and install the demo and test dependencies:
 
 ```sh
 uv venv --python 3.12 .venv
 uv pip install -p .venv -e ".[dev]"
+```
+
+Start the server on macOS or Linux:
+
+```sh
 SHOTCOACH_RIM="0.553,0.396;0.166,0.525" .venv/bin/shotcoach   # rim x,y fractions, optional
+```
+
+On Windows (PowerShell), set the optional rim coordinates for the current
+session, then run the executable from `Scripts`:
+
+```powershell
+$env:SHOTCOACH_RIM = "0.553,0.396;0.166,0.525"
+.\.venv\Scripts\shotcoach.exe
 ```
 
 `SHOTCOACH_RIM` calibrates the hoops visible in the recording (one hoop as
@@ -63,8 +76,16 @@ file. Processing runs on the computer; the result page refreshes itself.
 Never expose this demo directly to the public internet (no port forwarding):
 it has no authentication. Tailscale Serve keeps it inside your tailnet.
 
+Run the synthetic tests (pipeline, session split, makes and misses, server page):
+
 ```sh
-.venv/bin/pytest   # synthetic tests: pipeline, session split make/miss, server page
+# macOS or Linux
+.venv/bin/pytest
+```
+
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\pytest.exe
 ```
 
 Known limitations of the demo: shots are detected from ball flight only (no
