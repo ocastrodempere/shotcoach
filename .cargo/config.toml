@@ -1,0 +1,8 @@
+# ort's prebuilt macOS binaries are built for macOS 13.4; Rust's default
+# deployment target (11.0) fails to link against them. Pin the minimum
+# version per Apple target so local and CI builds agree.
+[target.aarch64-apple-darwin]
+rustflags = ["-C", "link-arg=-mmacosx-version-min=13.4"]
+
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "link-arg=-mmacosx-version-min=13.4"]
