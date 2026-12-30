@@ -13,6 +13,21 @@ use std::sync::{Arc, Mutex};
 use tauri::{path::BaseDirectory, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_updater::UpdaterExt;
 
+// shortcut: stub for the availability helper ort's prebuilt CoreML objects
+// reference; the current macOS SDK no longer exports it. We require
+// macOS 13.4 (.cargo/config.toml), so "at least" is always true there.
+// Remove when ort ships binaries linked against a current SDK.
+#[cfg(target_os = "macos")]
+#[no_mangle]
+pub unsafe extern "C" fn __isPlatformVersionAtLeast(
+    _platform: i32,
+    _major: u32,
+    _minor: u32,
+    _patch: u32,
+) -> i32 {
+    1
+}
+
 /// `dist/` the server serves: env override, then the bundled resource,
 /// then the workspace build output used in development.
 fn resolve_dist(handle: &tauri::AppHandle) -> PathBuf {
