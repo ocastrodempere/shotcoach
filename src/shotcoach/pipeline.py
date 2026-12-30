@@ -134,11 +134,15 @@ def analyse_flight(run):
     a, b, _ = coef
     # Entry angle: direction of travel at the last point, degrees below
     # horizontal, positive while descending (image-space measurement).
+    # Measured along the direction of travel so a right-to-left flight reports
+    # the same angle as its mirror instead of the negated one (#22).
+    direction = 1.0 if xs[-1] >= xs[0] else -1.0
     slope_end = 2 * a * xs[-1] + b
-    entry_angle = math.degrees(math.atan2(slope_end, 1.0))
+    entry_angle = math.degrees(math.atan2(slope_end * direction, 1.0))
     if a > 0:  # opens upward in image coords -> vertex is the arc peak
         peak_x = -b / (2 * a)
-        peak_y = float(np.polyval(coef, peak_x)) if xs[0] <= peak_x <= xs[-1] else float(ys.min())
+        lo, hi = (xs[0], xs[-1]) if xs[0] <= xs[-1] else (xs[-1], xs[0])
+        peak_y = float(np.polyval(coef, peak_x)) if lo <= peak_x <= hi else float(ys.min())
     else:
         peak_x, peak_y = float(xs[ys.argmin()]), float(ys.min())
     curve = [
@@ -170,19 +174,20 @@ def process_video(input_path, output_path, metrics_path, detector=None) -> dict:
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
-    frames: list[np.ndarray] = []
+    # Pass 1: track the ball frame by frame. Frames are streamed and never
+    # kept in RAM (a 15 s 640x360 clip used to retain ~312 MB, #25).
     points: list[tuple[int, float, float]] = []
     idx = 0
     while True:
         ok, frame = cap.read()
         if not ok:
             break
-        frames.append(frame)
         centroid = (detector or detect_ball)(frame)
         if centroid is not None:
             points.append((idx, centroid[0], centroid[1]))
         idx += 1
     cap.release()
+    frame_count = idx
 
     # Light smoothing (3-tap mean) to kill centroid jitter before fitting.
     if len(points) >= 3:
@@ -202,7 +207,16 @@ def process_video(input_path, output_path, metrics_path, detector=None) -> dict:
         str(output_path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
     )
     point_at = {f: (x, y) for f, x, y in points}
-    for i, frame in enumerate(frames):
+    # Pass 2: re-open the clip and annotate while streaming, one frame at a time.
+    cap = cv2.VideoCapture(str(input_path))
+    if not cap.isOpened():
+        writer.release()
+        raise ValueError(f"Cannot open video: {input_path}")
+    i = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
         for curve in curves:
             pts = np.array(curve, dtype=np.int32).reshape(-1, 1, 2)
             cv2.polylines(frame, [pts], False, (0, 255, 255), 2)  # fitted parabola
@@ -216,10 +230,12 @@ def process_video(input_path, output_path, metrics_path, detector=None) -> dict:
                 cv2.putText(frame, f"arc {shot['entry_angle_deg']}deg", (10, 30),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
         writer.write(frame)
+        i += 1
+    cap.release()
     writer.release()
 
     metrics = {
-        "video": {"fps": round(float(fps), 2), "width": width, "height": height, "frames": len(frames)},
+        "video": {"fps": round(float(fps), 2), "width": width, "height": height, "frames": frame_count},
         "shots": shots,
         "tracked_frames": len(points),
     }
@@ -239,8 +255,14 @@ def classify_shot(shot: dict, video: dict, rim, rim_radius_frac: float = 0.045) 
     rims = [rim] if isinstance(rim, tuple) else list(rim)
     w, h = video["width"], video["height"]
     radius = rim_radius_frac * w
+    curve = shot["curve"]
+    if not curve:
+        return "unknown"
     peak_x = shot["arc_peak_x"]
-    descending = [(x, y) for x, y in shot["curve"] if x >= peak_x] or shot["curve"]
+    # Descending branch follows the direction the ball travels, so a
+    # right-to-left shot that passes through the rim counts as a make (#22).
+    direction = 1.0 if curve[-1][0] >= curve[0][0] else -1.0
+    descending = [(x, y) for x, y in curve if (x - peak_x) * direction >= 0] or curve
     for rx, ry in rims:
         cx, cy = rx * w, ry * h
         if min(math.hypot(x - cx, y - cy) for x, y in descending) <= radius:

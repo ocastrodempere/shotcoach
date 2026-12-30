@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "shotcoach"
 version = "0.1.0"
 description = "Shooting-technique measurement for basketball coaches"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=1.26",
@@ -17,6 +18,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+# `uv sync` installs dependency-groups by default, so `uv run pytest` works on a
+# clean checkout (the optional extra above only covers `pip install .[dev]`, #33).
+[dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27"]
 
 [project.scripts]

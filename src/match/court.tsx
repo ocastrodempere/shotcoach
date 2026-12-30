@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { parabolaCoefficients, type ShotEvent, type Side } from './analytics';
 import {
   CORNER_X,
@@ -590,6 +590,10 @@ export function CourtMap(props: CourtMapProps) {
   const focusRef = useRef(focus);
   focusRef.current = focus;
   const viewRef = useRef<CourtView | null>(null);
+  // Keyboard focus ring: arrow keys walk the shots, Enter/Space selects (#27).
+  const [keyId, setKeyId] = useState<string | null>(null);
+  const keyIdRef = useRef<string | null>(null);
+  keyIdRef.current = keyId;
 
   const ref = useCanvasLoop((ctx, W, H, now) => {
     const f = focusRef.current;
@@ -613,7 +617,15 @@ export function CourtMap(props: CourtMapProps) {
           pop = k <= 0 ? 0 : easeOutBack(k);
         }
         const pos = shotCourt(s);
-        drawDot(ctx, view.X(pos.x), view.Y(pos.z), s.outcome === 'made', 5.2 * scale, pop, s.id === selectedShotId);
+        drawDot(
+          ctx,
+          view.X(pos.x),
+          view.Y(pos.z),
+          s.outcome === 'made',
+          5.2 * scale,
+          pop,
+          s.id === selectedShotId || s.id === keyIdRef.current,
+        );
       }
     }
     if (showZones && showLabels) {
@@ -647,12 +659,43 @@ export function CourtMap(props: CourtMapProps) {
     if (best) onSelectShot(best);
   };
 
+  const selectable = (): ShotEvent[] => {
+    const f = focusRef.current;
+    return dotsRef.current.filter((s) => f === 'all' || s.team === f);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    if (!onSelectShot) return;
+    const list = selectable();
+    if (list.length === 0) return;
+    const idx = keyId ? list.findIndex((s) => s.id === keyId) : -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const next = idx < 0 ? (dir === 1 ? 0 : list.length - 1) : (idx + dir + list.length) % list.length;
+      setKeyId(list[next].id);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const shot = keyId ? list.find((s) => s.id === keyId) : list[0];
+      if (shot) onSelectShot(shot);
+    } else if (e.key === 'Escape') {
+      setKeyId(null);
+    }
+  };
+
   return (
     <canvas
       ref={ref}
       className={`court-map-canvas${focus !== 'all' ? ' focused' : ''}`}
-      aria-label={ariaLabel ?? 'Mapa de tiro: pista completa con dos aros, zonas y puntos de tiro'}
+      aria-label={
+        (ariaLabel ?? 'Mapa de tiro: pista completa con dos aros, zonas y puntos de tiro') +
+        (onSelectShot ? '. Usa las flechas para recorrer los tiros y Enter para seleccionarlo.' : '')
+      }
+      role={onSelectShot ? 'application' : 'img'}
+      tabIndex={onSelectShot ? 0 : undefined}
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      onBlur={() => setKeyId(null)}
       style={onSelectShot ? { cursor: 'pointer' } : undefined}
     />
   );

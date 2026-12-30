@@ -196,10 +196,10 @@ def test_clips_and_export_validation(job):
     assert client.get(f"/api/match/jobs/{job_id}/clips/s-001.webm").status_code == 200
 
     # job not finished -> 409, and status exposes shots/partial
-    server._set_match_status("pendingjob", "processing", stage="scan", progress=10.0, detail="x", shots=3, partial=True)
-    assert client.post("/api/match/jobs/pendingjob/clips", json={"ids": []}).status_code == 409
-    assert client.get("/api/match/jobs/pendingjob/export.zip").status_code == 409
-    pending = client.get("/api/match/jobs/pendingjob").json()
+    server._set_match_status("abcdef123456", "processing", stage="scan", progress=10.0, detail="x", shots=3, partial=True)
+    assert client.post("/api/match/jobs/abcdef123456/clips", json={"ids": []}).status_code == 409
+    assert client.get("/api/match/jobs/abcdef123456/export.zip").status_code == 409
+    pending = client.get("/api/match/jobs/abcdef123456").json()
     assert pending["shots"] == 3 and pending["partial"] is True
 
     done = client.get(f"/api/match/jobs/{job_id}").json()

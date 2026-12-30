@@ -84,3 +84,34 @@ describe('persistence', () => {
     expect(loadRecords(corrupt)).toEqual([]);
   });
 });
+
+describe('malformed entries (#35)', () => {
+  it('drops records that do not match the shape instead of crashing', () => {
+    const storage = memoryStorage();
+    const good = buildRecord({ type: 'intentos', target: 50 }, true, stats({ makes: 20 }), '2026-12-15T00:00:00Z');
+    const broken = JSON.stringify([
+      good,
+      null,
+      'nope',
+      { id: 'x' },
+      { ...good, id: '', at: '2026-12-15T00:00:00Z' },
+      { ...good, mode: 'unknown-mode' },
+      { ...good, metric: 'NaN' },
+      { ...good, direction: 'sideways' },
+      { ...good, counted: 'yes' },
+      { ...good, winner: 'C' },
+    ]);
+    storage.setItem('shotcoach-records-v1', broken);
+    const loaded = loadRecords(storage);
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0].id).toBe(good.id);
+    // The start screen reads bestForMode on these: must not throw.
+    expect(bestForMode(loaded, 'intentos')?.id).toBe(good.id);
+  });
+
+  it('ignores a non-array payload', () => {
+    const storage = memoryStorage();
+    storage.setItem('shotcoach-records-v1', JSON.stringify({ records: [] }));
+    expect(loadRecords(storage)).toEqual([]);
+  });
+});

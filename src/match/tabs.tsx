@@ -30,11 +30,10 @@ import {
   type Run,
   type Side,
 } from './analytics';
-import { exportZipUrl, postClips, type MatchMeta } from './api';
+import { postClips, postExportZip, type MatchMeta } from './api';
 import { CourtMap, type ZoneStatLite } from './court';
 import { Shot3DView } from './court3d';
 import { IconDownload, IconEye, IconFile, IconInfo, IconPlay, IconTarget, IconVideo } from './icons';
-import { buildActionsPdf, buildMatchReportPdf } from './pdf';
 import {
   Chip,
   EVENTS,
@@ -1333,9 +1332,11 @@ export function PlaysTab({
     playType === 'all' ? 'Tipo de jugada: todos' : `Tipo de jugada: ${playType}`,
   ].join(' · ');
 
-  const exportSelection = () => {
+  const exportSelection = async () => {
     if (filtered.length === 0) return;
     if (exportFormat === 'pdf') {
+      // Loaded on demand so the PDF assets stay out of the initial bundle (#24).
+      const { buildActionsPdf } = await import('./pdf');
       const report = buildActionsPdf(MATCH, filtered, 'Acciones filtradas', meta);
       onPreview({
         id: 'plays-pdf',
@@ -1392,18 +1393,18 @@ export function PlaysTab({
       for (let i = 0; i < ids.length; i += 60) {
         await postClips(jobId, ids.slice(i, i + 60));
       }
-      const res = await fetch(exportZipUrl(jobId, ids), { cache: 'no-store' });
-      if (!res.ok) {
-        let message = `Error ${res.status}`;
-        try {
-          const data = await res.json();
-          if (data && typeof data.error === 'string') message = data.error;
-        } catch {
-          /* not JSON */
-        }
-        throw new Error(message);
-      }
-      const blob = await res.blob();
+      // Send the live dataset so review corrections reach the ZIP (#34).
+      const blob = await postExportZip(
+        jobId,
+        {
+          schema: 'shotcoach.match.v1',
+          generatedAt: new Date().toISOString(),
+          match: MATCH,
+          events: EVENTS,
+          meta,
+        },
+        ids,
+      );
       if (!downloadBlob(`${slug}-acciones.zip`, blob)) throw new Error('No se pudo descargar el archivo');
     } catch (e) {
       setZipError(e instanceof Error ? e.message : 'No se pudieron preparar los clips');
@@ -1687,20 +1688,20 @@ export function DataTab({
     const shotsCsv = shotsToCsv(EVENTS, MATCH);
     const eventsCsv = eventsToCsv(EVENTS, MATCH);
     const boxCsv = boxScoreToCsv(EVENTS, MATCH);
-    const report = buildMatchReportPdf(MATCH, EVENTS, meta);
     const shots = EVENTS.filter(isShot);
     const slug = (MATCH.id || 'partido').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
     return [
       {
+        // The PDF is built on demand (dynamic import) so its fonts and images
+        // do not load with the match screen (#24).
         id: 'pdf',
         title: 'Informe del partido',
         format: 'PDF',
-        filename: report.filename,
+        filename: `${slug}-informe.pdf`,
         mime: 'application/pdf',
         content: '',
-        bytes: report.content,
         desc: 'Informe listo para imprimir o compartir: marcador, parciales, comparativa de equipos, mejores jugadores, mapa de tiro a pista completa, zonas, perfil, box score, listado de tiros y notas.',
-        meta: `${(report.content.length / 1024).toFixed(0)} KB, A4`,
+        meta: 'A4, se genera al descargar',
       },
       {
         id: 'json',
@@ -1745,6 +1746,52 @@ export function DataTab({
     ];
   }, [meta, dataVersion]);
 
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  const buildPdfItem = async (): Promise<ExportItem> => {
+    const { buildMatchReportPdf } = await import('./pdf');
+    const report = buildMatchReportPdf(MATCH, EVENTS, meta);
+    return {
+      id: 'pdf',
+      title: 'Informe del partido',
+      format: 'PDF',
+      filename: report.filename,
+      mime: 'application/pdf',
+      content: '',
+      bytes: report.content,
+      desc: 'Informe listo para imprimir o compartir: marcador, parciales, comparativa de equipos, mejores jugadores, mapa de tiro a pista completa, zonas, perfil, box score, listado de tiros y notas.',
+      meta: `${(report.content.length / 1024).toFixed(0)} KB, A4`,
+    };
+  };
+
+  const openExport = async (item: ExportItem) => {
+    if (item.id !== 'pdf') {
+      onPreview(item);
+      return;
+    }
+    setPdfBusy(true);
+    try {
+      onPreview(await buildPdfItem());
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
+  const downloadExport = async (item: ExportItem) => {
+    if (item.id !== 'pdf') {
+      if (item.bytes) downloadBytes(item.filename, item.bytes, item.mime);
+      else downloadText(item.filename, item.content, item.mime);
+      return;
+    }
+    setPdfBusy(true);
+    try {
+      const pdf = await buildPdfItem();
+      if (pdf.bytes) downloadBytes(pdf.filename, pdf.bytes, pdf.mime);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   const shots = EVENTS.filter(isShot);
   const players = MATCH.teams.home.roster.length + MATCH.teams.away.roster.length;
 
@@ -1778,17 +1825,19 @@ export function DataTab({
             <h3>{item.title}</h3>
             <p className="muted small">{item.desc}</p>
             <div className="export-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPreview(item)}>
-                <IconEye width={14} height={14} /> {item.bytes ? 'Vista previa' : 'Ver datos'}
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={pdfBusy && item.id === 'pdf'}
+                onClick={() => void openExport(item)}
+              >
+                <IconEye width={14} height={14} /> {item.bytes || item.id === 'pdf' ? 'Vista previa' : 'Ver datos'}
               </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() =>
-                  item.bytes
-                    ? downloadBytes(item.filename, item.bytes, item.mime)
-                    : downloadText(item.filename, item.content, item.mime)
-                }
+                disabled={pdfBusy && item.id === 'pdf'}
+                onClick={() => void downloadExport(item)}
               >
                 <IconDownload width={14} height={14} /> Descargar
               </button>

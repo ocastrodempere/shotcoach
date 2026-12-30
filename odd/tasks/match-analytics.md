@@ -1,6 +1,6 @@
 # match-analytics
 
-Plan para extraer todos los datos de un partido (tiros con parábola, porcentajes, rachas, marcador, box score y export) y visualizarlos en un dashboard interactivo. Demo adjunta: `demo-partido.html` (partido simulado CB Prat 78–72 CB L'Hospitalet, 144 tiros, 300 eventos).
+Plan para extraer todos los datos de un partido (tiros con parábola, porcentajes, rachas, marcador, box score y export) y visualizarlos en un dashboard interactivo. La especificación ejecutable es la app de partido del repositorio (`src/match/`: pestañas Partido, Mapa de tiro, Porcentajes, Rachas, Jugadas y Datos, con export JSON/CSV/PDF). La demo HTML autocontenida (`demo-partido.html`) que originó el plan no está versionada en este repositorio.
 
 ## Objetivo
 
@@ -56,4 +56,4 @@ Convertir la grabación de un partido (40 min FIBA, cámara fija o feed de progr
 
 ## Demo
 
-`demo-partido.html` (autocontenido, sin red): 6 vistas (Partido, Mapa de tiro, Porcentajes, Rachas, Jugadas, Datos), replay 3D con parábolas animadas (pista, aro y balón) y ficha del tiro en 3D, filtros, export JSON/CSV y simulación del pipeline en «Procesar vídeo». Datos del partido simulados con semilla fija; analítica, modelo de datos, export y UX reales.
+La demo original (`demo-partido.html`) no se conserva en el repositorio; sus 6 vistas se implementaron en `src/match/` (Partido, Mapa de tiro, Porcentajes, Rachas, Jugadas, Datos), con replay 3D con parábolas animadas, ficha del tiro en 3D, filtros y export JSON/CSV/PDF. Los tests sintéticos de `tests/test_match_*.py` generan el partido simulado con semilla fija.

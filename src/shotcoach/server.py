@@ -17,6 +17,7 @@ import csv
 import html
 import io
 import json
+import math
 import os
 import re
 import tempfile
@@ -76,19 +77,35 @@ CLIP_POST_SECONDS = 1.5
 MAX_CLIP_IDS = 60
 CLIP_NAME_RE = re.compile(r"^[a-z0-9-]+\.webm$")
 _CLIP_LOCK = threading.Lock()
+_SESSION_STATUS_LOCK = threading.Lock()
 
 app = FastAPI(title="ShotCoach demo")
 
 
 def _parse_rim():
+    """Parse SHOTCOACH_RIM ("x,y" or "x1,y1;x2,y2") and fail loudly if malformed."""
     raw = os.environ.get("SHOTCOACH_RIM", "").strip()
     if not raw:
         return None
     points = []
     for part in raw.split(";"):
-        x, y = part.split(",")
-        points.append((float(x), float(y)))
+        bits = part.split(",")
+        if len(bits) != 2:
+            raise ValueError(f"SHOTCOACH_RIM debe ser 'x,y' o 'x1,y1;x2,y2' (recibido {raw!r})")
+        try:
+            x, y = (float(b) for b in bits)
+        except ValueError as exc:
+            raise ValueError(f"SHOTCOACH_RIM tiene una coordenada no numérica: {part!r}") from exc
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError(f"SHOTCOACH_RIM tiene una coordenada no finita: {part!r}")
+        points.append((x, y))
     return points[0] if len(points) == 1 else points
+
+
+@app.on_event("startup")
+def _validate_startup_config():
+    """Fail at startup, not mid-job, when SHOTCOACH_RIM is malformed (#19)."""
+    _parse_rim()
 
 
 def _job_paths(job_id: str):
@@ -125,9 +142,31 @@ def _require_job_id(job_id: str) -> None:
 
 
 def _set_status(job_id: str, status: str, detail: str = ""):
+    # Written via a temp file + atomic replace so concurrent /api/jobs reads
+    # never observe a half-written JSON payload (#30).
     _, _, status_path = _job_paths(job_id)
     status_path.parent.mkdir(parents=True, exist_ok=True)
-    status_path.write_text(json.dumps({"id": job_id, "status": status, "detail": detail}))
+    text = json.dumps({"id": job_id, "status": status, "detail": detail})
+    tmp = status_path.with_name(f"{status_path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    with _SESSION_STATUS_LOCK:
+        tmp.write_text(text, encoding="utf-8")
+        for _ in range(25):
+            try:
+                tmp.replace(status_path)
+                return
+            except PermissionError:
+                time.sleep(0.02)
+        status_path.write_text(text, encoding="utf-8")
+        tmp.unlink(missing_ok=True)
+
+
+def _read_json(status_path: Path) -> dict | None:
+    """Read a JSON state file under the status lock; None when missing/unreadable."""
+    with _SESSION_STATUS_LOCK:
+        try:
+            return json.loads(status_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
 
 
 def _process(job_id: str):
@@ -165,8 +204,21 @@ dibuja la parábola de cada uno y los separa en aciertos y fallos. No es tiempo 
 
 @app.post("/upload")
 async def upload(background: BackgroundTasks, file: UploadFile = File(...)):
-    if not (file.filename or "").lower().endswith((".mp4", ".mov", ".m4v")):
-        return JSONResponse({"error": "expected an .mp4/.mov clip"}, status_code=400)
+    try:
+        _parse_rim()
+    except ValueError as exc:
+        return HTMLResponse(
+            f"<h1>Configuración inválida</h1><p>{html.escape(str(exc))}</p><p><a href='/session'>Volver</a></p>",
+            status_code=400,
+        )
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in VIDEO_EXTS:
+        return HTMLResponse(
+            "<h1>Vídeo no válido</h1>"
+            f"<p>Se esperaba un vídeo ({', '.join(VIDEO_EXTS)}).</p>"
+            "<p><a href='/session'>Volver</a></p>",
+            status_code=400,
+        )
     job_id = uuid.uuid4().hex[:12]
     src, _, _ = _job_paths(job_id)
     await _stream_to_disk(file, src)
@@ -179,9 +231,10 @@ async def upload(background: BackgroundTasks, file: UploadFile = File(...)):
 def job_status(job_id: str):
     _require_job_id(job_id)
     _, _, status_path = _job_paths(job_id)
-    if not status_path.exists():
+    payload = _read_json(status_path) if status_path.exists() else None
+    if payload is None:
         return JSONResponse({"error": "unknown job"}, status_code=404)
-    return JSONResponse(json.loads(status_path.read_text()))
+    return JSONResponse(payload)
 
 
 def _section(title: str, shots: list, color: str, job_id: str) -> str:
@@ -206,7 +259,9 @@ def result_page(job_id: str):
     manifest_path = job_dir / "manifest.json"
     if not status_path.exists():
         return JSONResponse({"error": "unknown job"}, status_code=404)
-    status = json.loads(status_path.read_text())
+    status = _read_json(status_path)
+    if status is None:
+        return JSONResponse({"error": "unknown job"}, status_code=404)
     if status["status"] != "done" or not manifest_path.exists():
         detail = html.escape(str(status.get("detail", "")))
         refresh = "" if status["status"] == "error" else "<meta http-equiv='refresh' content='3'>"
@@ -214,7 +269,9 @@ def result_page(job_id: str):
                 f"<meta name='viewport' content='width=device-width,initial-scale=1'><title>ShotCoach</title></head>"
                 f"<body><h1>Sesión {job_id}</h1><p>Estado: {status['status']} {detail}</p>"
                 f"<p>{'Ha fallado el procesado.' if status['status'] == 'error' else 'Esta página se actualiza sola.'}</p></body></html>")
-    manifest = json.loads(manifest_path.read_text())
+    manifest = _read_json(manifest_path)
+    if manifest is None:
+        return JSONResponse({"error": "unknown job"}, status_code=404)
     shots = manifest["shots"]
     return f"""<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShotCoach — aciertos y fallos</title>
@@ -357,17 +414,56 @@ def _process_match_job(job_id: str):
         )
 
 
+def _finite_number(value) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return math.isfinite(float(value))
+
+
+def _valid_rim(value) -> bool:
+    if not isinstance(value, dict):
+        return False
+    if not all(_finite_number(value.get(key)) for key in ("u", "v", "radiusU")):
+        return False
+    return float(value["radiusU"]) > 0
+
+
+def _valid_paint(value) -> bool:
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        return False
+    for point in value:
+        if not isinstance(point, (list, tuple)) or len(point) != 2:
+            return False
+        if not all(_finite_number(n) for n in point):
+            return False
+    return True
+
+
 @app.post("/api/match/upload")
 async def match_upload(background: BackgroundTasks, file: UploadFile = File(...), config: str = Form("{}")):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in VIDEO_EXTS:
-        return JSONResponse({"error": "expected a video file (.mp4/.mov/.m4v)"}, status_code=400)
+        return JSONResponse(
+            {"error": f"expected a video file ({'/'.join(VIDEO_EXTS)})"}, status_code=400
+        )
     try:
         cfg = json.loads(config or "{}")
     except json.JSONDecodeError:
         return JSONResponse({"error": "config must be valid JSON"}, status_code=400)
-    if not isinstance(cfg, dict) or not cfg.get("rim") or len(cfg.get("paint") or []) != 4:
+    rim = cfg.get("rim") if isinstance(cfg, dict) else None
+    paint = cfg.get("paint") if isinstance(cfg, dict) else None
+    if not rim or not paint:
         return JSONResponse({"error": "Falta la calibración: marca el aro y las 4 esquinas de la pintura"}, status_code=400)
+    if not _valid_rim(rim) or not _valid_paint(paint):
+        return JSONResponse(
+            {
+                "error": (
+                    "Calibración inválida: el aro necesita u, v y radiusU numéricos "
+                    "y la pintura 4 puntos [u, v]"
+                )
+            },
+            status_code=400,
+        )
     job_id = uuid.uuid4().hex[:12]
     src = _match_root() / "uploads" / f"{job_id}{ext}"
     await _stream_to_disk(file, src)
@@ -386,6 +482,7 @@ async def match_upload(background: BackgroundTasks, file: UploadFile = File(...)
 
 @app.get("/api/match/jobs/{job_id}")
 def match_job_status(job_id: str):
+    _require_job_id(job_id)
     _, status_path, _ = _match_paths(job_id)
     with _STATUS_LOCK:
         if not status_path.exists():
@@ -395,6 +492,7 @@ def match_job_status(job_id: str):
 
 @app.get("/api/match/jobs/{job_id}/match.json")
 def match_result(job_id: str):
+    _require_job_id(job_id)
     _, _, out_dir = _match_paths(job_id)
     path = out_dir / "match.json"
     if not path.exists():
@@ -404,6 +502,7 @@ def match_result(job_id: str):
 
 @app.get("/api/match/jobs/{job_id}/video")
 def match_video(job_id: str):
+    _require_job_id(job_id)
     src, _, _ = _match_paths(job_id)
     if not src.exists():
         return JSONResponse({"error": "not found"}, status_code=404)
@@ -414,7 +513,11 @@ def match_video(job_id: str):
 @app.post("/api/match/frame")
 async def match_frame(file: UploadFile = File(...)):
     """Extract a calibration frame with OpenCV for codecs the browser cannot decode."""
-    suffix = Path(file.filename or "video.mp4").suffix or ".mp4"
+    # Only known, short video extensions reach mkstemp: an arbitrarily long or
+    # odd suffix breaks the temp file name/decoder (#32).
+    suffix = Path(file.filename or "video.mp4").suffix.lower()
+    if suffix not in VIDEO_EXTS:
+        suffix = ".mp4"
     fd, name = tempfile.mkstemp(suffix=suffix)
     os.close(fd)
     tmp = Path(name)
@@ -493,6 +596,16 @@ def _player_names(match: dict) -> dict[str, str]:
     return names
 
 
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection (=, +, -, @) (#26)."""
+    if isinstance(value, str) and value.startswith(CSV_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
 def _acciones_csv(dataset: dict, events: list[dict]) -> str:
     match = dataset.get("match") or {}
     teams = match.get("teams") or {}
@@ -505,7 +618,7 @@ def _acciones_csv(dataset: dict, events: list[dict]) -> str:
         team_name = ((teams.get(team_side) or {}).get("name")) or team_side
         player_name = names.get(str(ev.get("player", "")), str(ev.get("player", "")))
         parabola = ev.get("parabola") or {}
-        writer.writerow([
+        row = [
             ev.get("id", ""),
             ev.get("t", ""),
             ev.get("q", ""),
@@ -522,7 +635,8 @@ def _acciones_csv(dataset: dict, events: list[dict]) -> str:
             parabola.get("entryAngleDeg", ""),
             parabola.get("flightTimeS", ""),
             ev.get("playType", ""),
-        ])
+        ]
+        writer.writerow([_csv_safe(v) for v in row])
     return out.getvalue()
 
 
@@ -632,6 +746,7 @@ def _load_done_match(job_id: str):
 
 @app.post("/api/match/jobs/{job_id}/clips")
 async def match_clips(job_id: str, request: Request):
+    _require_job_id(job_id)
     dataset, out_dir, error = _load_done_match(job_id)
     if dataset is None:
         return error
@@ -665,6 +780,7 @@ async def match_clips(job_id: str, request: Request):
 
 @app.get("/api/match/jobs/{job_id}/clips/{name}")
 def match_clip(job_id: str, name: str):
+    _require_job_id(job_id)
     _, _, out_dir = _match_paths(job_id)
     if not CLIP_NAME_RE.fullmatch(name):
         return JSONResponse({"error": "not found"}, status_code=404)
@@ -675,22 +791,40 @@ def match_clip(job_id: str, name: str):
     return FileResponse(target, media_type="video/webm")
 
 
-@app.get("/api/match/jobs/{job_id}/export.zip")
-def match_export(job_id: str, ids: str | None = None):
+@app.api_route("/api/match/jobs/{job_id}/export.zip", methods=["GET", "POST"])
+async def match_export(job_id: str, request: Request, ids: str | None = None):
+    _require_job_id(job_id)
     dataset, out_dir, error = _load_done_match(job_id)
     if dataset is None:
         return error
-    all_events = [ev for ev in dataset.get("events", []) if isinstance(ev, dict) and ev.get("id")]
+    wanted: list[str] | None = None
     if ids is not None and ids.strip():
         wanted = [i.strip() for i in ids.split(",") if i.strip()]
+    if request.method == "POST":
+        # Review corrections live in the browser; POST sends the edited
+        # dataset so the ZIP matches what the coach sees (#34).
+        try:
+            body = await request.json()
+        except Exception:
+            return JSONResponse({"error": "invalid JSON body"}, status_code=400)
+        corrected = body.get("dataset") if isinstance(body, dict) else None
+        if isinstance(corrected, dict) and isinstance(corrected.get("events"), list):
+            dataset = corrected
+        body_ids = body.get("ids") if isinstance(body, dict) else None
+        if isinstance(body_ids, list) and all(isinstance(i, str) for i in body_ids):
+            wanted = list(body_ids)
+    all_events = [ev for ev in dataset.get("events", []) if isinstance(ev, dict) and ev.get("id")]
+    if wanted is None:
+        selected = all_events
+    elif not wanted:
+        selected = []
+    else:
         by_id = {ev["id"]: ev for ev in all_events}
         unknown = [i for i in wanted if i not in by_id]
         if unknown:
             return JSONResponse({"error": f"unknown shot id: {unknown[0]}"}, status_code=404)
         wanted_set = set(wanted)
         selected = [ev for ev in all_events if ev["id"] in wanted_set]
-    else:
-        selected = all_events
     src, _, _ = _match_paths(job_id)
     if selected and not src.exists():
         return JSONResponse({"error": "video not found"}, status_code=404)
@@ -699,13 +833,12 @@ def match_export(job_id: str, ids: str | None = None):
     except Exception as exc:
         return JSONResponse({"error": str(exc)}, status_code=500)
     acciones = {"match": dataset.get("match"), "meta": dataset.get("meta"), "events": selected}
-    match_path = out_dir / "match.json"
     tmp_zip = out_dir / f"export-{uuid.uuid4().hex[:8]}.zip"
     try:
         with zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("acciones.csv", _acciones_csv(dataset, selected))
             zf.writestr("acciones.json", json.dumps(acciones, ensure_ascii=False, indent=2))
-            zf.writestr("partido.json", match_path.read_text(encoding="utf-8"))
+            zf.writestr("partido.json", json.dumps(dataset, ensure_ascii=False, indent=2))
             for clip in clips:
                 clip_path = out_dir / "clips" / f"{clip['id']}.webm"
                 if clip_path.exists():
@@ -722,10 +855,18 @@ def match_export(job_id: str, ids: str | None = None):
     )
 
 
+def _safe_dist_file(base: Path, name: str) -> Path | None:
+    """Resolve name under base, refusing anything that escapes it (#9)."""
+    root = base.resolve()
+    target = (root / name).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        return None
+    return target
+
+
 def _dist_file(folder: str, name: str):
-    base = (DIST_DIR / folder).resolve()
-    target = (base / name).resolve()
-    if not str(target).startswith(str(base)) or not target.is_file():
+    target = _safe_dist_file(DIST_DIR / folder, name)
+    if target is None:
         return JSONResponse({"error": "not found"}, status_code=404)
     return FileResponse(target)
 
@@ -751,9 +892,8 @@ def dist_asset(name: str):
 
 @app.get("/fonts/{name:path}")
 def dist_font(name: str):
-    base = (DIST_DIR / "fonts").resolve()
-    target = (base / name).resolve()
-    if not str(target).startswith(str(base)) or not target.is_file():
+    target = _safe_dist_file(DIST_DIR / "fonts", name)
+    if target is None:
         return JSONResponse({"error": "not found"}, status_code=404)
     media = "font/woff2" if target.suffix.lower() == ".woff2" else None
     return FileResponse(target, media_type=media)
@@ -769,10 +909,21 @@ def dist_sample(name: str):
     return _dist_file("sample", name)
 
 
+@app.get("/{name:path}")
+def dist_public_file(name: str):
+    """Serve files copied from public/ to the build root (favicon, sw.js, manifest, court image) (#11)."""
+    target = _safe_dist_file(DIST_DIR, name)
+    if target is None:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return FileResponse(target)
+
+
 def main():
     import uvicorn
 
-    uvicorn.run(app, host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8000")))
+    # Loopback by default: exposing the unauthenticated demo to the whole LAN
+    # must be an explicit opt-in (HOST=0.0.0.0) or via `tailscale serve` (#16).
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")))
 
 
 if __name__ == "__main__":

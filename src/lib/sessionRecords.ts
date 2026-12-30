@@ -38,13 +38,58 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
+const MODE_TYPES: ReadonlySet<string> = new Set<SessionModeType>([
+  'libre',
+  'intentos',
+  'aciertos',
+  'racha',
+  'tiempo',
+  'hastaFallar',
+  'contrarreloj',
+  'puntos',
+  'zonas',
+  'duelo',
+]);
+
+const NUMERIC_FIELDS = [
+  'attempts',
+  'makes',
+  'bestStreak',
+  'durationMs',
+  'points',
+  'distinctZonesMade',
+  'metric',
+] as const;
+
+/**
+ * Shape-check a persisted record. localStorage is user-editable and survives
+ * across app versions, so a malformed entry must be dropped instead of
+ * blowing up `bestForMode` on the start screen (#35).
+ */
+export function isSessionRecord(value: unknown): value is SessionRecord {
+  if (!value || typeof value !== 'object') return false;
+  const r = value as Record<string, unknown>;
+  if (typeof r.id !== 'string' || r.id.length === 0) return false;
+  if (typeof r.at !== 'string') return false;
+  if (typeof r.mode !== 'string' || !MODE_TYPES.has(r.mode)) return false;
+  if (r.direction !== 'max' && r.direction !== 'min') return false;
+  if (typeof r.counted !== 'boolean' || typeof r.reached !== 'boolean') return false;
+  if (r.winner != null && r.winner !== 'A' && r.winner !== 'B') return false;
+  if (r.target != null && (typeof r.target !== 'number' || !Number.isFinite(r.target))) return false;
+  for (const field of NUMERIC_FIELDS) {
+    const n = r[field];
+    if (typeof n !== 'number' || !Number.isFinite(n)) return false;
+  }
+  return true;
+}
+
 export function loadRecords(storage: StorageLike | null = defaultStorage()): SessionRecord[] {
   if (!storage) return [];
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as SessionRecord[]) : [];
+    return Array.isArray(parsed) ? parsed.filter(isSessionRecord) : [];
   } catch {
     return [];
   }

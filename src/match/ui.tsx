@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   playerIndex,
   type Match,
@@ -85,6 +85,9 @@ export function downloadText(filename: string, text: string, mime = 'text/plain;
   return downloadBlob(filename, new Blob([text], { type: mime }));
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function Modal({
   title,
   onClose,
@@ -96,13 +99,57 @@ export function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
+    // Move focus into the dialog, trap Tab inside it and restore focus to
+    // whatever opened it on close (#28).
+    const previous = document.activeElement as HTMLElement | null;
+    const node = dialogRef.current;
+    const focusables = (): HTMLElement[] => {
+      if (!node) return [];
+      return Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
+    };
+    const first = focusables()[0];
+    (first ?? node)?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        closeRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) {
+        e.preventDefault();
+        node?.focus();
+        return;
+      }
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = Boolean(node && active && node.contains(active));
+      if (e.shiftKey) {
+        if (active === firstEl || !inside) {
+          e.preventDefault();
+          lastEl.focus();
+        }
+      } else if (active === lastEl || !inside) {
+        e.preventDefault();
+        firstEl.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previous?.focus?.();
+    };
+  }, []);
+
   return (
     <div
       className="modal-backdrop"
@@ -111,10 +158,12 @@ export function Modal({
       }}
     >
       <div
+        ref={dialogRef}
         className="modal"
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         style={wide ? { maxWidth: 880 } : undefined}
       >
         <div className="modal-head">

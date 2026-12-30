@@ -40,6 +40,8 @@ function CalibCanvas({
   onPick: (u: number, v: number) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Keyboard crosshair: arrows move it, Enter/Space marks the point (#23).
+  const [cursor, setCursor] = useState({ u: 0.5, v: 0.5 });
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -86,6 +88,22 @@ function CalibCanvas({
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+      // Crosshair for keyboard calibration
+      const cx = cursor.u * W;
+      const cy = cursor.v * H;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy);
+      ctx.lineTo(cx + 12, cy);
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx, cy + 12);
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffb020';
+      ctx.lineWidth = 2;
+      ctx.stroke();
       points.forEach((p, i) => {
         const x = p.u * W;
         const y = p.v * H;
@@ -107,18 +125,40 @@ function CalibCanvas({
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [frame, points]);
+  }, [frame, points, cursor]);
+
+  const step = 0.02;
+  const move = (du: number, dv: number) =>
+    setCursor((c) => ({
+      u: Math.min(1, Math.max(0, c.u + du)),
+      v: Math.min(1, Math.max(0, c.v + dv)),
+    }));
 
   return (
     <canvas
       ref={ref}
       className="calib-canvas"
+      tabIndex={0}
+      role="application"
       style={{ aspectRatio: `${frame.naturalWidth} / ${frame.naturalHeight}` }}
       onClick={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        onPick((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+        const u = (e.clientX - rect.left) / rect.width;
+        const v = (e.clientY - rect.top) / rect.height;
+        setCursor({ u, v });
+        onPick(u, v);
       }}
-      aria-label="Fotograma del vídeo para calibrar el aro y la pintura"
+      onKeyDown={(e) => {
+        const k = e.shiftKey ? step / 4 : step;
+        if (e.key === 'ArrowLeft') move(-k, 0);
+        else if (e.key === 'ArrowRight') move(k, 0);
+        else if (e.key === 'ArrowUp') move(0, -k);
+        else if (e.key === 'ArrowDown') move(0, k);
+        else if (e.key === 'Enter' || e.key === ' ') onPick(cursor.u, cursor.v);
+        else return;
+        e.preventDefault();
+      }}
+      aria-label="Fotograma del vídeo para calibrar el aro y la pintura. Flechas para mover la cruz y Enter para marcar el punto."
     />
   );
 }

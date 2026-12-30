@@ -1118,6 +1118,39 @@ function useOrbit(initial: CamState, initialPreset = 'tv') {
     onPointerCancel: () => {
       drag.current = null;
     },
+    // Keyboard orbit/zoom so the 3D views work without a pointer (#36).
+    onKeyDown: (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+      const c = camRef.current;
+      let handled = true;
+      switch (e.key) {
+        case 'ArrowLeft':
+          c.yaw -= 0.12;
+          break;
+        case 'ArrowRight':
+          c.yaw += 0.12;
+          break;
+        case 'ArrowUp':
+          c.pitch = clamp(c.pitch + 0.06, 0.06, 1.48);
+          break;
+        case 'ArrowDown':
+          c.pitch = clamp(c.pitch - 0.06, 0.06, 1.48);
+          break;
+        case '+':
+        case '=':
+          c.dist = clamp(c.dist * 0.9, 5, 60);
+          break;
+        case '-':
+        case '_':
+          c.dist = clamp(c.dist * 1.1, 5, 60);
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
+        e.preventDefault();
+        setPreset('');
+      }
+    },
   };
   const cleanupRef = useRef<(() => void) | null>(null);
   const bindWheel = useCallback((el: HTMLCanvasElement | null) => {
@@ -1209,7 +1242,11 @@ export function Court3D({
       <canvas
         ref={setRef}
         className="court3d-canvas"
-        aria-label={ariaLabel ?? 'Visor 3D del partido: pista completa, dos aros y parábola de cada tiro'}
+        tabIndex={0}
+        aria-label={
+          (ariaLabel ?? 'Visor 3D del partido: pista completa, dos aros y parábola de cada tiro') +
+          '. Flechas para girar, + y - para acercar o alejar.'
+        }
         {...orbit.handlers}
       />
       <div className="cam-bar" role="group" aria-label="Cámara 3D">
@@ -1233,7 +1270,7 @@ export function Court3D({
           <IconReset width={13} height={13} />
         </button>
       </div>
-      <div className="cam-hint">Arrastra para girar, rueda para zoom</div>
+      <div className="cam-hint">Arrastra para girar, rueda para zoom (o flechas y + / − con el teclado)</div>
     </div>
   );
 }
@@ -1325,7 +1362,8 @@ export function Shot3DView({
       <canvas
         ref={setRef}
         className="shot3d-canvas"
-        aria-label="Vista 3D de la parábola del tiro"
+        tabIndex={0}
+        aria-label="Vista 3D de la parábola del tiro. Flechas para girar, + y - para acercar o alejar."
         {...orbit.handlers}
       />
       <div className="cam-bar compact" role="group" aria-label="Cámara 3D del tiro">

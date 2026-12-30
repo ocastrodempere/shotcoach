@@ -539,6 +539,7 @@ function ProcessingScreen({
   job,
   status,
   error,
+  notice,
   theme,
   onToggleTheme,
   onCancel,
@@ -546,6 +547,7 @@ function ProcessingScreen({
   job: { id: string; fileName: string };
   status: JobStatus | null;
   error: string | null;
+  notice?: string | null;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onCancel: () => void;
@@ -612,6 +614,11 @@ function ProcessingScreen({
             {eta != null && <span className="muted small">Restante aprox. {fmtElapsed(eta)}</span>}
             {shotsSeen > 0 && <span className="muted small">{shotsSeen} tiros detectados</span>}
           </div>
+          {notice && !failed && (
+            <p className="muted small processing-note" role="status">
+              {notice}
+            </p>
+          )}
           {!failed && (
             <p className="muted small processing-note">
               Los resultados parciales se abrirán automáticamente en cuanto se detecten los primeros tiros; podrás
@@ -687,7 +694,7 @@ function ResultsApp({
   dataset: MatchDataset;
   videoUrl: string;
   jobId: string;
-  processing?: { status: JobStatus | null; error?: string | null } | null;
+  processing?: { status: JobStatus | null; error?: string | null; notice?: string | null } | null;
   tab: TabId;
   onTabChange: (id: TabId) => void;
   theme: 'light' | 'dark';
@@ -972,6 +979,7 @@ function ResultsApp({
               <b>{processing.error ? 'Análisis con error' : 'Analizando el partido…'}</b>{' '}
               <span className="muted small">
                 {processing.error ||
+                  processing.notice ||
                   `${Math.round(processing.status?.progress ?? 0)}% · ${
                     processing.status?.shots ?? dataset.meta.shots ?? 0
                   } tiros detectados. Los datos se actualizan solos.`}
@@ -1166,6 +1174,7 @@ export function MatchApp() {
   const [tab, setTab] = useState<TabId>('partido');
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [netNotice, setNetNotice] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewShotId, setReviewShotId] = useState<string | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -1175,10 +1184,13 @@ export function MatchApp() {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let lastPartialKey = '';
+    let failures = 0;
     const tick = async () => {
       try {
         const st = await getJob(job.id);
         if (stopped) return;
+        failures = 0;
+        setNetNotice(null);
         setStatus(st);
         if (st.status === 'done') {
           const ds = await getMatch(job.id);
@@ -1207,9 +1219,13 @@ export function MatchApp() {
           }
         }
         timer = setTimeout(tick, 800);
-      } catch (e) {
+      } catch {
         if (stopped) return;
-        setError(e instanceof Error ? e.message : 'No se pudo consultar el estado del análisis');
+        // A dropped request must never end the poll (that forced a re-upload):
+        // keep retrying with a backoff and show a transient notice (#31).
+        failures += 1;
+        setNetNotice(`Sin conexión con el servidor (intento ${failures}). Reintentando…`);
+        timer = setTimeout(tick, Math.min(800 * failures, 5000));
       }
     };
     timer = setTimeout(tick, 250);
@@ -1225,6 +1241,7 @@ export function MatchApp() {
     setDataset(null);
     setTab('partido');
     setError(null);
+    setNetNotice(null);
     setReviewOpen(false);
     setVideoOpen(false);
   };
@@ -1235,6 +1252,7 @@ export function MatchApp() {
     setDataset(null);
     setTab('partido');
     setError(null);
+    setNetNotice(null);
     setReviewOpen(false);
     setVideoOpen(false);
   };
@@ -1256,6 +1274,7 @@ export function MatchApp() {
         job={job}
         status={status}
         error={error}
+        notice={netNotice}
         theme={theme}
         onToggleTheme={toggleTheme}
         onCancel={handleNewMatch}
@@ -1263,7 +1282,7 @@ export function MatchApp() {
     );
   }
   const processing =
-    status && status.status !== 'done' ? { status, error } : null;
+    status && status.status !== 'done' ? { status, error, notice: netNotice } : null;
   return (
     <>
       <ResultsApp

@@ -142,3 +142,21 @@ export function exportZipUrl(jobId: string, ids?: string[]): string {
   if (!ids || ids.length === 0) return base;
   return `${base}?ids=${encodeURIComponent(ids.join(','))}`;
 }
+
+/**
+ * Export the ZIP with the dataset the coach is looking at (including review
+ * corrections), so partido.json matches the screen instead of the server copy.
+ */
+export async function postExportZip(
+  jobId: string,
+  dataset: unknown,
+  ids: string[],
+): Promise<Blob> {
+  const res = await fetch(exportZipUrl(jobId), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dataset, ids }),
+  });
+  if (!res.ok) throw new Error(await errorFrom(res));
+  return res.blob();
+}

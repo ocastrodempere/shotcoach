@@ -36,14 +36,27 @@ asynchronous, not real-time.
 On the computer:
 
 ```sh
-uv venv --python 3.12 .venv
-uv pip install -p .venv -e ".[dev]"
-SHOTCOACH_RIM="0.553,0.396;0.166,0.525" .venv/bin/shotcoach   # rim x,y fractions, optional
+uv sync --python 3.12                                          # creates .venv with runtime + dev deps
+SHOTCOACH_RIM="0.553,0.396;0.166,0.525" uv run shotcoach      # macOS / Linux
 ```
+
+On Windows the virtualenv lives in `.venv\Scripts` (there is no `.venv/bin`):
+
+```bat
+uv sync --python 3.12
+set SHOTCOACH_RIM=0.553,0.396;0.166,0.525
+.venv\Scripts\shotcoach.exe
+```
+
+In Git Bash on Windows the same call is `.venv/Scripts/shotcoach.exe`.
 
 `SHOTCOACH_RIM` calibrates the hoops visible in the recording (one hoop as
 `x,y`, or several separated by `;`). Without it, shots are listed as
-unclassified. The ball detector is a YOLOv8n ONNX model: place it at
+unclassified. A malformed value aborts at startup with an explicit message
+instead of failing mid-job.
+
+The demo binds to `127.0.0.1` (loopback) by default. Set `HOST=0.0.0.0` to
+reach it from another device on the LAN, or use `tailscale serve` below. The ball detector is a YOLOv8n ONNX model: place it at
 `data/models/yolov8n.onnx` (or set `SHOTCOACH_MODEL`) to enable it, e.g.
 `curl -L -o data/models/yolov8n.onnx https://huggingface.co/salim4n/yolov8n-detect-onnx/resolve/main/yolov8n-onnx-web/yolov8n.onnx`.
 Without the file, a colour-based HSV detector is used — not reliable on
@@ -64,7 +77,8 @@ Never expose this demo directly to the public internet (no port forwarding):
 it has no authentication. Tailscale Serve keeps it inside your tailnet.
 
 ```sh
-.venv/bin/pytest   # synthetic tests: pipeline, session split make/miss, server page
+uv run pytest      # synthetic tests: pipeline, session split make/miss, server page
+# or directly: .venv/bin/pytest  (macOS/Linux) · .venv\Scripts\pytest  (Windows)
 ```
 
 Known limitations of the demo: shots are detected from ball flight only (no
@@ -101,7 +115,8 @@ The detection pipeline was tuned and validated on `data/videos/IMG_1821.MOV` (38
 
 ## Status
 
-Early development. This is a clean-room implementation built from published
+Early development. Licensed under the MIT License (see `LICENSE`). This is a
+clean-room implementation built from published
 research and permissively licensed components only; no code is copied from
 unlicensed repositories (the GitHub `shot-tracker` project informed the
 architecture and metric set, but has no licence, so its code is not reused).

@@ -141,6 +141,8 @@ export function ShotMapPanel({ events, rim, frameAspect, stamp, startedAt }: Sho
   }, [showMap]);
 
   const highlightedZone = selectedZone ?? hoverZone;
+  // Keyboard cursor over the court: arrows move it, Enter picks a shot/zone (#12).
+  const [keyCursor, setKeyCursor] = useState<CourtDisplayPoint | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -161,7 +163,23 @@ export function ShotMapPanel({ events, rim, frameAspect, stamp, startedAt }: Sho
       activeShotId: dragId,
       calibrationText,
     });
-  }, [showMap, cssWidth, image, mappedShots, stats, highlightedZone, dragId, calibrationText]);
+    if (keyCursor) {
+      const x = keyCursor.u * pixelWidth;
+      const y = keyCursor.v * pixelHeight;
+      const r = Math.max(8, pixelWidth * 0.012);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffb020';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - r * 1.6, y);
+      ctx.lineTo(x + r * 1.6, y);
+      ctx.moveTo(x, y - r * 1.6);
+      ctx.lineTo(x, y + r * 1.6);
+      ctx.stroke();
+    }
+  }, [showMap, cssWidth, image, mappedShots, stats, highlightedZone, dragId, calibrationText, keyCursor]);
 
   const eventFromPointer = (event: PointerEvent<HTMLCanvasElement>): CourtDisplayPoint => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -215,6 +233,21 @@ export function ShotMapPanel({ events, rim, frameAspect, stamp, startedAt }: Sho
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     setDragId(null);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const step = event.shiftKey ? 0.01 : 0.03;
+    const current = keyCursor ?? { u: 0.5, v: 0.5 };
+    if (event.key === 'ArrowLeft') setKeyCursor({ ...current, u: Math.max(0, current.u - step) });
+    else if (event.key === 'ArrowRight') setKeyCursor({ ...current, u: Math.min(1, current.u + step) });
+    else if (event.key === 'ArrowUp') setKeyCursor({ ...current, v: Math.max(0, current.v - step) });
+    else if (event.key === 'ArrowDown') setKeyCursor({ ...current, v: Math.min(1, current.v + step) });
+    else if (event.key === 'Enter' || event.key === ' ') {
+      const onCourt = clampToCourtDisplay(current.u, current.v);
+      const hit = findShotNear(onCourt);
+      setSelectedZone(hit ? hit.zoneId : zoneIdAtCourtDisplay(onCourt.u, onCourt.v));
+    } else return;
+    event.preventDefault();
   };
 
   const downloadPng = async () => {
@@ -407,8 +440,12 @@ export function ShotMapPanel({ events, rim, frameAspect, stamp, startedAt }: Sho
             >
               <canvas
                 ref={canvasRef}
-                role="img"
-                aria-label="Mapa de tirs de la pista amb percentatges per zona"
+                role="application"
+                tabIndex={0}
+                aria-label="Mapa de tirs de la pista amb percentatges per zona. Fletxes per moure el cursor i Enter per seleccionar una zona o un tir."
+                onKeyDown={handleKeyDown}
+                onFocus={() => setKeyCursor((c) => c ?? { u: 0.5, v: 0.5 })}
+                onBlur={() => setKeyCursor(null)}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={endDrag}
