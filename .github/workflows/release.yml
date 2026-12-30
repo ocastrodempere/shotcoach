@@ -14,9 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # ort ships no x86_64-apple-darwin prebuilds, so universal is
+          # impossible without building ONNX Runtime from source: arm64 only.
           - platform: macos-latest
-            args: --target universal-apple-darwin
-            targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target aarch64-apple-darwin
+            targets: wasm32-unknown-unknown,aarch64-apple-darwin
           - platform: windows-latest
             args: ""
             targets: wasm32-unknown-unknown
