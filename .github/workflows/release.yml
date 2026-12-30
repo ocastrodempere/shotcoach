@@ -34,7 +34,7 @@ jobs:
 
       - name: Build web frontend
         shell: bash
-        run: ./scripts/build-web.sh
+        run: bash scripts/build-web.sh
 
       # The bundled Windows DLL must not ship inside the macOS app;
       # ONNX Runtime is statically linked on macOS (CPU EP).
