@@ -18,12 +18,20 @@ impl Frame {
         for px in data.chunks_exact_mut(3) {
             px.copy_from_slice(&fill);
         }
-        Frame { width, height, data }
+        Frame {
+            width,
+            height,
+            data,
+        }
     }
 
     pub fn from_rgb(width: usize, height: usize, data: Vec<u8>) -> Self {
         assert_eq!(data.len(), width * height * 3);
-        Frame { width, height, data }
+        Frame {
+            width,
+            height,
+            data,
+        }
     }
 
     #[inline]
@@ -45,7 +53,8 @@ impl Frame {
     pub fn to_gray(&self) -> Vec<u8> {
         let mut out = vec![0u8; self.width * self.height];
         for (i, px) in self.data.chunks_exact(3).enumerate() {
-            out[i] = (0.299 * px[0] as f64 + 0.587 * px[1] as f64 + 0.114 * px[2] as f64).round() as u8;
+            out[i] =
+                (0.299 * px[0] as f64 + 0.587 * px[1] as f64 + 0.114 * px[2] as f64).round() as u8;
         }
         out
     }
@@ -77,7 +86,11 @@ pub fn rgb_to_hsv(r: u8, g: u8, b: u8) -> (u8, u8, u8) {
     }
     let h8 = (h / 2.0).round() as i32;
     let h8 = if h8 >= 180 { 0 } else { h8 as u8 };
-    (h8, s.round().clamp(0.0, 255.0) as u8, v.round().clamp(0.0, 255.0) as u8)
+    (
+        h8,
+        s.round().clamp(0.0, 255.0) as u8,
+        v.round().clamp(0.0, 255.0) as u8,
+    )
 }
 
 /// Mask (0/255) of pixels whose HSV lies inside `[lo, hi]` (inclusive).
@@ -570,7 +583,13 @@ pub fn perspective_transform(src: &[(f64, f64); 4], dst: &[(f64, f64); 4]) -> Op
 }
 
 /// Warp a frame with homography `h` (src -> dst) using bilinear sampling.
-pub fn warp_perspective(frame: &Frame, h: &Mat3, out_w: usize, out_h: usize, replicate: bool) -> Frame {
+pub fn warp_perspective(
+    frame: &Frame,
+    h: &Mat3,
+    out_w: usize,
+    out_h: usize,
+    replicate: bool,
+) -> Frame {
     let inv = match mat3_inv(h) {
         Some(inv) => inv,
         None => return Frame::new(out_w, out_h, [0, 0, 0]),
@@ -583,7 +602,12 @@ pub fn warp_perspective(frame: &Frame, h: &Mat3, out_w: usize, out_h: usize, rep
             if !sx.is_finite() || !sy.is_finite() {
                 continue;
             }
-            if !replicate && (sx < 0.0 || sy < 0.0 || sx > (frame.width - 1) as f64 || sy > (frame.height - 1) as f64) {
+            if !replicate
+                && (sx < 0.0
+                    || sy < 0.0
+                    || sx > (frame.width - 1) as f64
+                    || sy > (frame.height - 1) as f64)
+            {
                 continue;
             }
             let sx = sx.clamp(0.0, (frame.width - 1) as f64);
@@ -610,7 +634,15 @@ pub fn warp_perspective(frame: &Frame, h: &Mat3, out_w: usize, out_h: usize, rep
 
 // ── Drawing ─────────────────────────────────────────────────────────────────
 
-pub fn draw_line(frame: &mut Frame, x0: i32, y0: i32, x1: i32, y1: i32, rgb: [u8; 3], thickness: i32) {
+pub fn draw_line(
+    frame: &mut Frame,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    rgb: [u8; 3],
+    thickness: i32,
+) {
     let steps = (x1 - x0).abs().max((y1 - y0).abs()).max(1);
     let r = (thickness - 1).max(0) / 2;
     for i in 0..=steps {
@@ -621,7 +653,8 @@ pub fn draw_line(frame: &mut Frame, x0: i32, y0: i32, x1: i32, y1: i32, rgb: [u8
             for dx in -r..=r {
                 let px = x + dx;
                 let py = y + dy;
-                if px >= 0 && py >= 0 && (px as usize) < frame.width && (py as usize) < frame.height {
+                if px >= 0 && py >= 0 && (px as usize) < frame.width && (py as usize) < frame.height
+                {
                     frame.set_pixel(px as usize, py as usize, rgb);
                 }
             }
@@ -654,7 +687,8 @@ pub fn draw_circle(frame: &mut Frame, cx: i32, cy: i32, radius: i32, rgb: [u8; 3
                 if dx * dx + dy * dy <= r2 {
                     let x = cx + dx;
                     let y = cy + dy;
-                    if x >= 0 && y >= 0 && (x as usize) < frame.width && (y as usize) < frame.height {
+                    if x >= 0 && y >= 0 && (x as usize) < frame.width && (y as usize) < frame.height
+                    {
                         frame.set_pixel(x as usize, y as usize, rgb);
                     }
                 }
@@ -760,7 +794,11 @@ pub fn draw_text(frame: &mut Frame, text: &str, x: i32, y: i32, scale: i32, rgb:
                         for sx in 0..scale {
                             let px = cx + rx * scale + sx;
                             let py = y + ry as i32 * scale + sy;
-                            if px >= 0 && py >= 0 && (px as usize) < frame.width && (py as usize) < frame.height {
+                            if px >= 0
+                                && py >= 0
+                                && (px as usize) < frame.width
+                                && (py as usize) < frame.height
+                            {
                                 frame.set_pixel(px as usize, py as usize, rgb);
                             }
                         }
@@ -779,7 +817,12 @@ pub fn encode_jpeg(frame: &Frame, quality: u8) -> Result<Vec<u8>> {
     use image::ImageEncoder;
     let mut buf = Vec::new();
     let encoder = JpegEncoder::new_with_quality(&mut buf, quality);
-    encoder.write_image(&frame.data, frame.width as u32, frame.height as u32, image::ExtendedColorType::Rgb8)?;
+    encoder.write_image(
+        &frame.data,
+        frame.width as u32,
+        frame.height as u32,
+        image::ExtendedColorType::Rgb8,
+    )?;
     Ok(buf)
 }
 
@@ -807,7 +850,10 @@ mod tests {
         }
         let w = colors.len();
         let frame = Frame::from_rgb(w, 1, data);
-        for (lo, hi) in [([5u8, 70, 70], [24u8, 255, 255]), ([7, 80, 80], [20, 255, 255])] {
+        for (lo, hi) in [
+            ([5u8, 70, 70], [24u8, 255, 255]),
+            ([7, 80, 80], [20, 255, 255]),
+        ] {
             let slow = hsv_in_range(&frame, lo, hi);
             let fast = warm_mask_fast(&frame, lo[0], hi[0], lo[1], lo[2]);
             for (i, &(r, g, b)) in colors.iter().enumerate() {

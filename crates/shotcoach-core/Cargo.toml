@@ -3,6 +3,11 @@ name = "shotcoach-core"
 version.workspace = true
 edition.workspace = true
 
+[features]
+default = []
+cuda = ["ort/cuda"]
+directml = ["ort/directml"]
+
 [dependencies]
 shotcoach-version = { workspace = true }
 serde = { workspace = true }

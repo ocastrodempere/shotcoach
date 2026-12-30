@@ -145,6 +145,23 @@ pub fn MatchApp() -> impl IntoView {
         }
     });
 
+    // Deep link from the home library: /match?job=<id> reopens an existing
+    // analysis instead of waiting for a fresh upload in this page.
+    if let Ok(search) = win().location().search() {
+        for pair in search.trim_start_matches('?').split('&') {
+            if let Some(id) = pair.strip_prefix("job=") {
+                if !id.is_empty() {
+                    let id = id.to_string();
+                    s.job.set(Some(JobInfo {
+                        id: id.clone(),
+                        video_url: format!("/api/match/jobs/{id}/video"),
+                        file_name: id,
+                    }));
+                }
+            }
+        }
+    }
+
     let poll_slot: Rc<RefCell<Option<Timer>>> = Rc::new(RefCell::new(None));
     Effect::new(move |_| {
         let job = s.job.get();

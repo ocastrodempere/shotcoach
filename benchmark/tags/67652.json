@@ -1,0 +1,3597 @@
+{
+ "video_id": 67652,
+ "feed_id": 83060,
+ "title": "C.B. PRAT B - AIGÜES DEL PRAT - RAMON SOLER CB SALT",
+ "source": "myautomatic.tv etiquetas (Orca browser snapshot)",
+ "events": [
+  {
+   "t": 38,
+   "label": "Salto ganado",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 38,
+   "label": "Salto perdido",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 171,
+   "label": "Inici de període",
+   "team": null
+  },
+  {
+   "t": 176,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 191,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 229,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 247,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 259,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 272,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 300,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 313,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 329,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 338,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 350,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 352,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 401,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 406,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 421,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 425,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 426,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 427,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 428,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 452,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 467,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 472,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 478,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 488,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 488,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 515,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 526,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 526,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 551,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 555,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 557,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 571,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 588,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 594,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 594,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 616,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 626,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 641,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 650,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 675,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 684,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 697,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 703,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 703,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 703,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 703,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 708,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 721,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 740,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 760,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 867,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 875,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 886,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 895,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 895,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 913,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 973,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 973,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 982,
+   "label": "Recuperación inicial",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 988,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 989,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1002,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1026,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1034,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1034,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1034,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1043,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1043,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1060,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1078,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1089,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1090,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1099,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1120,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1126,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1134,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1153,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1171,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1181,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1181,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1200,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1206,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1208,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1216,
+   "label": "Fi de període",
+   "team": null
+  },
+  {
+   "t": 1217,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1230,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 1230,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 1258,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1258,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1297,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1304,
+   "label": "Inici de període",
+   "team": null
+  },
+  {
+   "t": 1328,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1338,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1354,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1354,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1385,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1405,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1407,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1422,
+   "label": "TIEMPO MUERTO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1513,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1520,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1522,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1529,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1541,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1541,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1544,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1578,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1589,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1592,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1596,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1596,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1596,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1596,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1608,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1633,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1647,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1653,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1655,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1661,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1661,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1661,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1661,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1681,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1692,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1720,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1726,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1730,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1731,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1731,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1731,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1731,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1746,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1750,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1763,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1783,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1800,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1817,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1826,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1840,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1842,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1857,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1865,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1866,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1881,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1887,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1928,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1928,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1928,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1928,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1928,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1928,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1959,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1979,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1987,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1993,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2007,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2010,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2030,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2032,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2038,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2062,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2074,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2082,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2082,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2082,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2082,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2136,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2139,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2148,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2177,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2201,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2214,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2235,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2240,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2246,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2269,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2282,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2283,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2309,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2316,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2319,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2319,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2319,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2319,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2319,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2344,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2376,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2376,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2391,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2395,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2419,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2421,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2430,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2430,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2433,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2456,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2471,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2490,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2494,
+   "label": "TIEMPO MUERTO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2591,
+   "label": "Recuperación inicial",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2613,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2635,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2651,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2656,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2666,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2685,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2696,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2696,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2710,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2719,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2721,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2729,
+   "label": "Fi de període",
+   "team": null
+  },
+  {
+   "t": 2745,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 2745,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 3249,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3249,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3249,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3249,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3249,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3249,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3249,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3249,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3249,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3249,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3345,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3352,
+   "label": "Inici de període",
+   "team": null
+  },
+  {
+   "t": 3372,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3391,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3419,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3430,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3441,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3454,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3467,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3479,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3491,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3512,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3529,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3546,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3582,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3583,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3600,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3605,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3633,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3642,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3663,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3674,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3674,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3692,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3704,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3706,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3716,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3726,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3733,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3751,
+   "label": "Antidep 1TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3768,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3775,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3775,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3782,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3786,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3799,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3811,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3826,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3833,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3835,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3837,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3840,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3844,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3852,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3870,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3902,
+   "label": "Tecnica 1TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3905,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3905,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3905,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3905,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3934,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3946,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3955,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3956,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3957,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3957,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3987,
+   "label": "Falta en Ataque",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3987,
+   "label": "Perdida",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4004,
+   "label": "Tec. Banq 1TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4011,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4011,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4032,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4038,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4060,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4082,
+   "label": "Tecnica compensada",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4089,
+   "label": "Tecnica compensada",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4094,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4094,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4108,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4124,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4154,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4165,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4180,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4198,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4205,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4205,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4205,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4205,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4231,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4246,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4261,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4261,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4298,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4319,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4329,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4333,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4363,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4367,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4374,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4374,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4394,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4405,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4407,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4426,
+   "label": "Falta en Ataque",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4426,
+   "label": "Perdida",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4432,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4452,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4454,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4464,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4465,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4468,
+   "label": "TIEMPO MUERTO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4511,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4511,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4511,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4511,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4569,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4595,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4595,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4619,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4620,
+   "label": "Falta en Ataque",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4620,
+   "label": "Perdida",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4659,
+   "label": "Fi de període",
+   "team": null
+  },
+  {
+   "t": 4659,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4695,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 4695,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 4743,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4743,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4767,
+   "label": "Recuperación inicial",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4770,
+   "label": "Inici de període",
+   "team": null
+  },
+  {
+   "t": 4782,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4786,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4787,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4814,
+   "label": "Personal",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4826,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4841,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4858,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4864,
+   "label": "Personal 2TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4873,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4873,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4873,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4873,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4895,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4902,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4904,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4927,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4938,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4952,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4960,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4960,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4988,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5007,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5008,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5029,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5031,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5041,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5070,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5091,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5093,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5112,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5135,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5162,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5167,
+   "label": "Personal 1TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5171,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5208,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5210,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5229,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5248,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5269,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5278,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5278,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5278,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5278,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5300,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5301,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5304,
+   "label": "TIEMPO MUERTO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5382,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5382,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5416,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5433,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5434,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5451,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5456,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5459,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5460,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5463,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5481,
+   "label": "Mate",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5484,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5500,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5503,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5522,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5527,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5527,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5527,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5527,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5527,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5527,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5550,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5560,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5579,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5593,
+   "label": "Antidep 2TL",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5608,
+   "label": "Descalifcante de partido",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5612,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5612,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5656,
+   "label": "Canasta de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5666,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5675,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5687,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5702,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5704,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5717,
+   "label": "Intento fallado de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5719,
+   "label": "Canasta de 2",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5743,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5746,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5758,
+   "label": "Tecnica 1TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5766,
+   "label": "Tec. Banq 1TL",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5780,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5793,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5822,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5828,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5828,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5841,
+   "label": "Personal",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5853,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5853,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5856,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5871,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5874,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5890,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5906,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5911,
+   "label": "Canasta de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5926,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5950,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5950,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5950,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5950,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6019,
+   "label": "SALE A BANQUILLO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6019,
+   "label": "ENTRA A PISTA",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6021,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6052,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6070,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6074,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6082,
+   "label": "TIEMPO MUERTO",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6167,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6171,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6175,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6177,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6190,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6193,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6197,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6280,
+   "label": "Treta de banda",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6291,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6293,
+   "label": "Treta de fons",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6298,
+   "label": "Fi de període",
+   "team": null
+  },
+  {
+   "t": 6298,
+   "label": "Intento fallado de 3",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6386,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 6386,
+   "label": "FIN DE PARTIDO",
+   "team": null
+  }
+ ],
+ "shots": [
+  {
+   "t": 191,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 229,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 272,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 300,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 313,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 329,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 338,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 350,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 401,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 406,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 421,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 425,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 427,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 428,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 452,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 467,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 515,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 526,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 551,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 555,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 571,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 616,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 626,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 641,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 650,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 675,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 684,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 721,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 740,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 867,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 913,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 988,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1078,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1089,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1099,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1120,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1126,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1134,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1153,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1200,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1208,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1217,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1328,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1338,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1385,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1405,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1513,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1522,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1529,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1578,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1589,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1633,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1647,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1653,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1681,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1692,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1720,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1746,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1750,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1800,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1817,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1826,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1840,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1857,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1865,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 1881,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1979,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 1993,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2007,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2010,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2030,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2032,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2062,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2136,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2139,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2201,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2214,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2235,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2240,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2269,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2283,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2309,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2316,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2376,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2391,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2395,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2419,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2456,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2471,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2651,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2656,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 2710,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 2721,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3372,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3391,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3430,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3441,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3454,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3467,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3479,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3491,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3512,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3546,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3582,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3600,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3633,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3642,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3692,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3704,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3716,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3733,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3768,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3799,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3811,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3826,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3833,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3835,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3837,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3840,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3844,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3852,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 3934,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3946,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 3955,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4032,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4060,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4154,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4165,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4180,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4231,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4246,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4319,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4333,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4363,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4394,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4405,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4454,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4464,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4569,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4595,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4619,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4659,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4782,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4841,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4858,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4895,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4904,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4927,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 4938,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 4988,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5007,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5029,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5070,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5091,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5112,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5135,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5162,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5210,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5229,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5248,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5301,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5434,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5451,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5456,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5459,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5460,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5463,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5500,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5550,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5560,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5579,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5656,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5666,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5687,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5702,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5717,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5719,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5743,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5780,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5793,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5822,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5828,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5871,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5874,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5890,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 5906,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 5911,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6052,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6070,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6190,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  },
+  {
+   "t": 6291,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT B - AIGÜES DEL PRAT"
+  },
+  {
+   "t": 6298,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "RAMON SOLER CB SALT"
+  }
+ ]
+}

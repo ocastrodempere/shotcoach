@@ -1,4 +1,5 @@
 /target/
+.tauri-updater.key
 /tools/
 /dist/
 data/
@@ -13,3 +14,6 @@ patch_tmp.py
 diag_clip*.txt
 full_diag*.txt
 gt_frames/
+
+.atl/
+.tauri-updater.key.pub

@@ -165,7 +165,12 @@ pub fn probe(path: &Path) -> Result<VideoInfo> {
         .get("r_frame_rate")
         .and_then(|x| x.as_str())
         .and_then(parse_rate)
-        .or_else(|| stream.get("avg_frame_rate").and_then(|x| x.as_str()).and_then(parse_rate))
+        .or_else(|| {
+            stream
+                .get("avg_frame_rate")
+                .and_then(|x| x.as_str())
+                .and_then(parse_rate)
+        })
         .unwrap_or(25.0);
     let duration = stream
         .get("duration")
@@ -193,7 +198,13 @@ pub fn probe(path: &Path) -> Result<VideoInfo> {
     } else {
         0.0
     };
-    Ok(VideoInfo { width, height, fps, frames, duration })
+    Ok(VideoInfo {
+        width,
+        height,
+        fps,
+        frames,
+        duration,
+    })
 }
 
 pub struct VideoReader {
@@ -214,7 +225,11 @@ impl VideoReader {
     pub fn open_range(path: &Path, start_frame: i64, end_frame: i64, fps: f64) -> Result<Self> {
         let start = start_frame.max(0);
         let count = (end_frame - start).max(0);
-        let start_sec = if start > 0 { Some(start as f64 / fps.max(1e-6)) } else { None };
+        let start_sec = if start > 0 {
+            Some(start as f64 / fps.max(1e-6))
+        } else {
+            None
+        };
         Self::open_with(path, start_sec, if count > 0 { Some(count) } else { None })
     }
 
@@ -231,9 +246,16 @@ impl VideoReader {
             cmd.arg("-frames:v").arg(n.to_string());
         }
         cmd.args(["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
-        cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-        let mut child = cmd.spawn().with_context(|| format!("spawning ffmpeg for {}", path.display()))?;
-        let stdout = child.stdout.take().ok_or_else(|| anyhow!("ffmpeg stdout unavailable"))?;
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        let mut child = cmd
+            .spawn()
+            .with_context(|| format!("spawning ffmpeg for {}", path.display()))?;
+        let stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| anyhow!("ffmpeg stdout unavailable"))?;
         Ok(VideoReader {
             child,
             stdout: BufReader::with_capacity(info.width * info.height * 3, stdout),
@@ -285,24 +307,64 @@ impl VideoWriter {
             std::fs::create_dir_all(parent)?;
         }
         let bin = ffmpeg_bin()?;
-        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("mp4").to_ascii_lowercase();
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("mp4")
+            .to_ascii_lowercase();
         let mut cmd = Command::new(&bin);
         cmd.arg("-y").arg("-v").arg("error");
-        cmd.args(["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", &format!("{width}x{height}"), "-r", &format!("{fps:.6}")]);
+        cmd.args([
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            &format!("{width}x{height}"),
+            "-r",
+            &format!("{fps:.6}"),
+        ]);
         cmd.args(["-i", "-", "-an"]);
         let even = width % 2 == 0 && height % 2 == 0;
         if ext == "webm" {
-            cmd.args(["-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "1M", "-crf", "10", "-pix_fmt", "yuv420p", "-f", "webm"]);
+            cmd.args([
+                "-c:v",
+                "libvpx",
+                "-deadline",
+                "realtime",
+                "-cpu-used",
+                "8",
+                "-b:v",
+                "1M",
+                "-crf",
+                "10",
+                "-pix_fmt",
+                "yuv420p",
+                "-f",
+                "webm",
+            ]);
         } else {
             cmd.args(["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23"]);
             cmd.args(["-pix_fmt", if even { "yuv420p" } else { "yuv444p" }]);
             cmd.args(["-movflags", "+faststart"]);
         }
         cmd.arg(path);
-        cmd.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null());
-        let mut child = cmd.spawn().with_context(|| format!("spawning ffmpeg writer for {}", path.display()))?;
-        let stdin = child.stdin.take().ok_or_else(|| anyhow!("ffmpeg stdin unavailable"))?;
-        Ok(VideoWriter { child, stdin: Some(stdin), width, height })
+        cmd.stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        let mut child = cmd
+            .spawn()
+            .with_context(|| format!("spawning ffmpeg writer for {}", path.display()))?;
+        let stdin = child
+            .stdin
+            .take()
+            .ok_or_else(|| anyhow!("ffmpeg stdin unavailable"))?;
+        Ok(VideoWriter {
+            child,
+            stdin: Some(stdin),
+            width,
+            height,
+        })
     }
 
     pub fn write_frame(&mut self, frame: &Frame) -> Result<()> {
@@ -315,7 +377,10 @@ impl VideoWriter {
                 self.height
             ));
         }
-        let stdin = self.stdin.as_mut().ok_or_else(|| anyhow!("writer already finished"))?;
+        let stdin = self
+            .stdin
+            .as_mut()
+            .ok_or_else(|| anyhow!("writer already finished"))?;
         stdin.write_all(&frame.data)?;
         Ok(())
     }
@@ -352,7 +417,13 @@ pub struct VideoSampler {
 }
 
 impl VideoSampler {
-    pub fn open(path: &Path, stride: i64, width: usize, height: usize, hwaccel: bool) -> Result<Self> {
+    pub fn open(
+        path: &Path,
+        stride: i64,
+        width: usize,
+        height: usize,
+        hwaccel: bool,
+    ) -> Result<Self> {
         let bin = ffmpeg_bin()?;
         let stride = stride.max(1);
         let mut cmd = Command::new(&bin);
@@ -366,14 +437,40 @@ impl VideoSampler {
         } else {
             format!("scale={width}:{height}:flags=bilinear")
         };
-        cmd.args(["-vf", &vf, "-fps_mode", "passthrough", "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
-        cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-        let mut child = cmd.spawn().with_context(|| format!("spawning ffmpeg sampler for {}", path.display()))?;
+        cmd.args([
+            "-vf",
+            &vf,
+            "-fps_mode",
+            "passthrough",
+            "-an",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-",
+        ]);
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        let mut child = cmd
+            .spawn()
+            .with_context(|| format!("spawning ffmpeg sampler for {}", path.display()))?;
         let stdout = BufReader::with_capacity(
             1 << 20,
-            child.stdout.take().ok_or_else(|| anyhow!("ffmpeg stdout unavailable"))?,
+            child
+                .stdout
+                .take()
+                .ok_or_else(|| anyhow!("ffmpeg stdout unavailable"))?,
         );
-        Ok(VideoSampler { child, stdout, width, height, stride, next_index: 0, eof: false })
+        Ok(VideoSampler {
+            child,
+            stdout,
+            width,
+            height,
+            stride,
+            next_index: 0,
+            eof: false,
+        })
     }
 
     pub fn next_frame(&mut self) -> Option<(i64, Frame)> {
@@ -404,7 +501,13 @@ impl Drop for VideoSampler {
 }
 
 /// Re-encode `src` scaled to `width`x`height` with FFmpeg (fast working copy).
-pub fn transcode_scale(src: &Path, dst: &Path, width: usize, height: usize, hwaccel: bool) -> Result<()> {
+pub fn transcode_scale(
+    src: &Path,
+    dst: &Path,
+    width: usize,
+    height: usize,
+    hwaccel: bool,
+) -> Result<()> {
     let bin = ffmpeg_bin()?;
     if let Some(parent) = dst.parent() {
         std::fs::create_dir_all(parent)?;
@@ -431,8 +534,12 @@ pub fn transcode_scale(src: &Path, dst: &Path, width: usize, height: usize, hwac
         "+faststart",
     ]);
     cmd.arg(dst);
-    cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    let status = cmd.status().with_context(|| format!("ffmpeg transcode {}", src.display()))?;
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let status = cmd
+        .status()
+        .with_context(|| format!("ffmpeg transcode {}", src.display()))?;
     if !status.success() {
         return Err(anyhow!("ffmpeg transcode failed for {}", src.display()));
     }
@@ -444,8 +551,15 @@ pub fn has_cuda() -> bool {
     static CUDA: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *CUDA.get_or_init(|| {
         let Ok(bin) = ffmpeg_bin() else { return false };
-        let Ok(out) = Command::new(&bin).args(["-hide_banner", "-hwaccels"]).output() else { return false };
-        String::from_utf8_lossy(&out.stdout).lines().any(|l| l.trim() == "cuda")
+        let Ok(out) = Command::new(&bin)
+            .args(["-hide_banner", "-hwaccels"])
+            .output()
+        else {
+            return false;
+        };
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .any(|l| l.trim() == "cuda")
     })
 }
 
@@ -461,11 +575,19 @@ pub fn read_frame_at(path: &Path, frame_idx: i64, fps: f64) -> Result<Option<Fra
     }
     cmd.arg("-i").arg(path);
     cmd.args(["-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
-    cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-    let out = cmd.output().with_context(|| format!("ffmpeg frame extraction for {}", path.display()))?;
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let out = cmd
+        .output()
+        .with_context(|| format!("ffmpeg frame extraction for {}", path.display()))?;
     let need = info.width * info.height * 3;
     if out.stdout.len() < need {
         return Ok(None);
     }
-    Ok(Some(Frame::from_rgb(info.width, info.height, out.stdout[..need].to_vec())))
+    Ok(Some(Frame::from_rgb(
+        info.width,
+        info.height,
+        out.stdout[..need].to_vec(),
+    )))
 }

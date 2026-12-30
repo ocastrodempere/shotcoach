@@ -4,12 +4,12 @@ members = [
     "crates/shotcoach-version",
     "crates/shotcoach-core",
     "crates/shotcoach-server",
-    "crates/shotcoach-web-session",
     "crates/shotcoach-web-match",
+    "crates/shotcoach-desktop",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.5"
 edition = "2021"
 license = "MIT"
 

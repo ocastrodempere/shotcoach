@@ -1,0 +1,15 @@
+[package]
+name = "shotcoach-desktop"
+version.workspace = true
+edition.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde_json = { workspace = true }
+shotcoach-server = { path = "../shotcoach-server" }
+tokio = { version = "1", features = ["net", "rt", "time"] }

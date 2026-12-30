@@ -3,6 +3,7 @@ pub mod camera_track;
 pub mod detect;
 pub mod diag;
 pub mod img;
+pub mod match_fusion;
 pub mod match_pipeline;
 pub mod pipeline;
 pub mod synthetic;

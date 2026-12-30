@@ -8,7 +8,7 @@ name = "shotcoach"
 path = "src/main.rs"
 
 [dependencies]
-shotcoach-core = { path = "../shotcoach-core" }
+shotcoach-core = { path = "../shotcoach-core", default-features = false }
 shotcoach-version = { workspace = true }
 axum = { version = "0.8", features = ["multipart"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "sync", "time"] }
@@ -19,7 +19,11 @@ serde_json = { workspace = true }
 anyhow = { workspace = true }
 uuid = { version = "1", features = ["v4"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
 chrono = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+shotcoach-core = { path = "../shotcoach-core", features = ["directml"] }
 
 [dev-dependencies]
 tempfile = "3"

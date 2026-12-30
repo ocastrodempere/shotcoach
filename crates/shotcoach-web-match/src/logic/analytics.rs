@@ -268,6 +268,10 @@ pub struct MatchEvent {
     pub and_one: Option<bool>,
     #[serde(rename = "fouledBy", default, skip_serializing_if = "Option::is_none")]
     pub fouled_by: Option<String>,
+    #[serde(rename = "needsReview", default, skip_serializing_if = "Option::is_none")]
+    pub needs_review: Option<bool>,
+    #[serde(rename = "reviewReason", default, skip_serializing_if = "Option::is_none")]
+    pub review_reason: Option<String>,
 }
 
 impl MatchEvent {
@@ -276,6 +280,9 @@ impl MatchEvent {
     }
     pub fn is_made(&self) -> bool {
         self.outcome.as_deref() == Some("made")
+    }
+    pub fn needs_review(&self) -> bool {
+        self.needs_review == Some(true)
     }
     pub fn side(&self) -> Option<Side> {
         self.team
@@ -498,17 +505,28 @@ pub fn team_short(m: &Match, side: Side) -> String {
     m.teams.get(side).short.clone()
 }
 
+fn review_suffix(ev: &MatchEvent) -> &'static str {
+    if !ev.needs_review() {
+        ""
+    } else if ev.review_reason.as_deref() == Some("court_fallback") {
+        " · revisar (pista)"
+    } else {
+        " · revisar"
+    }
+}
+
 pub fn short_event(ev: &MatchEvent, m: &Match, idx: &HashMap<String, (Player, Side)>) -> String {
     match ev.event_type.as_str() {
         "shot" => {
             let p = player_name(idx, ev.player_id());
             let made = ev.is_made();
-            if ev.shot_type() == "FT" {
+            let base = if ev.shot_type() == "FT" {
                 format!("{} {} tiro libre", p, if made { "anota" } else { "falla" })
             } else {
                 let kind = if ev.shot_type() == "3P" { "triple" } else { "T2" };
                 format!("{} {} {}", p, if made { "anota" } else { "falla" }, kind)
-            }
+            };
+            format!("{base}{}", review_suffix(ev))
         }
         "rebound" => format!(
             "Rebote {} de {}",
@@ -537,7 +555,7 @@ pub fn banner_text(ev: &MatchEvent, m: &Match, idx: &HashMap<String, (Player, Si
             "3P" => "triple",
             _ => "canasta de 2",
         };
-        return format!(
+        let base = format!(
             "{}, {} {}",
             player_name(idx, ev.player_id()),
             kind,
@@ -547,6 +565,7 @@ pub fn banner_text(ev: &MatchEvent, m: &Match, idx: &HashMap<String, (Player, Si
                 "fallado".to_string()
             }
         );
+        return format!("{base}{}", review_suffix(ev));
     }
     short_event(ev, m, idx)
 }

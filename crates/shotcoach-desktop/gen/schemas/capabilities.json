@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"ShotCoach main window. The UI talks only to the loopback Axum server over HTTP; no Tauri IPC commands are used.","local":true,"windows":["main"],"permissions":["core:default"]}}

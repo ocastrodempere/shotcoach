@@ -86,6 +86,7 @@ pub(crate) fn topbar(theme: RwSignal<String>, on_toggle: Callback<()>, actions: 
     view! {
         <header class="topbar">
             <div class="topbar-inner">
+                <a class="back-link" href="/" aria-label="Volver al inicio">"‹ Volver"</a>
                 <div class="brand">
                     <img class="brand-mark" src="/brand/andromeda-mark.png" alt="" width="30" height="30" />
                     <div>

@@ -47,6 +47,13 @@ pub fn bump_n(key: &'static str, n: usize) {
     }
 }
 
+/// Print one per-flight diagnostic line (window time + reject reason).
+pub fn log(args: std::fmt::Arguments) {
+    if enabled() {
+        eprintln!("[diaglog] {args}");
+    }
+}
+
 /// Print every counter collected so far, sorted by key.
 pub fn dump(title: &str) {
     if !enabled() {

@@ -1,0 +1,81 @@
+/* Shared design tokens for every ShotCoach page. Values extracted verbatim
+   from the original match.css :root blocks; see DESIGN.md for usage. */
+@font-face { font-family: Barlow; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/Barlow-400.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/Barlow-500.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/Barlow-600.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/Barlow-700.woff2) format("woff2"); }
+@font-face { font-family: Barlow Condensed; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/BarlowCondensed-600.woff2) format("woff2"); }
+@font-face { font-family: Barlow Condensed; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/BarlowCondensed-700.woff2) format("woff2"); }
+@font-face { font-family: Barlow Condensed; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/BarlowCondensed-800.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --paper: #f1eee5;
+  --paper-2: #e6e2d5;
+  --surface: #fbfaf6;
+  --ink: #14191f;
+  --ink-2: #3b444e;
+  --ink-3: #5c6672;
+  --rule: #cfc9b9;
+  --rule-2: #a9a28f;
+  --brand: #0054a6;
+  --brand-hover: #003f7d;
+  --brand-ink: #00427f;
+  --brand-soft: #dbe7f4;
+  --home: #0054a6;
+  --away: #3f4a56;
+  --made: #1b7a44;
+  --made-soft: #dcefe2;
+  --miss: #b3261e;
+  --miss-soft: #f6dfdb;
+  --gold: #8a5a00;
+  --gold-soft: #f3e6c8;
+  --arena: #0b1a2b;
+  --arena-2: #10263c;
+  --arena-ink: #f0f3f6;
+  --arena-2ink: #b9c6d4;
+  --team-home-arena: #5fa3e0;
+  --team-away-arena: #c3ccd6;
+  --focus: #0054a6;
+  --display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: var(--paper);
+  --surface-2: var(--paper-2);
+  --ink-soft: var(--ink-2);
+  --ink-muted: var(--ink-3);
+  --line: var(--rule);
+  --line-strong: var(--rule-2);
+  --shadow: none;
+  --shadow-lg: 0 24px 60px -30px #0009;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f141a;
+  --paper-2: #171f28;
+  --surface: #141b23;
+  --ink: #eef1f4;
+  --ink-2: #c3cbd4;
+  --ink-3: #95a2b0;
+  --rule: #27323f;
+  --rule-2: #3a4858;
+  --brand: #1f6fc4;
+  --brand-hover: #2f7fd1;
+  --brand-ink: #8fc0f0;
+  --brand-soft: #10283f;
+  --home: #4f93d1;
+  --away: #aab5c1;
+  --made: #4cc38a;
+  --made-soft: #0e2a1c;
+  --miss: #f0766c;
+  --miss-soft: #3a1512;
+  --gold: #e0b04a;
+  --gold-soft: #3a2c10;
+  --arena: #0a1624;
+  --arena-2: #0f2236;
+  --arena-ink: #f0f3f6;
+  --arena-2ink: #b9c6d4;
+  --team-home-arena: #5fa3e0;
+  --team-away-arena: #c3ccd6;
+  --focus: #8fc0f0;
+}

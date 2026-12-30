@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target universal-apple-darwin
+            targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
+          - platform: windows-latest
+            args: ""
+            targets: wasm32-unknown-unknown
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
+
+      - name: Install wasm-bindgen-cli
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+      - name: Build web frontend
+        shell: bash
+        run: ./scripts/build-web.sh
+
+      # The bundled Windows DLL must not ship inside the macOS app;
+      # ONNX Runtime is statically linked on macOS (CPU EP).
+      - name: Drop Windows runtime from macOS bundle
+        if: runner.os == 'macOS'
+        run: rm -f runtime/onnxruntime.dll
+
+      - name: Build and upload release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: ./crates/shotcoach-desktop
+          tagName: ${{ github.event_name == 'workflow_dispatch' && 'v0.1.5' || github.ref_name }}
+          releaseName: 'ShotCoach ${{ github.event_name == 'workflow_dispatch' && 'v0.1.5' || github.ref_name }}'
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

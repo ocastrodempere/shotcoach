@@ -41,8 +41,17 @@ fn analysed() -> &'static Analysed {
         let mut progress = |st: &str, f: f64, _d: &str| {
             stages.push((st.to_string(), f));
         };
-        let dataset = process_match(&clip, &out, &config, Some(&mut progress), None).expect("process_match");
-        Analysed { _tmp: tmp, truth, dataset, out, stages, config, clip }
+        let dataset =
+            process_match(&clip, &out, &config, Some(&mut progress), None).expect("process_match");
+        Analysed {
+            _tmp: tmp,
+            truth,
+            dataset,
+            out,
+            stages,
+            config,
+            clip,
+        }
     })
 }
 
@@ -65,7 +74,12 @@ fn detects_every_shot_and_ignores_pass_and_dribble() {
 #[test]
 fn outcomes_zones_types_and_misses_match_ground_truth() {
     let a = analysed();
-    for (ev, gt) in a.dataset["events"].as_array().unwrap().iter().zip(a.truth.shots.iter()) {
+    for (ev, gt) in a.dataset["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(a.truth.shots.iter())
+    {
         let t = ev["t"].as_f64().unwrap();
         assert_eq!(ev["outcome"].as_str().unwrap(), gt.outcome, "t={t}");
         assert_eq!(ev["shotType"].as_str().unwrap(), gt.shot_type, "t={t}");
@@ -87,16 +101,41 @@ fn outcomes_zones_types_and_misses_match_ground_truth() {
 #[test]
 fn court_position_distance_and_parabola_are_accurate() {
     let a = analysed();
-    for (ev, gt) in a.dataset["events"].as_array().unwrap().iter().zip(a.truth.shots.iter()) {
+    for (ev, gt) in a.dataset["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(a.truth.shots.iter())
+    {
         let t = ev["t"].as_f64().unwrap();
         let (gx, gz) = gt.release;
-        assert!((ev["courtX"].as_f64().unwrap() - gx).abs() < 0.45, "t={t} courtX={} gx={gx}", ev["courtX"]);
-        assert!((ev["courtZ"].as_f64().unwrap() - gz).abs() < 0.45, "t={t} courtZ={} gz={gz}", ev["courtZ"]);
+        assert!(
+            (ev["courtX"].as_f64().unwrap() - gx).abs() < 0.45,
+            "t={t} courtX={} gx={gx}",
+            ev["courtX"]
+        );
+        assert!(
+            (ev["courtZ"].as_f64().unwrap() - gz).abs() < 0.45,
+            "t={t} courtZ={} gz={gz}",
+            ev["courtZ"]
+        );
         let dist = ev["distanceM"].as_f64().unwrap();
-        assert!((dist - gt.distance_m).abs() < 0.35, "t={t} dist={dist} gt={}", gt.distance_m);
+        assert!(
+            (dist - gt.distance_m).abs() < 0.35,
+            "t={t} dist={dist} gt={}",
+            gt.distance_m
+        );
         let p = &ev["parabola"];
-        assert!((p["apexHeightM"].as_f64().unwrap() - gt.apex).abs() < 0.35, "t={t} apex={} gt={}", p["apexHeightM"], gt.apex);
-        assert!((p["releaseHeightM"].as_f64().unwrap() - gt.h0).abs() < 0.35, "t={t}");
+        assert!(
+            (p["apexHeightM"].as_f64().unwrap() - gt.apex).abs() < 0.35,
+            "t={t} apex={} gt={}",
+            p["apexHeightM"],
+            gt.apex
+        );
+        assert!(
+            (p["releaseHeightM"].as_f64().unwrap() - gt.h0).abs() < 0.35,
+            "t={t}"
+        );
         let entry = p["entryAngleDeg"].as_f64().unwrap();
         assert!((30.0..=75.0).contains(&entry), "t={t} entry={entry}");
         let release = p["releaseAngleDeg"].as_f64().unwrap();
@@ -109,14 +148,27 @@ fn court_position_distance_and_parabola_are_accurate() {
         assert!((0.2..=0.8).contains(&xfg), "t={t} xfg={xfg}");
         let tdist = p["targetDistanceM"].as_f64().unwrap();
         if ev["outcome"] == "made" {
-            assert!((tdist - dist).abs() < 0.05, "t={t} tdist={tdist} dist={dist}");
+            assert!(
+                (tdist - dist).abs() < 0.05,
+                "t={t} tdist={tdist} dist={dist}"
+            );
         } else {
-            assert!(dist - 2.0 <= tdist && tdist <= dist + 0.8, "t={t} tdist={tdist} dist={dist}");
+            assert!(
+                dist - 2.0 <= tdist && tdist <= dist + 0.8,
+                "t={t} tdist={tdist} dist={dist}"
+            );
         }
         let u = ev["u"].as_f64().unwrap();
         let v = ev["v"].as_f64().unwrap();
-        assert!((0.0..=1.0).contains(&u) && (0.0..=1.0).contains(&v), "t={t} u={u} v={v}");
-        assert!(ev["confidence"].as_f64().unwrap() >= 0.6, "t={t} conf={}", ev["confidence"]);
+        assert!(
+            (0.0..=1.0).contains(&u) && (0.0..=1.0).contains(&v),
+            "t={t} u={u} v={v}"
+        );
+        assert!(
+            ev["confidence"].as_f64().unwrap() >= 0.6,
+            "t={t} conf={}",
+            ev["confidence"]
+        );
     }
 }
 
@@ -124,7 +176,8 @@ fn court_position_distance_and_parabola_are_accurate() {
 fn match_json_schema_score_and_quarters() {
     let a = analysed();
     let ds = &a.dataset;
-    let saved: Value = serde_json::from_str(&std::fs::read_to_string(a.out.join("match.json")).unwrap()).unwrap();
+    let saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(a.out.join("match.json")).unwrap()).unwrap();
     assert_eq!(saved, *ds);
     assert_eq!(ds["schema"], "shotcoach.match.v1");
     let m = &ds["match"];
@@ -136,8 +189,14 @@ fn match_json_schema_score_and_quarters() {
     assert!(m["quarterSeconds"].as_f64().unwrap() >= 1.0);
     assert_eq!(m["finalScore"], json!({"home": 10, "away": 0}));
     let qs = m["quarterScores"].as_array().unwrap();
-    assert_eq!(qs.iter().map(|q| q["home"].as_i64().unwrap()).sum::<i64>(), 10);
-    assert_eq!(qs.iter().map(|q| q["away"].as_i64().unwrap()).sum::<i64>(), 0);
+    assert_eq!(
+        qs.iter().map(|q| q["home"].as_i64().unwrap()).sum::<i64>(),
+        10
+    );
+    assert_eq!(
+        qs.iter().map(|q| q["away"].as_i64().unwrap()).sum::<i64>(),
+        0
+    );
     let roster = m["teams"]["home"]["roster"].as_array().unwrap();
     let names: Vec<&str> = roster.iter().map(|p| p["name"].as_str().unwrap()).collect();
     assert_eq!(names, vec!["Jugador Prueba", "Sin asignar"]);
@@ -164,8 +223,16 @@ fn match_json_schema_score_and_quarters() {
     let truth_u = a.truth.rim["u"].as_f64().unwrap();
     assert!((rim_u - truth_u).abs() < 1e-6);
     assert_eq!(meta["calibration"]["paint"].as_array().unwrap().len(), 4);
-    let stage_ids: Vec<&str> = meta["stages"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
-    assert_eq!(stage_ids, vec!["scan", "flights", "shots", "metrics", "write"]);
+    let stage_ids: Vec<&str> = meta["stages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        stage_ids,
+        vec!["scan", "flights", "shots", "metrics", "write"]
+    );
 }
 
 #[test]
@@ -184,7 +251,14 @@ fn missing_calibration_is_rejected() {
     let tmp = tempfile::tempdir().unwrap();
     let clip = tmp.path().join("clip.mp4");
     std::fs::write(&clip, b"not a video").unwrap();
-    let err = process_match(&clip, &tmp.path().join("out"), &json!({"detector": "hsv"}), None, None).unwrap_err();
+    let err = process_match(
+        &clip,
+        &tmp.path().join("out"),
+        &json!({"detector": "hsv"}),
+        None,
+        None,
+    )
+    .unwrap_err();
     assert!(err.to_string().contains("calibración"), "{err}");
 }
 
@@ -210,7 +284,10 @@ fn zone_classifier_real_court() {
     assert!(x3 > 0.2 && x3 < 0.4);
     let x2 = xfg_for("2P", "paint_center", 1.5);
     assert!(x2 > 0.3 && x2 < 0.6);
-    assert_eq!(xfg_for("3P", "corner_l", 6.9), xfg_for("3P", "corner_r", 6.9));
+    assert_eq!(
+        xfg_for("3P", "corner_l", 6.9),
+        xfg_for("3P", "corner_r", 6.9)
+    );
 }
 
 #[test]
@@ -228,7 +305,8 @@ fn downscale_working_copy_and_metadata() {
     let tmp = tempfile::tempdir().unwrap();
     let clip = tmp.path().join("synthetic-match.mp4");
     let truth = common::make_match_clip(&clip);
-    let config = json!({"rim": truth.rim, "paint": truth.paint, "detector": "hsv", "maxScanWidth": 640});
+    let config =
+        json!({"rim": truth.rim, "paint": truth.paint, "detector": "hsv", "maxScanWidth": 640});
     let out = tmp.path().join("out");
     let dataset = process_match(&clip, &out, &config, None, None).expect("process_match");
     let meta = &dataset["meta"];
@@ -244,7 +322,10 @@ fn downscale_working_copy_and_metadata() {
     let ru = meta["calibration"]["rim"]["radiusU"].as_f64().unwrap();
     let tru = truth.rim["radiusU"].as_f64().unwrap();
     assert!((ru - tru).abs() < 1e-4, "ru={ru} tru={tru}");
-    assert_eq!(dataset["events"].as_array().unwrap().len(), truth.shots.len());
+    assert_eq!(
+        dataset["events"].as_array().unwrap().len(),
+        truth.shots.len()
+    );
     assert_eq!(truth.shots.len(), 8);
     assert!(!out.join("work.mp4").exists());
 }
@@ -260,20 +341,32 @@ fn progressive_partials_and_final_matches_one_pass() {
     config["chunkSeconds"] = json!(4);
     let mut on_partial = |dataset: &Value| {
         partials.push(dataset.clone());
-        let disk: Value = serde_json::from_str(&std::fs::read_to_string(out.join("match.json")).unwrap()).unwrap();
+        let disk: Value =
+            serde_json::from_str(&std::fs::read_to_string(out.join("match.json")).unwrap())
+                .unwrap();
         on_disk.push(disk);
     };
-    let dataset = process_match(&a.clip, &out, &config, None, Some(&mut on_partial)).expect("process_match");
+    let dataset =
+        process_match(&a.clip, &out, &config, None, Some(&mut on_partial)).expect("process_match");
 
     assert!(partials.len() >= 2, "partials={}", partials.len());
     assert!(partials.iter().all(|p| p["meta"]["partial"] == true));
     assert!(partials.iter().all(|p| p["match"]["status"] == "live"));
-    let disk_shots: Vec<i64> = on_disk.iter().map(|p| p["meta"]["shots"].as_i64().unwrap()).collect();
-    let part_shots: Vec<i64> = partials.iter().map(|p| p["meta"]["shots"].as_i64().unwrap()).collect();
+    let disk_shots: Vec<i64> = on_disk
+        .iter()
+        .map(|p| p["meta"]["shots"].as_i64().unwrap())
+        .collect();
+    let part_shots: Vec<i64> = partials
+        .iter()
+        .map(|p| p["meta"]["shots"].as_i64().unwrap())
+        .collect();
     assert_eq!(disk_shots, part_shots);
     assert!(on_disk.iter().all(|p| p["meta"]["partial"] == true));
 
-    let progresses: Vec<f64> = partials.iter().map(|p| p["meta"]["progress"].as_f64().unwrap()).collect();
+    let progresses: Vec<f64> = partials
+        .iter()
+        .map(|p| p["meta"]["progress"].as_f64().unwrap())
+        .collect();
     let mut sorted_p = progresses.clone();
     sorted_p.sort_by(|x, y| x.partial_cmp(y).unwrap());
     assert_eq!(progresses, sorted_p);
@@ -304,19 +397,43 @@ fn progressive_partials_and_final_matches_one_pass() {
                 }
             }
         }
-        assert_eq!(p["meta"]["shots"].as_i64().unwrap(), p["events"].as_array().unwrap().len() as i64);
-        assert_eq!(p["match"]["finalScore"], json!({"home": made_home, "away": made_away}));
+        assert_eq!(
+            p["meta"]["shots"].as_i64().unwrap(),
+            p["events"].as_array().unwrap().len() as i64
+        );
+        assert_eq!(
+            p["match"]["finalScore"],
+            json!({"home": made_home, "away": made_away})
+        );
         let qs = p["match"]["quarterScores"].as_array().unwrap();
-        assert_eq!(qs.iter().map(|q| q["home"].as_i64().unwrap()).sum::<i64>(), made_home);
-        assert_eq!(qs.iter().map(|q| q["away"].as_i64().unwrap()).sum::<i64>(), made_away);
-        assert_eq!(p["match"]["quarterSeconds"], a.dataset["match"]["quarterSeconds"]);
+        assert_eq!(
+            qs.iter().map(|q| q["home"].as_i64().unwrap()).sum::<i64>(),
+            made_home
+        );
+        assert_eq!(
+            qs.iter().map(|q| q["away"].as_i64().unwrap()).sum::<i64>(),
+            made_away
+        );
+        assert_eq!(
+            p["match"]["quarterSeconds"],
+            a.dataset["match"]["quarterSeconds"]
+        );
     }
 
     assert_eq!(dataset, a.dataset);
-    let saved: Value = serde_json::from_str(&std::fs::read_to_string(out.join("match.json")).unwrap()).unwrap();
+    let saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("match.json")).unwrap()).unwrap();
     assert_eq!(saved, dataset);
     assert_eq!(saved["meta"]["partial"], false);
     assert_eq!(saved["meta"]["progress"], 100.0);
-    let ids: Vec<&str> = saved["events"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, (1..=8).map(|i| format!("s-{i:03}")).collect::<Vec<_>>());
+    let ids: Vec<&str> = saved["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        (1..=8).map(|i| format!("s-{i:03}")).collect::<Vec<_>>()
+    );
 }

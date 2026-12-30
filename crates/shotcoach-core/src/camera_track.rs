@@ -14,16 +14,17 @@
 //! the track re-anchors to remove drift.
 
 use crate::img::{
-    hsv_in_range, map_points, mat3_inv, mat3_mul, morph_close, morph_open, resize, Frame, Mat3,
-    ResizeMode,
+    hsv_in_range, map_points, mat3_inv, mat3_mul, morph_close, morph_open, perspective_transform,
+    resize, Frame, Mat3, ResizeMode,
 };
-use crate::video::{probe, VideoReader};
+use crate::video::{has_cuda, probe, VideoReader, VideoSampler};
 use anyhow::{anyhow, Result};
 use ndarray::Array2;
 use pure_sift::{
-    estimate_homography_ransac_with_seed, match_descriptors_with_options, SiftConfig, SiftFeature,
-    MatchOptions,
+    estimate_homography_ransac_with_seed, match_descriptors_with_options, MatchOptions, SiftConfig,
+    SiftFeature,
 };
+use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -59,7 +60,13 @@ pub fn floor_mask(frame: &Frame) -> Vec<u8> {
     let blue = hsv_in_range(frame, BLUE_LO, BLUE_HI);
     let white = hsv_in_range(frame, WHITE_LO, WHITE_HI);
     let mut m: Vec<u8> = (0..w * h)
-        .map(|i| if wood[i] > 0 || blue[i] > 0 || white[i] > 0 { 255 } else { 0 })
+        .map(|i| {
+            if wood[i] > 0 || blue[i] > 0 || white[i] > 0 {
+                255
+            } else {
+                0
+            }
+        })
         .collect();
     let k = ((h.min(w) as f64 * 0.012).round() as usize).max(3) | 1;
     m = morph_close(&m, w, h, k);
@@ -102,7 +109,12 @@ pub fn invert_h(h: &Mat3) -> Option<Mat3> {
 }
 
 fn corners(w: usize, h: usize) -> [(f64, f64); 4] {
-    [(0.0, 0.0), (w as f64, 0.0), (w as f64, h as f64), (0.0, h as f64)]
+    [
+        (0.0, 0.0),
+        (w as f64, 0.0),
+        (w as f64, h as f64),
+        (0.0, h as f64),
+    ]
 }
 
 /// Reject homographies that jump, flip or scale wildly in one step.
@@ -175,7 +187,15 @@ impl Matcher {
             .contrast_threshold(0.02)
             .upsample_first_octave(true);
         let sift = pure_sift::Sift::new(cfg).expect("valid SIFT config");
-        Matcher { w: track_w, h: track_h, sift, match_opts: MatchOptions { ratio: RATIO, mutual: false } }
+        Matcher {
+            w: track_w,
+            h: track_h,
+            sift,
+            match_opts: MatchOptions {
+                ratio: RATIO,
+                mutual: false,
+            },
+        }
     }
 
     fn features(&self, img: &Frame, region: Option<&[u8]>) -> Option<Vec<SiftFeature>> {
@@ -203,12 +223,21 @@ impl Matcher {
         if feats.len() < 8 {
             return None;
         }
-        feats.sort_by(|a, b| b.response.partial_cmp(&a.response).unwrap_or(std::cmp::Ordering::Equal));
+        feats.sort_by(|a, b| {
+            b.response
+                .partial_cmp(&a.response)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         feats.truncate(MAX_FEATURES);
         Some(feats)
     }
 
-    fn homography(&self, fa: Option<&Vec<SiftFeature>>, fb: Option<&Vec<SiftFeature>>, min_inliers: usize) -> (Option<Mat3>, usize) {
+    fn homography(
+        &self,
+        fa: Option<&Vec<SiftFeature>>,
+        fb: Option<&Vec<SiftFeature>>,
+        min_inliers: usize,
+    ) -> (Option<Mat3>, usize) {
         let (a, b) = match (fa, fb) {
             (Some(a), Some(b)) if a.len() >= 8 && b.len() >= 8 => (a, b),
             _ => return (None, 0),
@@ -251,6 +280,28 @@ fn stream_frames(
     }
     let want: HashSet<i64> = indices.iter().copied().collect();
     let last = *indices.iter().max().unwrap();
+    // Fast path: indices on a global arithmetic grid (the normal tracking
+    // case). Decode+select+scale inside FFmpeg (CUDA when available) so
+    // only the wanted small frames cross the pipe, instead of every full
+    // frame. Falls back to the sequential reader for arbitrary indices.
+    let grid_step = if indices.len() >= 2 {
+        let s = indices[1] - indices[0];
+        (s >= 1 && indices[0] % s == 0 && indices.windows(2).all(|w| w[1] - w[0] == s)).then_some(s)
+    } else {
+        None
+    };
+    if let Some(step) = grid_step {
+        let mut sampler = VideoSampler::open(video_path, step, track_w, track_h, has_cuda())?;
+        while let Some((idx, frame)) = sampler.next_frame() {
+            if idx > last {
+                break;
+            }
+            if want.contains(&idx) {
+                cb(idx, frame)?;
+            }
+        }
+        return Ok(());
+    }
     let mut reader = VideoReader::open(video_path)?;
     let mut idx = 0i64;
     while idx <= last {
@@ -271,7 +322,12 @@ fn stream_frames(
     Ok(())
 }
 
-fn read_frames(video_path: &Path, indices: &[i64], track_w: usize, track_h: usize) -> Result<HashMap<i64, Frame>> {
+fn read_frames(
+    video_path: &Path,
+    indices: &[i64],
+    track_w: usize,
+    track_h: usize,
+) -> Result<HashMap<i64, Frame>> {
     let mut out = HashMap::new();
     stream_frames(video_path, indices, track_w, track_h, |i, f| {
         out.insert(i, f);
@@ -282,6 +338,294 @@ fn read_frames(video_path: &Path, indices: &[i64], track_w: usize, track_h: usiz
 
 fn identity() -> Mat3 {
     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+}
+
+/// PTZ moves are continuous, so the true homography trajectory is smooth:
+/// median-filter each homography corner over neighbouring samples to kill
+/// estimator spikes (re-anchor jumps, degenerate fits) before anyone
+/// remaps points with them. Samples with non-finite corners are dropped.
+fn smooth_homographies(
+    h_track: &mut HashMap<i64, Mat3>,
+    sampled: &[i64],
+    track_w: usize,
+    track_h: usize,
+) {
+    let ref_corners: [(f64, f64); 4] = [
+        (0.0, 0.0),
+        (track_w as f64, 0.0),
+        (track_w as f64, track_h as f64),
+        (0.0, track_h as f64),
+    ];
+    let mut frames: Vec<i64> = Vec::new();
+    let mut corners: Vec<[(f64, f64); 4]> = Vec::new();
+    for &i in sampled {
+        let Some(h) = h_track.get(&i) else { continue };
+        let pts = map_points(h, &ref_corners);
+        if pts.iter().all(|p| p.0.is_finite() && p.1.is_finite()) {
+            frames.push(i);
+            corners.push([pts[0], pts[1], pts[2], pts[3]]);
+        }
+    }
+    if frames.len() < 3 {
+        return;
+    }
+    let median = |mut vals: Vec<f64>| -> f64 {
+        vals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let n = vals.len();
+        if n % 2 == 1 {
+            vals[n / 2]
+        } else {
+            0.5 * (vals[n / 2 - 1] + vals[n / 2])
+        }
+    };
+    let mut smoothed: HashMap<i64, Mat3> = HashMap::new();
+    for k in 0..frames.len() {
+        let mut dst = [(0.0f64, 0.0f64); 4];
+        for c in 0..4 {
+            let xs: Vec<f64> = (k.saturating_sub(2)..=(k + 2).min(frames.len() - 1))
+                .map(|j| corners[j][c].0)
+                .collect();
+            let ys: Vec<f64> = (k.saturating_sub(2)..=(k + 2).min(frames.len() - 1))
+                .map(|j| corners[j][c].1)
+                .collect();
+            dst[c] = (median(xs), median(ys));
+        }
+        if let Some(h) = perspective_transform(&ref_corners, &dst) {
+            if h.iter().flatten().all(|v| v.is_finite()) {
+                smoothed.insert(frames[k], h);
+            }
+        }
+    }
+    *h_track = smoothed;
+}
+
+fn tick(progress: &mut Option<&mut dyn FnMut(f64)>, done: &mut usize, total_steps: usize) {
+    *done += 1;
+    if let Some(p) = progress.as_deref_mut() {
+        p((*done as f64 / total_steps as f64).min(1.0));
+    }
+}
+
+/// Accept a precomputed reference homography exactly like the sequential
+/// chain did: sane motion, strong inliers, or agreement with the
+/// accumulated homography within `tol`.
+fn accept_ref(
+    hr: Option<Mat3>,
+    inl: usize,
+    acc: Option<Mat3>,
+    tol: f64,
+    track_w: usize,
+    track_h: usize,
+) -> Option<Mat3> {
+    let hr = hr?;
+    if !sane_motion(&hr, track_w, track_h) {
+        return None;
+    }
+    if inl >= STRONG_REF_INLIERS {
+        return Some(hr);
+    }
+    if let Some(acc) = acc.as_ref() {
+        if corner_distance(&hr, acc, track_w, track_h) > tol * track_w as f64 {
+            return None;
+        }
+    }
+    Some(hr)
+}
+
+/// Process one forward block. SIFT features and the pairwise homographies
+/// (frame-to-frame and against the reference) are per-frame independent, so
+/// they run across all cores; only the homography-chain accumulation below
+/// is sequential. The chain's prev features after each sample are that
+/// sample's features whenever they exist (f2f/ref success and the
+/// lost-reseed all set them), so each frame's f2f source is simply the last
+/// present features before it — precomputable without knowing any outcome.
+#[allow(clippy::too_many_arguments)]
+fn forward_block(
+    block: &[(i64, Frame)],
+    ref_feat: &Option<Vec<SiftFeature>>,
+    frame_region: &[u8],
+    track_w: usize,
+    track_h: usize,
+    prev_feat: &mut Option<Vec<SiftFeature>>,
+    h_cur: &mut Mat3,
+    last_good: &mut Option<Mat3>,
+    h_track: &mut HashMap<i64, Mat3>,
+    modes: &mut HashMap<i64, String>,
+    progress: &mut Option<&mut dyn FnMut(f64)>,
+    done: &mut usize,
+    total_steps: usize,
+) {
+    if block.is_empty() {
+        return;
+    }
+    let feats: Vec<Option<Vec<SiftFeature>>> = block
+        .par_iter()
+        .map_init(
+            || Matcher::new(track_w, track_h),
+            |m, (_, f)| m.features(f, Some(frame_region)),
+        )
+        .collect();
+    let mut src: Vec<usize> = Vec::with_capacity(block.len());
+    let mut last_some: Option<usize> = None;
+    for f in &feats {
+        src.push(last_some.unwrap_or(usize::MAX));
+        if f.is_some() {
+            last_some = Some(src.len() - 1);
+        }
+    }
+    let (gs, hrs): (Vec<(Option<Mat3>, usize)>, Vec<(Option<Mat3>, usize)>) = {
+        let incoming: &Option<Vec<SiftFeature>> = &*prev_feat;
+        let gs = (0..block.len())
+            .into_par_iter()
+            .map_init(
+                || Matcher::new(track_w, track_h),
+                |m, k| {
+                    let prev = if src[k] == usize::MAX {
+                        incoming.as_ref()
+                    } else {
+                        feats[src[k]].as_ref()
+                    };
+                    m.homography(prev, feats[k].as_ref(), MIN_F2F_INLIERS)
+                },
+            )
+            .collect();
+        let hrs = (0..block.len())
+            .into_par_iter()
+            .map_init(
+                || Matcher::new(track_w, track_h),
+                |m, k| m.homography(ref_feat.as_ref(), feats[k].as_ref(), MIN_REF_INLIERS),
+            )
+            .collect();
+        (gs, hrs)
+    };
+    for (k, &(i, _)) in block.iter().enumerate() {
+        let feat = &feats[k];
+        let mut mode = "lost";
+        if let Some(g) = gs[k].0 {
+            if sane_motion(&g, track_w, track_h) {
+                *h_cur = mat3_mul(&g, h_cur);
+                mode = "f2f";
+                *prev_feat = feat.clone();
+            }
+        }
+        let (acc, tol) = if mode != "lost" {
+            (Some(*h_cur), 0.06)
+        } else {
+            (*last_good, 0.15)
+        };
+        if let Some(hr) = accept_ref(hrs[k].0, hrs[k].1, acc, tol, track_w, track_h) {
+            *h_cur = hr;
+            mode = "ref";
+            *prev_feat = feat.clone();
+        }
+        modes.insert(i, mode.to_string());
+        if mode != "lost" {
+            h_track.insert(i, *h_cur);
+            *last_good = Some(*h_cur);
+        } else if feat.is_some() {
+            // shortcut: reseed the f2f chain from this frame so a transient
+            // failure does not strand prev_feat hundreds of samples behind.
+            *prev_feat = feat.clone();
+        }
+        tick(progress, done, total_steps);
+    }
+}
+
+/// Backward counterpart of `forward_block`: the block is ascending,
+/// traversal is descending, and the f2f homography direction is inverted.
+#[allow(clippy::too_many_arguments)]
+fn backward_block(
+    block: &[(i64, Option<Frame>)],
+    ref_feat: &Option<Vec<SiftFeature>>,
+    frame_region: &[u8],
+    track_w: usize,
+    track_h: usize,
+    edge_feat: &mut Option<Vec<SiftFeature>>,
+    h_cur: &mut Mat3,
+    last_good: &mut Option<Mat3>,
+    h_track: &mut HashMap<i64, Mat3>,
+    modes: &mut HashMap<i64, String>,
+    progress: &mut Option<&mut dyn FnMut(f64)>,
+    done: &mut usize,
+    total_steps: usize,
+) {
+    let n = block.len();
+    if n == 0 {
+        return;
+    }
+    let feats: Vec<Option<Vec<SiftFeature>>> = block
+        .par_iter()
+        .map_init(
+            || Matcher::new(track_w, track_h),
+            |m, (_, f)| f.as_ref().and_then(|fr| m.features(fr, Some(frame_region))),
+        )
+        .collect();
+    let mut src: Vec<usize> = vec![usize::MAX; n];
+    let mut last_some: Option<usize> = None;
+    for k in (0..n).rev() {
+        src[k] = last_some.unwrap_or(usize::MAX);
+        if feats[k].is_some() {
+            last_some = Some(k);
+        }
+    }
+    let (gs, hrs): (Vec<(Option<Mat3>, usize)>, Vec<(Option<Mat3>, usize)>) = {
+        let incoming: &Option<Vec<SiftFeature>> = &*edge_feat;
+        let gs = (0..n)
+            .into_par_iter()
+            .map_init(
+                || Matcher::new(track_w, track_h),
+                |m, k| {
+                    let edge = if src[k] == usize::MAX {
+                        incoming.as_ref()
+                    } else {
+                        feats[src[k]].as_ref()
+                    };
+                    m.homography(feats[k].as_ref(), edge, MIN_F2F_INLIERS)
+                },
+            )
+            .collect();
+        let hrs = (0..n)
+            .into_par_iter()
+            .map_init(
+                || Matcher::new(track_w, track_h),
+                |m, k| m.homography(ref_feat.as_ref(), feats[k].as_ref(), MIN_REF_INLIERS),
+            )
+            .collect();
+        (gs, hrs)
+    };
+    for k in (0..n).rev() {
+        let i = block[k].0;
+        let feat = &feats[k];
+        let mut mode = "lost";
+        if let Some(g) = gs[k].0 {
+            if let Some(ginv) = invert_h(&g) {
+                if sane_motion(&ginv, track_w, track_h) {
+                    *h_cur = mat3_mul(&ginv, h_cur);
+                    mode = "f2f";
+                    *edge_feat = feat.clone();
+                }
+            }
+        }
+        let (acc, tol) = if mode != "lost" {
+            (Some(*h_cur), 0.06)
+        } else {
+            (*last_good, 0.15)
+        };
+        if let Some(hr) = accept_ref(hrs[k].0, hrs[k].1, acc, tol, track_w, track_h) {
+            *h_cur = hr;
+            mode = "ref";
+            *edge_feat = feat.clone();
+        }
+        modes.insert(i, mode.to_string());
+        if mode != "lost" {
+            h_track.insert(i, *h_cur);
+            *last_good = Some(*h_cur);
+        } else if feat.is_some() {
+            // shortcut: same chain reseed as the forward pass.
+            *edge_feat = feat.clone();
+        }
+        tick(progress, done, total_steps);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -317,10 +661,17 @@ pub fn track_camera(
         sampled.sort();
     }
     let before: Vec<i64> = sampled.iter().copied().filter(|&i| i < ref_frame).collect();
-    let after: Vec<i64> = sampled.iter().copied().filter(|&i| i >= ref_frame).collect();
+    let after: Vec<i64> = sampled
+        .iter()
+        .copied()
+        .filter(|&i| i >= ref_frame)
+        .collect();
 
     let matcher = Matcher::new(track_w, track_h);
-    let mut result = TrackResult { ref_frame, ..Default::default() };
+    let mut result = TrackResult {
+        ref_frame,
+        ..Default::default()
+    };
     let mut h_track: HashMap<i64, Mat3> = HashMap::new();
     let mut modes: HashMap<i64, String> = HashMap::new();
 
@@ -344,61 +695,54 @@ pub fn track_camera(
 
     let mut done = 0usize;
     let total_steps = (sampled.len().saturating_sub(1)).max(1);
-    let mut tick = |progress: &mut Option<&mut dyn FnMut(f64)>| {
-        done += 1;
-        if let Some(p) = progress.as_deref_mut() {
-            p((done as f64 / total_steps as f64).min(1.0));
-        }
-    };
 
-    let try_ref = |feat: &Option<Vec<SiftFeature>>, h_acc: Option<&Mat3>, tol: f64| -> Option<Mat3> {
-        let (hr, inl) = matcher.homography(ref_feat.as_ref(), feat.as_ref(), MIN_REF_INLIERS);
-        let hr = hr?;
-        if !sane_motion(&hr, track_w, track_h) {
-            return None;
-        }
-        if inl >= STRONG_REF_INLIERS {
-            return Some(hr);
-        }
-        if let Some(acc) = h_acc {
-            if corner_distance(&hr, acc, track_w, track_h) > tol * track_w as f64 {
-                return None;
-            }
-        }
-        Some(hr)
-    };
-
-    // Forward from the reference frame.
+    // Forward from the reference frame. Frames are decoded in a single pass
+    // and processed in blocks so features/homographies can run in parallel
+    // (forward_block) without holding the whole video in memory.
     {
         let mut prev_feat = ref_feat.clone();
         let mut h_cur = identity();
         let mut last_good: Option<Mat3> = None;
         let fwd_indices: Vec<i64> = after.iter().copied().skip(1).collect();
+        const BLOCK: usize = 128;
+        let mut block: Vec<(i64, Frame)> = Vec::with_capacity(BLOCK);
         stream_frames(video_path, &fwd_indices, track_w, track_h, |i, frame| {
-            let feat = matcher.features(&frame, Some(&frame_region));
-            let (g, _inl) = matcher.homography(prev_feat.as_ref(), feat.as_ref(), MIN_F2F_INLIERS);
-            let mut mode = "lost";
-            if let Some(g) = g {
-                if sane_motion(&g, track_w, track_h) {
-                    h_cur = mat3_mul(&g, &h_cur);
-                    mode = "f2f";
-                    prev_feat = feat.clone();
-                }
+            block.push((i, frame));
+            if block.len() >= BLOCK {
+                forward_block(
+                    &block,
+                    &ref_feat,
+                    &frame_region,
+                    track_w,
+                    track_h,
+                    &mut prev_feat,
+                    &mut h_cur,
+                    &mut last_good,
+                    &mut h_track,
+                    &mut modes,
+                    &mut progress,
+                    &mut done,
+                    total_steps,
+                );
+                block.clear();
             }
-            let (acc, tol) = if mode != "lost" { (Some(h_cur), 0.06) } else { (last_good, 0.15) };
-            if let Some(hr) = try_ref(&feat, acc.as_ref(), tol) {
-                h_cur = hr;
-                mode = "ref";
-                prev_feat = feat.clone();
-            }
-            modes.insert(i, mode.to_string());
-            if mode != "lost" {
-                h_track.insert(i, h_cur);
-                last_good = Some(h_cur);
-            }
-            tick(&mut progress);
             Ok(())
         })?;
+        forward_block(
+            &block,
+            &ref_feat,
+            &frame_region,
+            track_w,
+            track_h,
+            &mut prev_feat,
+            &mut h_cur,
+            &mut last_good,
+            &mut h_track,
+            &mut modes,
+            &mut progress,
+            &mut done,
+            total_steps,
+        );
     }
 
     // Backward from the reference frame, reading windows in ascending order.
@@ -410,62 +754,58 @@ pub fn track_camera(
         let mut end = ref_frame;
         while end > before[0] {
             let start = before[0].max(end - window * stride);
-            let idxs: Vec<i64> = before.iter().copied().filter(|&i| i >= start && i < end).collect();
+            let idxs: Vec<i64> = before
+                .iter()
+                .copied()
+                .filter(|&i| i >= start && i < end)
+                .collect();
             if idxs.is_empty() {
                 break;
             }
-            let frames = read_frames(video_path, &idxs, track_w, track_h)?;
-            for &i in idxs.iter().rev() {
-                let frame = match frames.get(&i) {
-                    Some(f) => f,
-                    None => {
-                        modes.insert(i, "lost".to_string());
-                        tick(&mut progress);
-                        continue;
-                    }
-                };
-                let feat = matcher.features(frame, Some(&frame_region));
-                let (g, _inl) = matcher.homography(feat.as_ref(), edge_feat.as_ref(), MIN_F2F_INLIERS);
-                let mut mode = "lost";
-                if let Some(g) = g {
-                    if let Some(ginv) = invert_h(&g) {
-                        if sane_motion(&ginv, track_w, track_h) {
-                            h_cur = mat3_mul(&ginv, &h_cur);
-                            mode = "f2f";
-                            edge_feat = feat.clone();
-                        }
-                    }
-                }
-                let (acc, tol) = if mode != "lost" { (Some(h_cur), 0.06) } else { (last_good, 0.15) };
-                if let Some(hr) = try_ref(&feat, acc.as_ref(), tol) {
-                    h_cur = hr;
-                    mode = "ref";
-                    edge_feat = feat.clone();
-                }
-                modes.insert(i, mode.to_string());
-                if mode != "lost" {
-                    h_track.insert(i, h_cur);
-                    last_good = Some(h_cur);
-                }
-                tick(&mut progress);
-            }
+            let mut frames = read_frames(video_path, &idxs, track_w, track_h)?;
+            let block: Vec<(i64, Option<Frame>)> =
+                idxs.iter().map(|&i| (i, frames.remove(&i))).collect();
+            backward_block(
+                &block,
+                &ref_feat,
+                &frame_region,
+                track_w,
+                track_h,
+                &mut edge_feat,
+                &mut h_cur,
+                &mut last_good,
+                &mut h_track,
+                &mut modes,
+                &mut progress,
+                &mut done,
+                total_steps,
+            );
             end = start;
         }
     }
 
+    smooth_homographies(&mut h_track, &sampled, track_w, track_h);
+
     for &i in &sampled {
         match h_track.get(&i) {
             None => {
-                result.modes.insert(i, modes.get(&i).cloned().unwrap_or_else(|| "lost".to_string()));
+                result.modes.insert(
+                    i,
+                    modes.get(&i).cloned().unwrap_or_else(|| "lost".to_string()),
+                );
                 result.lost += 1;
             }
             Some(h) => {
                 result.homographies.insert(i, to_work(h));
-                result.modes.insert(i, modes.get(&i).cloned().unwrap_or_else(|| "f2f".to_string()));
+                result.modes.insert(
+                    i,
+                    modes.get(&i).cloned().unwrap_or_else(|| "f2f".to_string()),
+                );
                 result.tracked += 1;
             }
         }
     }
-    result.coverage = ((result.tracked as f64 / sampled.len().max(1) as f64) * 1000.0).round() / 1000.0;
+    result.coverage =
+        ((result.tracked as f64 / sampled.len().max(1) as f64) * 1000.0).round() / 1000.0;
     Ok(result)
 }

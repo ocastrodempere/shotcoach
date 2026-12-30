@@ -1,0 +1,169 @@
+{
+ "generated_at": "2026-12-28T16:34:44+01:00",
+ "source": "MyAutomatic etiquetas + local Program Feed files",
+ "entries": [
+  {
+   "slug": "2026-prat-b-salt-online-only",
+   "date": null,
+   "title": "C.B. PRAT B - AIGUES DEL PRAT vs RAMON SOLER CB SALT",
+   "local": null,
+   "online": {
+    "video_id": 67652,
+    "feed_id": 83060,
+    "url": "https://myautomatic.tv/library/video/67652/feed/83060",
+    "tags_file": "benchmark/tags/67652.json",
+    "duration_s": 6386
+   },
+   "status": "online_only"
+  },
+  {
+   "slug": "jornada10-prat-salou",
+   "date": null,
+   "title": "Prat VS Salou (Jornada 10)",
+   "local": {
+    "dir": "Videos",
+    "file": "Jornada 10 Prat VS Salou.mov",
+    "size_bytes": 48521895647,
+    "duration_s": 5910
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2025-04-12-cb-prat-vis",
+   "date": "2025-04-12",
+   "title": "CB Prat - VIS",
+   "local": {
+    "dir": "Downloads",
+    "file": "2025_04_12_CB Prat - VIS_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 6612637833,
+    "duration_s": 6398
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2025-09-11-c-b-prat-vis",
+   "date": "2025-09-11",
+   "title": "C.B. Prat - VIS",
+   "local": {
+    "dir": "Downloads",
+    "file": "2025_09_11_C.B. Prat - VIS_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 5622839555,
+    "duration_s": 5439
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-04-11-tq-c-b-prat-tecla-sala",
+   "date": "2026-04-11",
+   "title": "TQ - C.B. PRAT - TECLA SALA",
+   "local": {
+    "dir": "Downloads",
+    "file": "2026_04_11_TQ - C.B. PRAT - TECLA SALA_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 4699061119,
+    "duration_s": 7138
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-04-24-tq-c-b-prat-vis",
+   "date": "2026-04-24",
+   "title": "TQ - C.B. PRAT - VIS",
+   "local": {
+    "dir": "Downloads",
+    "file": "2026_04_24_TQ - C.B. PRAT - VIS_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 3572458372,
+    "duration_s": 5432
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-10-31-c-b-prat-montibello-nayox-forca-lleida",
+   "date": "2026-10-31",
+   "title": "C.B. PRAT - MONTIBELLO - NAYOX FORÇA LLEIDA",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261031_C.B. PRAT - MONTIBELLO - NAYOX FORÇA LLEIDA_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 3762192494,
+    "duration_s": 5725
+   },
+   "online": {
+    "video_id": 61140,
+    "feed_id": 74100,
+    "url": "https://myautomatic.tv/library/video/61140/feed/74100",
+    "tags_file": "benchmark/tags/61140.json",
+    "duration_s": 5725
+   },
+   "status": "paired"
+  },
+  {
+   "slug": "2026-11-08-c-b-prat-montibello-a-cb-boet-mataro-2011",
+   "date": "2026-11-08",
+   "title": "C.B. PRAT - MONTIBELLO A - CB BOET MATARÓ 2011",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261108_C.B. PRAT - MONTIBELLO A - CB BOET MATARÓ 2011_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 4223513049,
+    "duration_s": 6426
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-11-14-c-b-prat-c-kia-deltaprat-ab-vendrell-1",
+   "date": "2026-11-14",
+   "title": "C.B. PRAT C - KIA DELTAPRAT - AB VENDRELL 1",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261114_C.B. PRAT C - KIA DELTAPRAT - AB VENDRELL 1_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 3832072343,
+    "duration_s": 5828
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-11-21-biele-isb",
+   "date": "2026-11-21",
+   "title": "BIELE ISB",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261121_BIELE ISB_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 2757922258,
+    "duration_s": 4197
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-11-21-c-b-prat-b-aigues-del-prat-cb-castellet-casa-arimany",
+   "date": "2026-11-21",
+   "title": "C.B. PRAT B - AIGÜES DEL PRAT - CB CASTELLET - CASA ARIMANY",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261121_C.B. PRAT B - AIGÜES DEL PRAT - CB CASTELLET - CASA ARIMANY_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 3845190029,
+    "duration_s": 5848
+   },
+   "online": null,
+   "status": "local_only"
+  },
+  {
+   "slug": "2026-11-28-c-b-prat-c-kia-deltaprat-els-monjos-bc-pansalud",
+   "date": "2026-11-28",
+   "title": "C.B. PRAT C - KIA DELTAPRAT - ELS MONJOS BC - PANSALUD",
+   "local": {
+    "dir": "Downloads",
+    "file": "20261128_C.B. PRAT C - KIA DELTAPRAT - ELS MONJOS BC - PANSALUD_Program Feed (With overlays) - Quality A.mp4",
+    "size_bytes": 3930708037,
+    "duration_s": 5984
+   },
+   "online": null,
+   "status": "local_only"
+  }
+ ]
+}

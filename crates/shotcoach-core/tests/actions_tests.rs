@@ -13,7 +13,12 @@ impl CourtMapper for FlatCam {
 }
 
 fn obs(x: f64, z: f64, hue: f64) -> PersonObs {
-    PersonObs { x, z, hue: Some(hue), conf: 0.9 }
+    PersonObs {
+        x,
+        z,
+        hue: Some(hue),
+        conf: 0.9,
+    }
 }
 
 fn build_scenario() -> (Vec<(i64, f64, f64)>, Vec<(i64, Vec<PersonObs>)>, Vec<Value>) {
@@ -102,20 +107,28 @@ fn build_scenario() -> (Vec<(i64, f64, f64)>, Vec<(i64, Vec<PersonObs>)>, Vec<Va
 fn run() -> Vec<Value> {
     let (ball, persons, shots) = build_scenario();
     let mut cam = FlatCam;
-    detect_actions(&ball, &persons, &mut cam, &shots, FPS, STRIDE, 600.0, 4, "home", false, 600.0)
+    detect_actions(
+        &ball, &persons, &mut cam, &shots, FPS, STRIDE, 600.0, 4, "home", false, 600.0,
+    )
 }
 
 #[test]
 fn detects_attack_and_pick_and_roll() {
     let actions = run();
-    let kinds: Vec<&str> = actions.iter().map(|a| a["kind"].as_str().unwrap()).collect();
+    let kinds: Vec<&str> = actions
+        .iter()
+        .map(|a| a["kind"].as_str().unwrap())
+        .collect();
     assert!(kinds.contains(&"ataque"));
     assert!(kinds.contains(&"bloqueo_directo"));
     let atk: Vec<&Value> = actions.iter().filter(|a| a["kind"] == "ataque").collect();
     assert!(!atk.is_empty() && atk.iter().all(|a| a["type"] == "action"));
     assert!(atk.iter().any(|a| a["team"] == "home"));
     assert!(atk.iter().any(|a| a["team"] == "away"));
-    let blk = actions.iter().find(|a| a["kind"] == "bloqueo_directo").unwrap();
+    let blk = actions
+        .iter()
+        .find(|a| a["kind"] == "bloqueo_directo")
+        .unwrap();
     assert_eq!(blk["team"], "home");
     let t = blk["t"].as_f64().unwrap();
     assert!((0.3..=1.6).contains(&t), "t={t}");
@@ -187,15 +200,41 @@ fn detects_on_ball_defence() {
 #[test]
 fn no_actions_without_ball() {
     let mut cam = FlatCam;
-    let actions = detect_actions(&[], &[], &mut cam, &[], FPS, STRIDE, 600.0, 4, "home", false, 600.0);
+    let actions = detect_actions(
+        &[],
+        &[],
+        &mut cam,
+        &[],
+        FPS,
+        STRIDE,
+        600.0,
+        4,
+        "home",
+        false,
+        600.0,
+    );
     assert!(actions.is_empty());
 }
 
 #[test]
 fn ball_only_run_still_produces_possessions() {
     let mut cam = FlatCam;
-    let ball: Vec<(i64, f64, f64)> = (0..100).map(|f| (f, (f as f64) * 0.04, 8.0 - (f as f64) * 0.03)).collect();
-    let actions = detect_actions(&ball, &[], &mut cam, &[], FPS, STRIDE, 4.0, 4, "home", false, 4.0);
+    let ball: Vec<(i64, f64, f64)> = (0..100)
+        .map(|f| (f, (f as f64) * 0.04, 8.0 - (f as f64) * 0.03))
+        .collect();
+    let actions = detect_actions(
+        &ball,
+        &[],
+        &mut cam,
+        &[],
+        FPS,
+        STRIDE,
+        4.0,
+        4,
+        "home",
+        false,
+        4.0,
+    );
     assert!(!actions.is_empty(), "sin acciones en modo solo balón");
     assert!(actions.iter().any(|a| a["kind"] == "ataque"));
     for a in &actions {

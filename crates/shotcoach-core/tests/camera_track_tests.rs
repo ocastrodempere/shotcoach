@@ -42,7 +42,10 @@ fn track_camera_recovers_known_pan() {
     assert!(res.coverage >= 0.9, "coverage={}", res.coverage);
     assert!(res.ref_features >= 30, "ref_features={}", res.ref_features);
     for i in 1..frames.len() {
-        let hm = res.homographies.get(&(i as i64)).unwrap_or_else(|| panic!("frame {i} lost"));
+        let hm = res
+            .homographies
+            .get(&(i as i64))
+            .unwrap_or_else(|| panic!("frame {i} lost"));
         let got = apply_h(hm, W as f64 / 2.0, H as f64 / 2.0);
         let want = apply_h(&hs[i], W as f64 / 2.0, H as f64 / 2.0);
         let err = ((got.0 - want.0).powi(2) + (got.1 - want.1).powi(2)).sqrt();
@@ -62,7 +65,10 @@ fn track_camera_reference_in_the_middle() {
     assert!(res.coverage >= 0.85, "coverage={}", res.coverage);
     let inv10 = invert_h(&hs[10]).unwrap();
     for i in [0usize, 5, 15, 20] {
-        let hm = res.homographies.get(&(i as i64)).unwrap_or_else(|| panic!("frame {i} lost"));
+        let hm = res
+            .homographies
+            .get(&(i as i64))
+            .unwrap_or_else(|| panic!("frame {i} lost"));
         let want = shotcoach_core::img::mat3_mul(&hs[i], &inv10);
         let got = apply_h(hm, W as f64 / 2.0, H as f64 / 2.0);
         let exp = apply_h(&want, W as f64 / 2.0, H as f64 / 2.0);
@@ -128,9 +134,15 @@ fn track_camera_rejects_mirrored_duplicate() {
     let res = track_camera(&video, 0, 1, W, H, W, None, None).expect("track");
     assert!(res.coverage >= 0.8, "coverage={}", res.coverage);
     for i in [5usize, 10, 15, 19] {
-        let hm = res.homographies.get(&(i as i64)).unwrap_or_else(|| panic!("frame {i} lost"));
+        let hm = res
+            .homographies
+            .get(&(i as i64))
+            .unwrap_or_else(|| panic!("frame {i} lost"));
         let got = apply_h(hm, W as f64 / 2.0, H as f64 / 2.0);
         let want_x = W as f64 / 2.0 - 8.0 * i as f64;
-        assert!((got.0 - want_x).abs() < 12.0, "frame {i}: {got:?} vs x={want_x}");
+        assert!(
+            (got.0 - want_x).abs() < 12.0,
+            "frame {i}: {got:?} vs x={want_x}"
+        );
     }
 }

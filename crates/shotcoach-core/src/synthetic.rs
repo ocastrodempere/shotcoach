@@ -1,8 +1,4 @@
-
-
-use crate::img::{
-    draw_circle, draw_line, draw_polyline, fill_polygon, Frame,
-};
+use crate::img::{draw_circle, draw_line, draw_polyline, fill_polygon, Frame};
 use crate::video::VideoWriter;
 use std::path::Path;
 
@@ -32,7 +28,11 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
 }
 fn norm(a: [f64; 3]) -> f64 {
     dot(a, a).sqrt()
@@ -63,7 +63,11 @@ pub fn project(p: [f64; 3]) -> Option<(f64, f64, f64)> {
     let cx = dot(d, right);
     let cy = dot(d, up);
     let f = focal();
-    Some((WIDTH as f64 / 2.0 + cx / cz * f, HEIGHT as f64 / 2.0 - cy / cz * f, cz))
+    Some((
+        WIDTH as f64 / 2.0 + cx / cz * f,
+        HEIGHT as f64 / 2.0 - cy / cz * f,
+        cz,
+    ))
 }
 
 pub fn project_frac(p: [f64; 3]) -> Option<(f64, f64)> {
@@ -116,7 +120,12 @@ pub fn draw_court(frame: &mut Frame) {
         p[1] = 40;
         p[2] = 52;
     }
-    let floor = [[-7.5, 0.0, 0.0], [7.5, 0.0, 0.0], [7.5, 0.0, 14.0], [-7.5, 0.0, 14.0]];
+    let floor = [
+        [-7.5, 0.0, 0.0],
+        [7.5, 0.0, 0.0],
+        [7.5, 0.0, 14.0],
+        [-7.5, 0.0, 14.0],
+    ];
     fill(frame, &floor, [52, 74, 96]);
     let line = [225, 225, 225];
     poly(frame, &floor, line, 3, true);
@@ -128,25 +137,93 @@ pub fn draw_court(frame: &mut Frame) {
     ];
     fill(frame, &paint, [58, 86, 120]);
     poly(frame, &paint, line, 2, true);
-    poly(frame, &arc_points(0.0, PAINT_LEN, 1.8, 0.0, 2.0 * std::f64::consts::PI, 0.01, 48), line, 2, false);
+    poly(
+        frame,
+        &arc_points(
+            0.0,
+            PAINT_LEN,
+            1.8,
+            0.0,
+            2.0 * std::f64::consts::PI,
+            0.01,
+            48,
+        ),
+        line,
+        2,
+        false,
+    );
     let junction = CORNER_X.atan2(corner_z() - HOOP.2);
-    poly(frame, &[[-CORNER_X, 0.01, 0.0], [-CORNER_X, 0.01, corner_z()]], line, 2, false);
-    poly(frame, &[[CORNER_X, 0.01, 0.0], [CORNER_X, 0.01, corner_z()]], line, 2, false);
-    poly(frame, &arc_points(HOOP.0, HOOP.2, THREE_R, -junction, junction, 0.01, 48), line, 2, false);
-    poly(frame, &[[-7.5, 0.01, 14.0], [7.5, 0.01, 14.0]], line, 2, false);
-    poly(frame, &[[0.0, 0.0, 0.9], [0.0, 3.0, 0.9]], [175, 170, 170], 4, false);
-    poly(frame, &[[0.0, 3.0, 0.9], [0.0, 3.0, 1.2]], [175, 170, 170], 4, false);
-    let board = [[-0.9, 2.9, 1.2], [0.9, 2.9, 1.2], [0.9, 3.95, 1.2], [-0.9, 3.95, 1.2]];
+    poly(
+        frame,
+        &[[-CORNER_X, 0.01, 0.0], [-CORNER_X, 0.01, corner_z()]],
+        line,
+        2,
+        false,
+    );
+    poly(
+        frame,
+        &[[CORNER_X, 0.01, 0.0], [CORNER_X, 0.01, corner_z()]],
+        line,
+        2,
+        false,
+    );
+    poly(
+        frame,
+        &arc_points(HOOP.0, HOOP.2, THREE_R, -junction, junction, 0.01, 48),
+        line,
+        2,
+        false,
+    );
+    poly(
+        frame,
+        &[[-7.5, 0.01, 14.0], [7.5, 0.01, 14.0]],
+        line,
+        2,
+        false,
+    );
+    poly(
+        frame,
+        &[[0.0, 0.0, 0.9], [0.0, 3.0, 0.9]],
+        [175, 170, 170],
+        4,
+        false,
+    );
+    poly(
+        frame,
+        &[[0.0, 3.0, 0.9], [0.0, 3.0, 1.2]],
+        [175, 170, 170],
+        4,
+        false,
+    );
+    let board = [
+        [-0.9, 2.9, 1.2],
+        [0.9, 2.9, 1.2],
+        [0.9, 3.95, 1.2],
+        [-0.9, 3.95, 1.2],
+    ];
     fill(frame, &board, [220, 215, 210]);
     poly(frame, &board, [60, 60, 60], 2, true);
     poly(
         frame,
-        &[[-0.3, 3.05, 1.2], [0.3, 3.05, 1.2], [0.3, 3.45, 1.2], [-0.3, 3.45, 1.2]],
+        &[
+            [-0.3, 3.05, 1.2],
+            [0.3, 3.05, 1.2],
+            [0.3, 3.45, 1.2],
+            [-0.3, 3.45, 1.2],
+        ],
         [40, 60, 200],
         2,
         true,
     );
-    let rim = arc_points(HOOP.0, HOOP.2, RIM_R, 0.0, 2.0 * std::f64::consts::PI, HOOP.1, 32);
+    let rim = arc_points(
+        HOOP.0,
+        HOOP.2,
+        RIM_R,
+        0.0,
+        2.0 * std::f64::consts::PI,
+        HOOP.1,
+        32,
+    );
     poly(frame, &rim, [220, 40, 40], 3, false);
     for i in 0..10 {
         let a = 2.0 * std::f64::consts::PI * i as f64 / 10.0;
@@ -154,7 +231,10 @@ pub fn draw_court(frame: &mut Frame) {
         let z = HOOP.2 + a.cos() * RIM_R;
         poly(
             frame,
-            &[[x, HOOP.1, z], [x * 0.55, HOOP.1 - 0.42, HOOP.2 + (z - HOOP.2) * 0.55]],
+            &[
+                [x, HOOP.1, z],
+                [x * 0.55, HOOP.1 - 0.42, HOOP.2 + (z - HOOP.2) * 0.55],
+            ],
             [200, 200, 200],
             1,
             false,
@@ -170,8 +250,22 @@ pub fn draw_ball(frame: &mut Frame, p: [f64; 3]) {
     let (x, y, cz) = q;
     let r = (0.12 * focal() / cz).clamp(4.0, 22.0);
     let rr = r.round() as i32 + 1;
-    draw_circle(frame, x.round() as i32, y.round() as i32, rr, [255, 127, 0], -1);
-    draw_circle(frame, x.round() as i32, y.round() as i32, rr, [160, 60, 0], 2);
+    draw_circle(
+        frame,
+        x.round() as i32,
+        y.round() as i32,
+        rr,
+        [255, 127, 0],
+        -1,
+    );
+    draw_circle(
+        frame,
+        x.round() as i32,
+        y.round() as i32,
+        rr,
+        [160, 60, 0],
+        2,
+    );
 }
 
 pub fn trajectory(
@@ -196,7 +290,11 @@ pub fn trajectory(
         let s = vh * t;
         let y = h0 + b * s - k * s * s;
         if y < 0.12 && i > 2 {
-            pts.push([release.0 + direction.0 * s, 0.12, release.1 + direction.1 * s]);
+            pts.push([
+                release.0 + direction.0 * s,
+                0.12,
+                release.1 + direction.1 * s,
+            ]);
             break;
         }
         pts.push([release.0 + direction.0 * s, y, release.1 + direction.1 * s]);
@@ -224,14 +322,94 @@ fn rel(dist: f64, theta_deg: f64) -> (f64, f64) {
 
 pub fn shot_specs() -> Vec<ShotSpec> {
     vec![
-        ShotSpec { release: rel(7.0, 0.0), h0: 2.1, apex: 4.6, outcome: "made", zone: "three_c", shot_type: "3P", miss_type: None, miss: None, airball: false },
-        ShotSpec { release: rel(7.2, 40.0), h0: 2.05, apex: 4.4, outcome: "miss", zone: "three_r", shot_type: "3P", miss_type: Some("long"), miss: Some((0.38, 0.0)), airball: false },
-        ShotSpec { release: rel(1.8, -20.0), h0: 2.2, apex: 3.9, outcome: "made", zone: "paint_center", shot_type: "2P", miss_type: None, miss: None, airball: false },
-        ShotSpec { release: rel(4.8, 15.0), h0: 2.0, apex: 4.2, outcome: "miss", zone: "mid_center", shot_type: "2P", miss_type: Some("short"), miss: Some((-0.32, 0.0)), airball: false },
-        ShotSpec { release: (-6.9, 2.2), h0: 2.1, apex: 4.5, outcome: "made", zone: "corner_l", shot_type: "3P", miss_type: None, miss: None, airball: false },
-        ShotSpec { release: rel(4.5, -40.0), h0: 2.1, apex: 4.3, outcome: "miss", zone: "wing_l_mid", shot_type: "2P", miss_type: Some("right"), miss: Some((0.0, 0.34)), airball: false },
-        ShotSpec { release: rel(7.1, -10.0), h0: 2.0, apex: 4.0, outcome: "miss", zone: "three_c", shot_type: "3P", miss_type: Some("airball"), miss: None, airball: true },
-        ShotSpec { release: rel(2.2, 30.0), h0: 2.15, apex: 3.8, outcome: "made", zone: "paint_center", shot_type: "2P", miss_type: None, miss: None, airball: false },
+        ShotSpec {
+            release: rel(7.0, 0.0),
+            h0: 2.1,
+            apex: 4.6,
+            outcome: "made",
+            zone: "three_c",
+            shot_type: "3P",
+            miss_type: None,
+            miss: None,
+            airball: false,
+        },
+        ShotSpec {
+            release: rel(7.2, 40.0),
+            h0: 2.05,
+            apex: 4.4,
+            outcome: "miss",
+            zone: "three_r",
+            shot_type: "3P",
+            miss_type: Some("long"),
+            miss: Some((0.38, 0.0)),
+            airball: false,
+        },
+        ShotSpec {
+            release: rel(1.8, -20.0),
+            h0: 2.2,
+            apex: 3.9,
+            outcome: "made",
+            zone: "paint_center",
+            shot_type: "2P",
+            miss_type: None,
+            miss: None,
+            airball: false,
+        },
+        ShotSpec {
+            release: rel(4.8, 15.0),
+            h0: 2.0,
+            apex: 4.2,
+            outcome: "miss",
+            zone: "mid_center",
+            shot_type: "2P",
+            miss_type: Some("short"),
+            miss: Some((-0.32, 0.0)),
+            airball: false,
+        },
+        ShotSpec {
+            release: (-6.9, 2.2),
+            h0: 2.1,
+            apex: 4.5,
+            outcome: "made",
+            zone: "corner_l",
+            shot_type: "3P",
+            miss_type: None,
+            miss: None,
+            airball: false,
+        },
+        ShotSpec {
+            release: rel(4.5, -40.0),
+            h0: 2.1,
+            apex: 4.3,
+            outcome: "miss",
+            zone: "wing_l_mid",
+            shot_type: "2P",
+            miss_type: Some("right"),
+            miss: Some((0.0, 0.34)),
+            airball: false,
+        },
+        ShotSpec {
+            release: rel(7.1, -10.0),
+            h0: 2.0,
+            apex: 4.0,
+            outcome: "miss",
+            zone: "three_c",
+            shot_type: "3P",
+            miss_type: Some("airball"),
+            miss: None,
+            airball: true,
+        },
+        ShotSpec {
+            release: rel(2.2, 30.0),
+            h0: 2.15,
+            apex: 3.8,
+            outcome: "made",
+            zone: "paint_center",
+            shot_type: "2P",
+            miss_type: None,
+            miss: None,
+            airball: false,
+        },
     ]
 }
 
@@ -446,7 +624,9 @@ pub fn floor_texture(seed: u64) -> Frame {
     // wood grain and random marks
     let mut state = seed;
     let mut next = || {
-        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (state >> 33) as u32
     };
     for _ in 0..220 {
@@ -454,7 +634,14 @@ pub fn floor_texture(seed: u64) -> Frame {
         let y = (next() % h as u32) as i32;
         let c = 90 + (next() % 60) as i32;
         let r = 1 + (next() % 3) as i32;
-        draw_circle(&mut img, x, y, r, [c as u8, (c + 30) as u8, (c + 70) as u8], -1);
+        draw_circle(
+            &mut img,
+            x,
+            y,
+            r,
+            [c as u8, (c + 30) as u8, (c + 70) as u8],
+            -1,
+        );
     }
     for _ in 0..40 {
         let x = (next() % w as u32) as i32;

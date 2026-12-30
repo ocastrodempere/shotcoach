@@ -85,7 +85,11 @@ impl PersonTrack {
 }
 
 fn other(side: &str) -> String {
-    if side == "home" { "away".to_string() } else { "home".to_string() }
+    if side == "home" {
+        "away".to_string()
+    } else {
+        "home".to_string()
+    }
 }
 
 fn team_at(t: f64, attacking: &str, switch_half: bool, duration: f64) -> String {
@@ -173,7 +177,10 @@ fn cluster_hues(tracks: &[PersonTrack]) -> std::collections::HashMap<i64, i32> {
     if hues.len() < 2 {
         return out;
     }
-    let ang: Vec<f64> = hues.iter().map(|(_, h)| h * (2.0 * std::f64::consts::PI / 180.0)).collect();
+    let ang: Vec<f64> = hues
+        .iter()
+        .map(|(_, h)| h * (2.0 * std::f64::consts::PI / 180.0))
+        .collect();
     let mut c0 = ang[0];
     let mut c1 = ang[ang.len() / 2];
     for _ in 0..12 {
@@ -200,7 +207,14 @@ fn cluster_hues(tracks: &[PersonTrack]) -> std::collections::HashMap<i64, i32> {
         }
     }
     for ((tid, _), &a) in hues.iter().zip(ang.iter()) {
-        out.insert(*tid, if angle_diff(a, c0) <= angle_diff(a, c1) { 0 } else { 1 });
+        out.insert(
+            *tid,
+            if angle_diff(a, c0) <= angle_diff(a, c1) {
+                0
+            } else {
+                1
+            },
+        );
     }
     out
 }
@@ -252,7 +266,14 @@ fn assign_teams(
         let vh = *votes.get(&(c, "home".to_string())).unwrap_or(&0);
         let va = *votes.get(&(c, "away".to_string())).unwrap_or(&0);
         if vh > 0 || va > 0 {
-            cluster_team.insert(c, if vh >= va { "home".to_string() } else { "away".to_string() });
+            cluster_team.insert(
+                c,
+                if vh >= va {
+                    "home".to_string()
+                } else {
+                    "away".to_string()
+                },
+            );
         }
     }
     if cluster_team.len() == 1 {
@@ -273,12 +294,18 @@ fn assign_teams(
                 }
             }
         }
-        let first = if near[0] >= near[1] { attacking.to_string() } else { other(attacking) };
+        let first = if near[0] >= near[1] {
+            attacking.to_string()
+        } else {
+            other(attacking)
+        };
         cluster_team.insert(0, first.clone());
         cluster_team.insert(1, other(&first));
     }
     for t in tracks.iter_mut() {
-        t.team = clusters.get(&t.id).and_then(|c| cluster_team.get(c).cloned());
+        t.team = clusters
+            .get(&t.id)
+            .and_then(|c| cluster_team.get(c).cloned());
     }
     let _ = (switch_half, duration);
 }
@@ -330,13 +357,26 @@ pub fn detect_actions(
 
     let mut tracks = track_persons(person_obs, fps, stride);
     let clusters = cluster_hues(&tracks);
-    assign_teams(&mut tracks, &clusters, shots, &ball_court, attacking, switch_half, duration, fps, stride);
+    assign_teams(
+        &mut tracks,
+        &clusters,
+        shots,
+        &ball_court,
+        attacking,
+        switch_half,
+        duration,
+        fps,
+        stride,
+    );
 
     let mut track_by_frame: std::collections::HashMap<i64, Vec<(usize, f64, f64)>> =
         std::collections::HashMap::new();
     for (ti, t) in tracks.iter().enumerate() {
         for i in 0..t.frames.len() {
-            track_by_frame.entry(t.frames[i]).or_default().push((ti, t.xs[i], t.zs[i]));
+            track_by_frame
+                .entry(t.frames[i])
+                .or_default()
+                .push((ti, t.xs[i], t.zs[i]));
         }
     }
 
@@ -465,7 +505,13 @@ pub fn detect_actions(
         match cur.as_mut() {
             None => {
                 if let Some(ti) = t {
-                    cur = Some(Segment { i0: i, i1: i, team, track: Some(ti), frames: vec![f] });
+                    cur = Some(Segment {
+                        i0: i,
+                        i1: i,
+                        team,
+                        track: Some(ti),
+                        frames: vec![f],
+                    });
                 }
             }
             Some(seg) => {
@@ -489,7 +535,13 @@ pub fn detect_actions(
                     let done = cur.take().unwrap();
                     segments.push(done);
                     if let Some(ti) = t {
-                        cur = Some(Segment { i0: i, i1: i, team, track: Some(ti), frames: vec![f] });
+                        cur = Some(Segment {
+                            i0: i,
+                            i1: i,
+                            team,
+                            track: Some(ti),
+                            frames: vec![f],
+                        });
                     }
                 }
             }
@@ -528,8 +580,19 @@ pub fn detect_actions(
                 return;
             }
             let frames: Vec<i64> = ball_court[i0..=i1].iter().map(|p| p.0).collect();
-            let team = Some(team_at(frames[0] as f64 / fps, attacking, switch_half, duration));
-            out.push(Segment { i0, i1, team, track: None, frames });
+            let team = Some(team_at(
+                frames[0] as f64 / fps,
+                attacking,
+                switch_half,
+                duration,
+            ));
+            out.push(Segment {
+                i0,
+                i1,
+                team,
+                track: None,
+                frames,
+            });
         };
         for i in 1..ball_court.len() {
             if ball_court[i].0 - ball_court[i - 1].0 > gap_limit {
@@ -594,7 +657,10 @@ pub fn detect_actions(
             }
         }
         let (outcome, end_frame) = if let Some(sh) = sh {
-            ("tiro", sh.get("endFrame").and_then(|v| v.as_i64()).unwrap_or(f1))
+            (
+                "tiro",
+                sh.get("endFrame").and_then(|v| v.as_i64()).unwrap_or(f1),
+            )
         } else if let Some(oe) = out_after {
             ("saque", oe["frame"].as_i64().unwrap_or(f1))
         } else {
@@ -614,8 +680,12 @@ pub fn detect_actions(
             "perdida" => "Posesión perdida",
             _ => "Posesión",
         };
-        let track_has_team = seg.track.map(|ti| tracks[ti].team.is_some()).unwrap_or(false);
-        let conf = 0.55 + if sh.is_some() { 0.2 } else { 0.0 } + if track_has_team { 0.1 } else { 0.0 };
+        let track_has_team = seg
+            .track
+            .map(|ti| tracks[ti].team.is_some())
+            .unwrap_or(false);
+        let conf =
+            0.55 + if sh.is_some() { 0.2 } else { 0.0 } + if track_has_team { 0.1 } else { 0.0 };
         add_action(
             &mut actions,
             f0,
@@ -639,9 +709,14 @@ pub fn detect_actions(
                 break;
             }
         }
-        let next_team = next_team.unwrap_or_else(|| team_at(f0 as f64 / fps, attacking, switch_half, duration));
+        let next_team =
+            next_team.unwrap_or_else(|| team_at(f0 as f64 / fps, attacking, switch_half, duration));
         let kind = oe["kind"].as_str().unwrap_or("banda");
-        let label = if kind == "banda" { "Saque de banda" } else { "Saque de fondo" };
+        let label = if kind == "banda" {
+            "Saque de banda"
+        } else {
+            "Saque de fondo"
+        };
         add_action(
             &mut actions,
             f0,
@@ -715,7 +790,11 @@ pub fn detect_actions(
                 f1,
                 "rebote",
                 &reb_team,
-                if off { "Rebote ofensivo" } else { "Rebote defensivo" },
+                if off {
+                    "Rebote ofensivo"
+                } else {
+                    "Rebote defensivo"
+                },
                 0.5,
                 json!({"courtX": round_n(ball_court[seg.i0].1, 2), "courtZ": round_n(ball_court[seg.i0].2, 2)}),
             );
@@ -735,7 +814,12 @@ pub fn detect_actions(
         if shot_between(f_prev_end, f_start).is_some() {
             continue;
         }
-        if shot_ending_before(f_prev_end, (2.5 * fps / stride.max(1) as f64).round() as i64).is_some() {
+        if shot_ending_before(
+            f_prev_end,
+            (2.5 * fps / stride.max(1) as f64).round() as i64,
+        )
+        .is_some()
+        {
             continue;
         }
         if out_events.iter().any(|oe| {
@@ -795,8 +879,10 @@ pub fn detect_actions(
                         None => continue,
                     };
                     if !direct_done && sp < 1.0 && hspeed > 1.2 && d < 1.5 {
-                        let later = tracks[handler]
-                            .pos_at(f + (1.2 * fps / stride.max(1) as f64).round() as i64, max_dt);
+                        let later = tracks[handler].pos_at(
+                            f + (1.2 * fps / stride.max(1) as f64).round() as i64,
+                            max_dt,
+                        );
                         if let Some(l) = later {
                             if l.1 < hz - 0.4 {
                                 add_action(
@@ -816,7 +902,10 @@ pub fn detect_actions(
                     }
                     if !indirect_done && !direct_done && sp < 0.8 && d > 1.5 {
                         for &(t2, qx, qz) in list {
-                            if t2 == handler || t2 == ti || tracks[t2].team.as_deref() != Some(team.as_str()) {
+                            if t2 == handler
+                                || t2 == ti
+                                || tracks[t2].team.as_deref() != Some(team.as_str())
+                            {
                                 continue;
                             }
                             let d2 = ((qx - px).powi(2) + (qz - pz).powi(2)).sqrt();
@@ -855,7 +944,10 @@ pub fn detect_actions(
                             _ => continue,
                         };
                         let _ = sp;
-                        let later = tracks[ti].pos_at(f + (0.6 * fps / stride.max(1) as f64).round() as i64, max_dt);
+                        let later = tracks[ti].pos_at(
+                            f + (0.6 * fps / stride.max(1) as f64).round() as i64,
+                            max_dt,
+                        );
                         if let Some(l) = later {
                             if l.1 < pz - 1.0 && pz < 10.0 {
                                 add_action(

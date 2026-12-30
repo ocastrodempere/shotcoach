@@ -1,0 +1,2854 @@
+{
+ "video_id": 61140,
+ "feed_id": 74100,
+ "title": "C.B. PRAT - MONTIBELLO - NAYOX FORÇA LLEIDA",
+ "source": "myautomatic.tv etiquetas (Orca browser snapshot)",
+ "events": [
+  {
+   "t": 59,
+   "label": "Salto ganado",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 59,
+   "label": "Salto perdido",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 96,
+   "label": "Inici de període",
+   "team": null
+  },
+  {
+   "t": 101,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 104,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 117,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 123,
+   "label": "Personal 1TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 136,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 137,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 166,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 206,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 235,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 236,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 256,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 263,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 265,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 282,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 306,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 308,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 321,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 322,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 351,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 360,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 382,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 410,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 422,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 433,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 435,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 437,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 437,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 437,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 437,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 471,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 497,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 502,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 505,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 505,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 505,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 505,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 505,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 505,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 509,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 552,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 557,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 565,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 566,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 566,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 590,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 592,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 603,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 603,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 636,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 648,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 675,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 704,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 725,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 726,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 743,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 751,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 769,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 769,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 769,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 769,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 815,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 824,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 858,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 873,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 908,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 923,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 928,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 941,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 942,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 950,
+   "label": "TIEMPO MUERTO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1028,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1028,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1054,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1077,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1098,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1103,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1103,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1140,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1145,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 1145,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 1204,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1204,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1237,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1238,
+   "label": "Recuperación inicial",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1268,
+   "label": "Personal 2TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1279,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1288,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1289,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1291,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1291,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1314,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1334,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1350,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1350,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1374,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1378,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1396,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1414,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1419,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1419,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1419,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1419,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1434,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1448,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1462,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1475,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1484,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1496,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1507,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1507,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1515,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1540,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1546,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1546,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1546,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1546,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1562,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1570,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1572,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1574,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1574,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1609,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1630,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1698,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1698,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1706,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1714,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1731,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1742,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1744,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1761,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1765,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1765,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1797,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1801,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1805,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1816,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1835,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1854,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1863,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1885,
+   "label": "Personal 2TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1895,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1895,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1906,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1917,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1919,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1926,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1933,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1937,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1945,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1964,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1975,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1976,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1976,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1976,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1976,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1976,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1976,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1981,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2015,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2018,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2023,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2043,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2044,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2060,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2082,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2095,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2107,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2123,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2130,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2313,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2325,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2347,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2359,
+   "label": "TIEMPO MUERTO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2420,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2420,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2450,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2468,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2484,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2495,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2557,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2564,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2566,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2573,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 2573,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 2695,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2846,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3174,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3174,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3174,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3174,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3174,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3174,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3174,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3174,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3193,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3200,
+   "label": "Recuperación inicial",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3213,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3247,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3267,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3277,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3279,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3291,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3301,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3323,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3341,
+   "label": "Personal 3TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3346,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3346,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3364,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3368,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3376,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3384,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3401,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3424,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3427,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3447,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3479,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3484,
+   "label": "Personal 1TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3498,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3505,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3506,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3520,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3520,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3520,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3520,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3542,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3558,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3563,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3577,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3584,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3621,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3628,
+   "label": "Personal 1TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3633,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3633,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3646,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3648,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3668,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3678,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3700,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3700,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3700,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3700,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3732,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3756,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3767,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3786,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3826,
+   "label": "Personal 2TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3831,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3831,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3831,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3831,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3845,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3858,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3876,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3886,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3887,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3908,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3910,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3916,
+   "label": "TIEMPO MUERTO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3985,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4015,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4015,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4025,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4064,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4096,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4113,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4113,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4117,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4132,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4132,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4171,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4186,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4206,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4241,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4255,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4268,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4291,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4298,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4305,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 4305,
+   "label": "INICIO PERIODO",
+   "team": null
+  },
+  {
+   "t": 4386,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4386,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4386,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4386,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4396,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4404,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4405,
+   "label": "Recuperación inicial",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4427,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4444,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4447,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4472,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4478,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4481,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4497,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4498,
+   "label": "Treta de banda",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4502,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4502,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4525,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4542,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4570,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4584,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4595,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4600,
+   "label": "Canasta de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4630,
+   "label": "Personal",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4640,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4640,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4658,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4668,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4683,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4702,
+   "label": "Personal 2TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4718,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4728,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4730,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4776,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4781,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4781,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4785,
+   "label": "Treta de banda",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4791,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4791,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4814,
+   "label": "Personal",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4828,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4836,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4840,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4854,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4860,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4864,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4895,
+   "label": "TIEMPO MUERTO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5009,
+   "label": "Canasta de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5011,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5037,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5048,
+   "label": "Intento fallado de 2",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5109,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5124,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5127,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5128,
+   "label": "TIEMPO MUERTO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5199,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5199,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5209,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5252,
+   "label": "Personal 2TL",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5265,
+   "label": "Canasta de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5275,
+   "label": "Intento fallado de Tiro Libre",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5290,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5296,
+   "label": "Recuperación inicial",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5315,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5328,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5346,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5346,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5368,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5377,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5401,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5421,
+   "label": "Canasta de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5423,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5445,
+   "label": "Personal 2TL",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5458,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5458,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5467,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5477,
+   "label": "Canasta de Tiro Libre",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5493,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5505,
+   "label": "Intento fallado de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5516,
+   "label": "Intento fallado de 2",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5529,
+   "label": "Treta de fons",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5531,
+   "label": "SALE A BANQUILLO",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5531,
+   "label": "ENTRA A PISTA",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5557,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5560,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5560,
+   "label": "SALE A BANQUILLO",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5560,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5560,
+   "label": "ENTRA A PISTA",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5568,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5594,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5605,
+   "label": "Intento fallado de 3",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5632,
+   "label": "Canasta de 3",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5632,
+   "label": "Treta de fons",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5667,
+   "label": "FIN DE PERIODO",
+   "team": null
+  },
+  {
+   "t": 5667,
+   "label": "FIN DE PARTIDO",
+   "team": null
+  }
+ ],
+ "shots": [
+  {
+   "t": 104,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 117,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 136,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 166,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 206,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 235,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 256,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 263,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 265,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 282,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 321,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 351,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 360,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 382,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 422,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 435,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 471,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 497,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 502,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 552,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 590,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 636,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 704,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 725,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 743,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 751,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 815,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 824,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 908,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 923,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 928,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 941,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1077,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1140,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1279,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1289,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1334,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1374,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1378,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1396,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1462,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1475,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1484,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1496,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1562,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1572,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1630,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1706,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1714,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1731,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1742,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1761,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1797,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1801,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1805,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1816,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1835,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1854,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1863,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1906,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1919,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1926,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1933,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1937,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 1964,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 1975,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2015,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2044,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2060,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2095,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2107,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2123,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2313,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2325,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2347,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2484,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2495,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 2557,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 2566,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3213,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3247,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3267,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3277,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3279,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3291,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3323,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3364,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3368,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3376,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3401,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3424,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3479,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3498,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3505,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3542,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3558,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3563,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3577,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3584,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3621,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3648,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3668,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3678,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3732,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3756,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 3786,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3845,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3858,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3876,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3886,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 3908,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4025,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4064,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4096,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4171,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4255,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4268,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4291,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4298,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4427,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4472,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4525,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4542,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4584,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4595,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4600,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4658,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4668,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4683,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4718,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4730,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4828,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 4836,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4840,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4854,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 4860,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5009,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5037,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5048,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5109,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5124,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5265,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5275,
+   "outcome": "miss",
+   "shot_type": "FT",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5290,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5315,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5328,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5368,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5377,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5401,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5421,
+   "outcome": "made",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5467,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5477,
+   "outcome": "made",
+   "shot_type": "FT",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5493,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5505,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5516,
+   "outcome": "miss",
+   "shot_type": "2P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5557,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  },
+  {
+   "t": 5594,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5605,
+   "outcome": "miss",
+   "shot_type": "3P",
+   "team": "NAYOX FORÇA LLEIDA"
+  },
+  {
+   "t": 5632,
+   "outcome": "made",
+   "shot_type": "3P",
+   "team": "C.B. PRAT - MONTIBELLO"
+  }
+ ]
+}

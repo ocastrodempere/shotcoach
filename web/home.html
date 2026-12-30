@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1eee5" />
+    <link rel="icon" type="image/png" href="/brand/andromeda-mark.png" />
+    <link rel="stylesheet" href="/tokens.css" />
+    <title>ShotCoach · Inicio</title>
+    <style>
+      :root {
+        /* Values come from tokens.css (see DESIGN.md). Local names stay so
+           the rest of this sheet is unchanged. No color-scheme here:
+           tokens.css owns light and the data-theme="dark" variant. */
+        --bg: var(--paper);
+        --panel: var(--surface);
+        --panel-2: var(--paper-2);
+        --line: var(--rule);
+        --text: var(--ink);
+        --muted: var(--ink-3);
+        --accent: var(--brand);
+        --accent-text: #ffffff;
+        --ok: var(--made);
+        --warn: var(--gold);
+        --err: var(--miss);
+        --idle: var(--ink-3);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--body);
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .brand small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+      .top-spacer { flex: 1; }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 14px;
+      }
+      .chip .avatar {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--line);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      button, .btn {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--text);
+        padding: 9px 16px;
+        text-decoration: none;
+        display: inline-block;
+      }
+      button:hover, .btn:hover { border-color: var(--accent); }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+      .btn-ghost { background: transparent; }
+      main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 48px; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+      @media (max-width: 720px) { .actions { grid-template-columns: 1fr; } }
+      .action-card {
+        display: block;
+        padding: 22px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: linear-gradient(160deg, var(--panel-2), var(--panel));
+        color: var(--text);
+        text-decoration: none;
+      }
+      .action-card:hover { border-color: var(--accent); }
+      .action-card h2 { margin: 0 0 8px; font-size: 20px; }
+      .action-card p { margin: 0; color: var(--muted); line-height: 1.45; }
+      h2.section { font-size: 20px; margin: 0 0 6px; }
+      .hint { color: var(--muted); margin: 0 0 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-head { display: flex; align-items: center; gap: 8px; }
+      .badge {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--line);
+        color: var(--text);
+      }
+      .pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+      .pill.done { color: var(--ok); border-color: var(--ok); }
+      .pill.processing { color: var(--warn); border-color: var(--warn); }
+      .pill.queued { color: var(--idle); }
+      .pill.error { color: var(--err); border-color: var(--err); }
+      .card h3 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+      .meta { color: var(--muted); font-size: 14px; line-height: 1.45; }
+      .card .btn { margin-top: auto; align-self: flex-start; }
+      .empty {
+        border: 1px dashed var(--line);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 6, 12, 0.78);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        z-index: 20;
+      }
+      .overlay[hidden] { display: none; }
+      .modal {
+        width: min(480px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+      }
+      .modal h2 { margin: 0 0 6px; font-size: 22px; }
+      .modal p { color: var(--muted); line-height: 1.5; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+      .field input, .field select {
+        width: 100%;
+        font: inherit;
+        color: var(--text);
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+      .modal-actions .btn, .modal-actions button { text-align: center; width: 100%; }
+      .fine { font-size: 12px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+      .update-toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 30;
+        width: min(360px, calc(100vw - 40px));
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .update-toast[hidden] { display: none; }
+      .update-toast p { margin: 0 0 12px; line-height: 1.45; }
+      .update-toast .notes { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+      .update-actions { display: flex; gap: 10px; }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SC</span>
+        <span>ShotCoach<small>Tiro y análisis de partido</small></span>
+      </div>
+      <div class="top-spacer"></div>
+      <span class="chip"><span class="avatar" id="profile-initial" aria-hidden="true">?</span><span id="profile-name">Invitado</span></span>
+      <button type="button" id="btn-config">Configuración</button>
+    </header>
+
+    <main>
+      <section class="actions" aria-label="Nuevo análisis">
+        <a class="action-card" href="/match">
+          <h2>Analizar un partido</h2>
+          <p>Sube el vídeo completo, marca el aro y la pintura, y revisa los tiros, los clips y el mapa 3D de la pista.</p>
+        </a>
+      </section>
+
+      <section aria-labelledby="library-title">
+        <h2 class="section" id="library-title">Tus análisis</h2>
+        <p class="hint" id="jobs-status" aria-live="polite">Cargando análisis…</p>
+        <div class="grid" id="jobs"></div>
+      </section>
+    </main>
+
+    <div class="overlay" id="onboarding" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+        <h2 id="onboarding-title">Bienvenido a ShotCoach</h2>
+        <p>Configura tu perfil básico. Se guarda solo en este dispositivo: la app es local y no necesita cuenta.</p>
+        <form id="onboarding-form">
+          <div class="field">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" />
+          </div>
+          <div class="field">
+            <label for="f-equipo">Club o equipo</label>
+            <input id="f-equipo" name="equipo" type="text" placeholder="Opcional" />
+          </div>
+          <div class="field">
+            <label for="f-rol">Rol</label>
+            <select id="f-rol" name="rol">
+              <option value="">Sin definir</option>
+              <option>Jugador/a</option>
+              <option>Entrenador/a</option>
+              <option>Árbitro</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-mano">Mano dominante</label>
+            <select id="f-mano" name="mano">
+              <option value="">Sin definir</option>
+              <option>Diestra</option>
+              <option>Zurda</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-nivel">Nivel</label>
+            <select id="f-nivel" name="nivel">
+              <option value="">Sin definir</option>
+              <option>Iniciación</option>
+              <option>Intermedio</option>
+              <option>Avanzado</option>
+              <option>Competición</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-primary" type="submit">Guardar y empezar</button>
+            <button type="button" id="btn-google" disabled title="Disponible cuando la app tenga cuentas">Continuar con Google · próximamente</button>
+            <button type="button" class="btn-ghost" id="btn-guest">Continuar como invitado</button>
+            <p class="fine">Sin login por ahora: tus vídeos y análisis nunca salen de este dispositivo.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="update-toast" id="update-toast" role="region" aria-label="Actualización disponible" hidden>
+      <p><strong id="update-title">Actualización disponible</strong><span class="notes" id="update-notes"></span></p>
+      <div class="update-actions">
+        <button type="button" class="btn-primary" id="btn-update-now">Actualizar ahora</button>
+        <button type="button" class="btn-ghost" id="btn-update-later">Más tarde</button>
+      </div>
+    </div>
+
+    <script>
+      const overlay = document.getElementById("onboarding");
+      const form = document.getElementById("onboarding-form");
+      const profileName = document.getElementById("profile-name");
+      const profileInitial = document.getElementById("profile-initial");
+
+      // The server profile (GET /api/profile) is the shared source of truth;
+      // it survives restarts and WebView profile clears. This variable is
+      // only the in-page copy. An empty object means: not configured yet.
+      let currentProfile = null;
+
+      async function loadProfile() {
+        try {
+          const response = await fetch("/api/profile");
+          if (!response.ok) return null;
+          const data = await response.json();
+          currentProfile = data && Object.keys(data).length ? data : null;
+        } catch {
+          currentProfile = null;
+        }
+        return currentProfile;
+      }
+
+      function renderProfile(profile) {
+        const name = profile && profile.nombre ? profile.nombre : "Invitado";
+        profileName.textContent = name;
+        profileInitial.textContent = name.charAt(0).toUpperCase() || "?";
+      }
+
+      function openOnboarding(profile) {
+        const values = profile || {};
+        document.getElementById("f-nombre").value = values.nombre || "";
+        document.getElementById("f-equipo").value = values.equipo || "";
+        document.getElementById("f-rol").value = values.rol || "";
+        document.getElementById("f-mano").value = values.mano || "";
+        document.getElementById("f-nivel").value = values.nivel || "";
+        overlay.hidden = false;
+        document.getElementById("f-nombre").focus();
+      }
+
+      function closeOnboarding() {
+        overlay.hidden = true;
+      }
+
+      async function saveProfile(invitado) {
+        const profile = {
+          nombre: document.getElementById("f-nombre").value.trim(),
+          equipo: document.getElementById("f-equipo").value.trim(),
+          rol: document.getElementById("f-rol").value,
+          mano: document.getElementById("f-mano").value,
+          nivel: document.getElementById("f-nivel").value,
+          invitado: !!invitado,
+          guardadoEn: Date.now(),
+        };
+        const submit = form.querySelector('[type="submit"]');
+        const fine = form.querySelector(".fine");
+        const originalFine = fine ? fine.textContent : "";
+        if (submit) { submit.disabled = true; submit.textContent = "Guardando…"; }
+        try {
+          const response = await fetch("/api/profile", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(profile),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        } catch {
+          if (submit) { submit.disabled = false; submit.textContent = "Guardar y empezar"; }
+          if (fine) fine.textContent = "No se ha podido guardar el perfil. Comprueba que la app está en marcha e inténtalo de nuevo.";
+          return null;
+        }
+        if (fine) fine.textContent = originalFine;
+        currentProfile = profile;
+        renderProfile(profile);
+        closeOnboarding();
+        return profile;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void saveProfile(false);
+      });
+      document.getElementById("btn-guest").addEventListener("click", () => void saveProfile(true));
+      document.getElementById("btn-config").addEventListener("click", () => openOnboarding(currentProfile));
+      overlay.addEventListener("click", (event) => {
+        if (event.target === overlay && currentProfile) closeOnboarding();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !overlay.hidden && currentProfile) closeOnboarding();
+      });
+
+      const STATUS_LABELS = {
+        done: "Listo",
+        processing: "Procesando",
+        queued: "En cola",
+        error: "Error",
+      };
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function jobMeta(job) {
+        const parts = [];
+        if (typeof job.shots === "number") {
+          parts.push(`${job.shots} tiros`);
+        }
+        if (job.status === "processing" && typeof job.progress === "number") {
+          parts.push(`Progreso: ${Math.round(job.progress)}%`);
+        }
+        if (job.date) parts.push(job.date);
+        if (job.updated_at) {
+          const when = new Date(job.updated_at * 1000);
+          if (!Number.isNaN(when.getTime())) {
+            parts.push(when.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }));
+          }
+        }
+        if (job.status === "error" && job.detail) parts.push(job.detail);
+        return parts.join(" · ");
+      }
+
+      function renderJobs(jobs) {
+        const grid = document.getElementById("jobs");
+        const status = document.getElementById("jobs-status");
+        grid.replaceChildren();
+        if (!jobs.length) {
+          status.textContent = "";
+          const empty = el("div", "empty");
+          empty.append(
+            el("p", null, "Todavía no hay análisis en este dispositivo."),
+            el("p", null, "Empieza con «Analizar un partido» y aparecerá aquí."),
+          );
+          grid.append(empty);
+          return;
+        }
+        status.textContent = `${jobs.length} análisis guardados en este dispositivo.`;
+        for (const job of jobs) {
+          const card = el("article", "card");
+          const head = el("div", "card-head");
+          head.append(
+            el("span", "badge", "Partido"),
+            el("span", `pill ${job.status}`, STATUS_LABELS[job.status] || job.status),
+          );
+          card.append(head, el("h3", null, job.title || "Partido"));
+          const meta = jobMeta(job);
+          if (meta) card.append(el("p", "meta", meta));
+          const link = el("a", "btn btn-primary", job.status === "done" ? "Ver análisis" : "Ver estado");
+          link.href = job.url;
+          card.append(link);
+          grid.append(card);
+        }
+      }
+
+      async function loadJobs() {
+        const status = document.getElementById("jobs-status");
+        try {
+          const response = await fetch("/api/jobs");
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          renderJobs(Array.isArray(data.jobs) ? data.jobs : []);
+        } catch {
+          status.textContent = "No se ha podido cargar la lista de análisis. Recarga la página o comprueba que la app está en marcha.";
+        }
+      }
+
+      // Desktop update toast: the shell fills GET /api/update after its
+      // updater check. In browser mode it always answers available:false.
+      const updateToast = document.getElementById("update-toast");
+      const updateNotes = document.getElementById("update-notes");
+      let updateVersionShown = null;
+      let updateDismissedVersion = null;
+
+      async function pollUpdate() {
+        try {
+          const response = await fetch("/api/update");
+          if (!response.ok) return;
+          const data = await response.json();
+          if (data.available && data.version && data.version !== updateDismissedVersion) {
+            updateVersionShown = data.version;
+            document.getElementById("update-title").textContent = `ShotCoach ${data.version} disponible`;
+            updateNotes.textContent = data.notes || "Nueva versión lista para instalar. La app se reiniciará al terminar.";
+            updateToast.hidden = false;
+          }
+        } catch {
+          // Sin conexión con el servidor local: el toast no aparece.
+        }
+      }
+
+      document.getElementById("btn-update-later").addEventListener("click", () => {
+        updateDismissedVersion = updateVersionShown;
+        updateToast.hidden = true;
+      });
+      document.getElementById("btn-update-now").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = "Actualizando…";
+        try {
+          const response = await fetch("/api/update/install", { method: "POST" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          updateNotes.textContent = "Instalando la actualización. La app se reiniciará sola.";
+        } catch {
+          button.disabled = false;
+          button.textContent = "Actualizar ahora";
+          updateNotes.textContent = "No se pudo iniciar la actualización. Inténtalo de nuevo.";
+        }
+      });
+
+      void (async () => {
+        const profile = await loadProfile();
+        renderProfile(profile);
+        if (!profile) openOnboarding(null);
+      })();
+      loadJobs();
+      pollUpdate();
+      setInterval(pollUpdate, 60000);
+    </script>
+  </body>
+</html>
